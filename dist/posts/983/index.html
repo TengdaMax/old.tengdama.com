@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>CentOS安装Cherokee php mysql · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="Cherokee 号称是目前最快的 Web 服务器软件，Cherokee 的功能包括支持 FastCGI、SCGI、PHP、CGI、TLS 及 SS…"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="CentOS安装Cherokee php mysql · 马腾达的笔记本"><meta property="og:description" content="Cherokee 号称是目前最快的 Web 服务器软件，Cherokee 的功能包括支持 FastCGI、SCGI、PHP、CGI、TLS 及 SS…"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/983/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=database#notes">数据库</a></div><div class="note-heading"><h1>CentOS安装Cherokee php mysql</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-14">2015-08-14</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 3 分钟</div></div><div class="prose text">Cherokee 号称是目前最快的 Web 服务器软件，Cherokee 的功能包括支持 FastCGI、SCGI、PHP、CGI、TLS 及 SSL 加密连接，虚拟主机，授权认证，实时编码，载入均衡，与 Apache 兼容的 log 文件等等。Cherokee 内含一个名为 cherokee-admin 的工具，执行后，允许管理员直接通过浏览器进入 http://localhost:9090/ 对其进行管理和配置。比如，开启或关闭服务器，进行一般选项的设定，配置虚拟服务器、信息源、图标、Mime 类型等项目。下面以centos 5.5 32位系统为例介绍如何安装cherokee php mysql。<h3 id="sec-1">安装mysql</h3><strong>安装必要软件包</strong><pre><code>yum -y install make gcc gcc-c++ ncurses-devel</code></pre>下面的rpm只适用于CentOS-5 32位，其它的到http://mirrors.sohu.com/fedora-epel/这里查找。<pre><code>rpm -Uvh http://mirrors.sohu.com/fedora-epel/5/i386/epel-release-5-4.noarch.rpm</code></pre><strong>下载软件</strong><pre><code>cd /tmp
+wget -c http://dev.mysql.com/get/Downloads/MySQL-5.5/mysql-5.5.17.tar.gz/from/http://mysql.he.net/
+wget -c http://www.cmake.org/files/v2.8/cmake-2.8.6.tar.gz
+wget -c http://ftp.gnu.org/gnu/bison/bison-2.5.tar.gz</code></pre><strong>安装cmake和bison</strong><pre><code>cd /tmp
+tar zxvf cmake-2.8.6.tar.gz
+cd cmake-2.8.6
+./bootstrap
+make &amp;&amp; make install
+cd /tmp
+tar zxvf bison-2.5.tar.gz
+cd bison-2.5
+./configure
+make &amp;&amp; make install</code></pre><strong>开始安装mysql</strong><pre><code>/usr/sbin/groupadd mysql
+/usr/sbin/useradd -g mysql mysql
+cd /tmp
+tar xvf mysql-5.5.17.tar.gz
+cd mysql-5.5.17/
+cmake -DCMAKE_INSTALL_PREFIX=/usr/local/mysql \
+-DMYSQL_UNIX_ADDR=/tmp/mysql.sock \
+-DDEFAULT_CHARSET=utf8 \
+-DDEFAULT_COLLATION=utf8_general_ci \
+-DWITH_EXTRA_CHARSETS=all \
+-DWITH_MYISAM_STORAGE_ENGINE=1 \
+-DWITH_INNOBASE_STORAGE_ENGINE=1 \
+-DWITH_MEMORY_STORAGE_ENGINE=1 \
+-DWITH_READLINE=1 \
+-DENABLED_LOCAL_INFILE=1 \
+-DMYSQL_DATADIR=/var/mysql/data \
+-DMYSQL_USER=mysql
+
+make &amp;&amp; make install</code></pre><strong>一些相关设置</strong><pre><code>chmod +w /usr/local/mysql
+chown -R mysql:mysql /usr/local/mysql
+ln -s /usr/local/mysql/lib/libmysqlclient.so.16 /usr/lib/libmysqlclient.so.16
+mkdir -p /var/mysql/
+mkdir -p /var/mysql/data/
+mkdir -p /var/mysql/log/
+chown -R mysql:mysql /var/mysql/
+cd support-files/
+cp my-medium.cnf /var/mysql/my.cnf
+cp mysql.server /etc/rc.d/init.d/mysqld
+
+/usr/local/mysql/scripts/mysql_install_db \
+--defaults-file=/var/mysql/my.cnf \
+--basedir=/usr/local/mysql \
+--datadir=/var/mysql/data \
+--user=mysql
+
+chmod +x /etc/init.d/mysqld</code></pre>vi /etc/init.d/mysqld（编辑此文件，查找并修改以下变量内容：）<pre><code>basedir=/usr/local/mysql
+datadir=/var/mysql/data</code></pre><pre><code>chkconfig --add mysqld
+chkconfig --level 345 mysqld on
+service mysqld start
+/usr/local/mysql/bin/mysqladmin password [new-password]</code></pre><h3 id="sec-2">安装PHP</h3><strong>安装必要软件包</strong><pre><code>yum -y install libxml2-devel openssl-devel curl-devel libjpeg-devel libpng-devel autoconf pcre-devel libtool-libs freetype-devel gd libmcrypt-devel zlib-devel zip unzip gettext</code></pre><strong>开始安装php</strong><pre><code>cd /tmp
+groupadd www
+useradd -s /sbin/nologin -g www www
+wget -c http://cn2.php.net/get/php-5.3.8.tar.gz/from/this/mirror
+tar xzvf php-5.3.8.tar.gz
+cd php-5.3.8
+./configure --prefix=/usr/local/php --enable-fpm --with-fpm-user=www --with-fpm-group=www --with-config-file-path=/etc --with-config-file-scan-dir=/etc/php.d  --with-libxml-dir --with-openssl --with-zlib --with-curl --enable-ftp --with-gd --with-jpeg-dir --with-png-dir --with-zlib-dir  --with-freetype-dir --enable-gd-native-ttf --with-gettext --enable-mbstring --with-mcrypt  --with-mysql=/usr/local/mysql --with-mysqli=/usr/local/mysql/bin/mysql_config --without-pear
+make &amp;&amp; make install
+cp php.ini-production /etc/php.ini
+cp sapi/fpm/init.d.php-fpm /etc/init.d/php-fpm
+cp sapi/fpm/php-fpm.conf /usr/local/php/etc/php-fpm.conf</code></pre>编辑php-fpm.conf,找到如下字段，删除前面的";"号<pre><code>pid = run/php-fpm.pid
+pm.start_servers = 20
+pm.min_spare_servers = 5
+pm.max_spare_servers = 35</code></pre>找到：<pre><code>listen = 127.0.0.1:9000</code></pre>改为：<pre><code>listen = /tmp/php-cgi.sock</code></pre><pre><code>chmod 755 /etc/init.d/php-fpm
+chkconfig --add php-fpm
+chkconfig --level 345 php-fpm on
+/etc/init.d/php-fpm start</code></pre><h3 id="sec-3">安装cherokee</h3><pre><code>yum -y install rrdtool
+groupadd www
+useradd -s /sbin/nologin -g www www
+wget http://www.cherokee-project.com/cherokee-latest-tarball -O -| tar zxvf -
+cd cherokee-1.2.101
+./configure --prefix=/usr/local/cherokee --with-wwwroot=/home/www --with-wwwuser=www --with-wwwgroup=www
+make &amp;&amp; make install
+wget https://www.centos.bz/wp-content/uploads/2011/11/cherokee -O /etc/init.d/cherokee
+chmod +x /etc/init.d/cherokee
+chkconfig --add cherokee
+chkconfig --level 345 cherokee on
+ln -s /usr/local/cherokee/sbin/cherokee-admin /usr/sbin/
+service cherokee start</code></pre>现在你已经可以访问默认的chreokee页面，执行cherokee-admin -b命令得到后台密码，并通过localhost:9090进入后台。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../985/"><small>较新一篇</small><span>Apache web服务器压力测试工具ab(apache benchmark)</span></a><a href="../981/"><small>较早一篇</small><span>nginx alias的设置</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">安装mysql</a><a class="toc-0" href="#sec-2">安装PHP</a><a class="toc-0" href="#sec-3">安装cherokee</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

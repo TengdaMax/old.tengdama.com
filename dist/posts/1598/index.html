@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>怎样用linux命令行访问AmazonS3云存储 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="Amazon S3 是Amazon网落服务(Amazon Web Services，AWS)提供的云存储。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="怎样用linux命令行访问AmazonS3云存储 · 马腾达的笔记本"><meta property="og:description" content="Amazon S3 是Amazon网落服务(Amazon Web Services，AWS)提供的云存储。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/1598/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=system#notes">Linux 运维</a></div><div class="note-heading"><h1>怎样用linux命令行访问AmazonS3云存储</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-16">2015-08-16</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 3 分钟</div></div><div class="prose text">Amazon S3 是Amazon网落服务(Amazon Web Services，AWS)提供的云存储。Amazon S3在众多第三方已经开发完成的商业服务或客户端软件之上，发布了一组网络服务接口。本教程描述怎样用linux命令行访问Amazon S3云存储。
+
+最著名的Amazon S3命令行客户端是用python写的s3cmd。作为一个简单的AWS S3命令行工具，s3cmd的思想是用于运行脚本化的cron任务，比如每天的备份工作。<h2 id="sec-1">在linux上安装s3cmd</h2><strong>在Ubuntu或者Debian上安装s3cm</strong><pre><code>$ sudo apt-get install s3cmd</code></pre><strong>在Fedora上安装s3cmd</strong><pre><code>$ sudo yum install s3cmd</code></pre><strong>在CentOS或者RHEL上安装s3cm</strong><pre><code> $ s3cmd put –acl-public 4.png s3://dev99
+
+4.png -&gt; s3://dev99/4.png [1 of 1]
+30778 of 30778 100% in 8s 3.34 kB/s done</code></pre>先从官方站点上下载rpm包，然后手工安装。64位CentOS或RHEL 6，用以下命令：<pre><code> $ sudo rpm -ivh s3cmd-1.0.0-4.1.x86_64.rpm</code></pre><h2 id="sec-2">配置s3cmd</h2>第一次运行s3cmd需要运行下面的命令做配置：<pre><code> $ s3cmd –configure</code></pre>它将会问你一系列问题：<ul><li>AWS S3的访问密钥和安全密钥</li><li>对AWS S3双向传输的加密密码和加密数据</li><li>为加密数据设定GPG程序的路径（例如，/usr/bin/gpg）</li><li>是否使用https协议</li><li>如果使用http代理，设定名字和端口</li></ul>配置将以保存普通文本格式保存在 ~/.s3cfg.<h2 id="sec-3">s3cmd的基本用法</h2>在你的账户中<strong>列出所有现有的bucket</strong>：<pre><code>$ s3cmd ls
+
+2011-05-28 22:30 s3://mybucket1
+2011-05-29 00:14 s3://mybucket2</code></pre><strong>建立新的bucket</strong>:<pre><code>$ s3cmd mb s3://dev99
+
+Bucket ’s3://dev99/’ created</code></pre><strong>上传文件到现有的bucket</strong>:<pre><code>$ s3cmd put 1.png 2.png 3.png s3://dev99
+
+1.png -&gt; s3://dev99/1.png [1 of 3]
+26261 of 26261 100% in 5s 4.33 kB/s done
+2.png -&gt; s3://dev99/2.png [2 of 3]
+201430 of 201430 100% in 2s 98.05 kB/s done
+3.png -&gt; s3://dev99/3.png [3 of 3]
+46630 of 46630 100% in 0s 56.62 kB/s done</code></pre><div>上传文件的默认访问权限是私有的(private)，就是只有你自己可以访问，使用正确的访问和安全密码即可。
+
+<strong>上传公开访问权限的文件到现有bucket</strong>：</div><pre><code> $ s3cmd put --acl-public 4.png s3://dev99
+
+4.png -&gt; s3://dev99/4.png  [1 of 1]
+ 30778 of 30778   100% in    8s     3.34 kB/s  done
+Public URL of the object is: http://dev99.s3.amazonaws.com/4.png</code></pre><div>如果上传的文件授予公开访问权限，任何人在浏览器中都可以通过http://dev99.s3.amazonaws.com/4.png 访问。</div><div><strong>查看一个现有bucket的内容</strong>：<pre><code> $ s3cmd ls s3://dev99
+
+2013-06-02 02:52 26261 s3://dev99/1.png
+2013-06-02 02:52 201430 s3://dev99/2.png
+2013-06-02 02:52 46630 s3://dev99/3.png
+2013-06-02 02:56 30778 s3://dev99/4.png</code></pre></div><strong>下载现有bucket包含的文件</strong>（例如所有的.png文件）：<pre><code>$ s3cmd get s3://dev99/*.png
+
+s3://dev99/1.png -&gt; ./1.png [1 of 4]
+26261 of 26261 100% in 0s 39.39 kB/s done
+s3://dev99/2.png -&gt; ./2.png [2 of 4]
+201430 of 201430 100% in 7s 24.64 kB/s done
+s3://dev99/3.png -&gt; ./3.png [3 of 4]
+46630 of 46630 100% in 1s 39.34 kB/s done
+s3://dev99/4.png -&gt; ./4.png [4 of 4]
+30778 of 30778 100% in 0s 97.01 kB/s done</code></pre><strong>删除现有bucket中的文件</strong>：<pre><code>$ s3cmd del s3://dev99/*.png
+
+File s3://dev99/1.png deleted
+File s3://dev99/2.png deleted
+File s3://dev99/3.png deleted
+File s3://dev99/4.png deleted</code></pre><strong>获取现有bucket的信息</strong>，包括存储位置和访问控制列表(ACL):<pre><code>$ s3cmd info s3://dev99
+
+s3://dev99/ (bucket):
+Location: us-east-1
+ACL: dan.nanni: READ
+ACL: dan.nanni: WRITE
+ACL: dan.nanni: READ_ACP
+ACL: dan.nanni: WRITE_ACP</code></pre>在上传到现有的bucket之前，<strong>加密文件</strong>：<pre><code>$ s3cmd -e put encrypt.png s3://dev99
+
+/tmp/tmpfile-pzT1zV3kLZlxDwqA0kwy -&gt; s3://dev99/encrypt.png [1 of 1]
+196890 of 196890 100% in 1s 99.51 kB/s done</code></pre>当用s3cmd<strong>下载一个加密过的文件</strong>时，它会自动检测加密并在下载过程解密，因此下载和访问加密文件时，就像通常所做的一样：<pre><code>$ s3cmd get s3://dev99/encrypt.png
+
+s3://dev99/encrypt.png -&gt; ./encrypt.png [1 of 1]
+196890 of 196890 100% in 1s 131.29 kB/s done</code></pre><strong>删除现有的bucket</strong>:<pre><code>$ s3cmd rb s3://dev99
+
+Bucket ’s3://dev99/’ removed</code></pre>注意，你不能删除一个非空的bucket.</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../1600/"><small>较新一篇</small><span>如何通过命令行查找一个IP的地理位置信息</span></a><a href="../1596/"><small>较早一篇</small><span>Linux中10个有用的命令行补齐命令</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">在linux上安装s3cmd</a><a class="toc-0" href="#sec-2">配置s3cmd</a><a class="toc-0" href="#sec-3">s3cmd的基本用法</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

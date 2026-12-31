@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>常用Emacs命令整理 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="C-x C-f : 打开一个文件，如果文件不存在，则创建一个文件"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="常用Emacs命令整理 · 马腾达的笔记本"><meta property="og:description" content="C-x C-f : 打开一个文件，如果文件不存在，则创建一个文件"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/2961/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=tools#notes">工具与杂记</a></div><div class="note-heading"><h1>常用Emacs命令整理</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-09-17">2015-09-17</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 3 分钟</div></div><div class="prose text"><div><h2 id="sec-1">基本命令</h2>C-x C-c : 退出Emacs
+
+C-x C-f : 打开一个文件，如果文件不存在，则创建一个文件
+
+C-g : 取消未完成的命令<h2 id="sec-2">编辑</h2><em>C-z</em> (redefined): Undo；原来C-z是挂起Emacs（然后用fg命令调出）；C-x u 是默认的命令； 移动一下光标，再C-z就可以redo
+
+M-d : 删除光标后的词语<h2 id="sec-3">移动光标</h2>C-v : 向前翻页
+
+M-v : 向后翻页
+
+M-r : 将光标移动到屏幕中间那行
+
+C-a : 移到行首
+
+M-a : 移到句首，从行首到句首之间可能有空格
+
+C-e : 移到行尾
+
+M-e : 移到句尾
+
+M-{ : 向上移动一段
+
+M-} : 向下移动一段
+
+C-right : 向前移动一个单词
+
+C-left : 向后移动一个单词
+
+C-up : 向前移动一段
+
+C-down : 向后移动一段
+
+M-&lt; : 移到整个文本开头
+
+M-&gt; : 移到整个文本末尾
+
+C-u 数字 命令 : 执行多次(数字表示次数)该命令；“M-数字 命令” 也可以
+
+M-x goto-line : 移动到某一行
+
+C-l : 重绘屏幕，效果就是当前编辑行移动窗口中央<h2 id="sec-4">Buffer 相关</h2>C-x k : 关闭当前buffer
+
+C-x b : 切换到前一个编辑的buffer
+
+C-x C-b : 列出当前所有buffer
+
+C-x C-s : 保存当前buffer
+
+C-x s : 保存所有未保存的buffer，会提示你是否需要保存
+
+C-x C-w : 文件另存为<h2 id="sec-5">拷贝与粘贴</h2><em>M-space</em> (redefined): 设置mark; C-@ 是默认命令
+
+<em>C-w</em> (redefined) : 剪切一块区域；如果没有设置mark，则是剪切一行
+
+<em>M-w</em> (redefined) : 拷贝一块区域；如果没有设置mark, 则是拷贝一行
+
+C-k : 从当前位置剪切到行尾
+
+C-y : 粘贴
+
+M-y : 用C-y拉回最近被除去的文本后，换成 M-y可以拉回以前被除去的文本。键入多次的M-y可以拉回更早以前被除去的文本。
+
+C-x r k : 执行矩形区域的剪切
+
+C-x r y : 执行矩形区域的粘贴<h2 id="sec-6">窗口操作</h2>C-x 0 : 关闭当前窗口
+
+C-x 1 : 将当前窗口最大化
+
+C-x 2 : 垂直分割窗口
+
+C-x 3 : 水平分割窗口
+
+<em>M-o</em> (redefined) : 在窗口之间切换; C-x o 是默认命令
+
+C-x 5 1/2/3/0 : 对frame类似的操作
+
+C-x &lt; : 窗口内容右卷
+
+C-x &gt; : 窗口内容左卷（这两个命令在垂直分割窗口后比较有用）
+
+(C-u) C-x ^ : 加高当前窗口，如果有C-u，则每次加高4行
+
+(C-u) C-x } : 加宽当前窗口
+
+(C-u) C-x { : 压窄当前窗口
+
+ESC C-v : 在其它窗口进行卷屏操作<h2 id="sec-7">搜索和替换</h2>C-s : 向前搜索（增量式搜索）；连续C-s，跳到下一个搜索到的目标
+
+C-s RET : 普通搜索
+
+C-r : 向前搜索
+
+C-s RET C-w : 按单词查询
+
+M-% : 查询替换，也就是替换前会询问一下
+
+M-x replace-string : 普通替换<h2 id="sec-8">Tags</h2>M-! etags <em>.c </em>.h : 创建TAGS文件
+
+M-. : 跳到tag所在位置
+
+M-x list-tags : 列出tags<h2 id="sec-9">Bookmark</h2>C-x r m : 设置书签bookmark
+
+C-x r b : 跳到bookmark处<h2 id="sec-10">帮助</h2>C-h ? : 查看帮助信息
+
+C-h f : 查看一个函数
+
+C-h v : 查看一个变量
+
+C-h k : 查看一个键绑定 (C－h c 也是查看键绑定，但是信息较简略)
+
+C-h C-f : 查看一个函数的Info，非常有用
+
+C-h i : 看Info<h2 id="sec-11">其它</h2>C-M-\ : 对选中区域，按照某种格式(比如C程序)进行格式化
+
+C-x h : 全部选中
+
+M-! : 执行外部shell命令
+
+M-x shell : 模拟shell的buffer
+
+M-x term : 模拟terminal, C-c k 关闭terminal
+
+C-x C-q : 修改buffer的只读属性</div></div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../2963/"><small>较新一篇</small><span>ftp 命令</span></a><a href="../2959/"><small>较早一篇</small><span>最常用的Emacs的基本操作</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">基本命令</a><a class="toc-0" href="#sec-2">编辑</a><a class="toc-0" href="#sec-3">移动光标</a><a class="toc-0" href="#sec-4">Buffer 相关</a><a class="toc-0" href="#sec-5">拷贝与粘贴</a><a class="toc-0" href="#sec-6">窗口操作</a><a class="toc-0" href="#sec-7">搜索和替换</a><a class="toc-0" href="#sec-8">Tags</a><a class="toc-0" href="#sec-9">Bookmark</a><a class="toc-0" href="#sec-10">帮助</a><a class="toc-0" href="#sec-11">其它</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

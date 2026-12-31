@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Linux网络设置 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="a）Hosts解析方式【最早】：/etc/hosts文件保存【Windows系统下也有保存】"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="Linux网络设置 · 马腾达的笔记本"><meta property="og:description" content="a）Hosts解析方式【最早】：/etc/hosts文件保存【Windows系统下也有保存】"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3055/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=network#notes">网络技术</a></div><div class="note-heading"><h1>Linux网络设置</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-06">2015-10-06</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 3 分钟</div></div><div class="prose text"><h3 id="sec-1">一、互联网寻址过程</h3><p>2、互联网寻址过程</p><p>6）域名解析成为IP地址</p><p>a）Hosts解析方式【最早】：/etc/hosts文件保存【Windows系统下也有保存】</p><p>格式：IP地址  主机名/域名别名</p><p>这个文件至今一直在使用，比如某些杀毒软件会将一起不法网站的IP地址屏蔽到127.0.0.1这个本机地址</p><p>b）NIS – Network Information System【Sun公司开发】</p><p>文件的集中管理</p><p><u>c</u><u>）</u><u>DNS – Domain Name System</u> #domain 域名，领域</p><p>整个互联网都是基于DNS的域名解析，其中BIND是最流行的域名解析软件</p><p>域的委托管理</p><p>递归查询</p><p>客户端----&gt;www.csdn.net</p><p>1、本机DNS<a href="http://biancheng.dnbcw.info/win2003/" rel="noopener noreferrer nofollow" target="_blank"><u>服务器</u></a>【缓存（广义缓存）】</p><p>因此：如果访问一个网站较慢，（1）可能光缆带宽不足，（2）DNS<a href="http://biancheng.dnbcw.info/win2003/" rel="noopener noreferrer nofollow" target="_blank"><u>服务器</u></a>没有该网站缓存，需要首先递归解析，（3）服务器性能较差</p><p>2、根域 .</p><p>→.net</p><p>3、顶级域 .net</p><p>→csdn.net → DNS服务器→ 客户端</p><p>缓存机制</p><p>广义缓存：如果已经定位了www.csdn.net，那么，下一次访问www.263.net的时候，就不会再次询问根域【.】，而是直接定位到了.net服务器，如果这是再访问<a href="http://biancheng.dnbcw.info/java/" rel="noopener noreferrer nofollow" target="_blank"><u>java</u></a>.263.net的时候，就直接定位到了263.net的服务器，而不是再次访问.net服务器</p><p>附：</p><p>1、一个MAC地址可以对应多个IP地址</p><p>ifconfig eth0:1  192.168.1.1</p><p>2、一个IP地址可以对应多个MAC地址</p><p>如：cluster集群技术进行轮循负载，因MAC地址的不同进行平均负载</p><p>Linux上可以将两块网卡绑定一个IP，进行加速</p><p>3、一个域名可以对应多个IP地址</p><p>4、一个IP可以对应多个域名</p><h3 id="sec-2">二、网络配置文件</h3>1、/etc/sysconfig/network-scripts/ifcfg-eth0【保存了IP地址和网关】
+
+IPADDR=新IP地址          #该选项设置了IP地址，如果设置了BOOTPROTO=dhcp，自动获取IP地址的话，就不会有该选项，否则为BOOTPROTO=no
+
+GATEWAY=网关            #指定网关
+
+BROADCAST=广播地址
+
+NETMASK=子网掩码
+
+2、/etc/sysconfig/network保存了本机主机名
+
+HOSTNAME=主机名     #指定主机名，如果指定了dhcp自动分配，则不会有该选项，因为主机名都是localhost
+
+3、/etc/rc.d/ini.d/network   start/stop/restart   网络启动脚本
+
+如果更改了1，2两个配置文件，则重启电脑，或者重新加载以下该启动脚本，设置都会生效，但是，推荐后者，因为服务器不可能经常性的重启！
+
+4、/etc/hosts       #保存了主机名<a href="http://biancheng.dnbcw.info/sql/" rel="noopener noreferrer nofollow" target="_blank"><u>数据库</u></a>
+
+5、/etc/services     #保存了网络服务信息，如：端口和传输协议
+
+服务程序可以不使用固定端口，但是一般对外公开的WebServer不会改变端口
+
+但是想SSH一般推荐更改，可以回避扫描
+
+nmap  IP地址     #扫描对方主机启用那些服务，但是他只会扫面周知端口或知名服务的端口
+
+6、/etc/resolv.conf   #指定DNS服务器地址
+
+nameserverDNS服务器IP地址     #加空格可以指定多个DNS服务器地址，最多可以<u>使用</u>3个<h3 id="sec-3">三、网络管理命令</h3>1、 ifconfig                     #查看网络端口设置
+
+ifconfig  eth0 up/down     #启动/关闭网卡
+
+2、 ethtool   网卡名称    #检测网卡线路连接
+
+ethtool eth0
+
+很多时候，一个服务器上面会有多块网卡，这时，ethtool命令就显得十分重要了！
+
+3、arp #查看ARP表信息，如前
+
+4、ping                #探测远程主机
+
+ping -c 10 -s 1000 IP地址        #-c指定ping的次数，-s指定发送数据包的大小，注意ping通时的丢包率
+
+5、route                           #操作路由表
+
+route add default gw 192.168.14.100 #在不修改配置文件的情况下添加网关【但是最好还是修改配置软件】
+
+【zerba路由软件】
+
+6、traceroute                   #查看路由路径
+
+traceroute www.163.com         #他会列出在访问这台主机时所经过的所有的路由器与延时情况
+
+7、netstat               #监控网络状态
+
+netstat -an          #查看所有连接
+
+netstat -an | grep :80          #查看Apache服务是否启动</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3057/"><small>较新一篇</small><span>vmstat命令详解——linux性能分析</span></a><a href="../3053/"><small>较早一篇</small><span>linux 配置IP地址</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">一、互联网寻址过程</a><a class="toc-0" href="#sec-2">二、网络配置文件</a><a class="toc-0" href="#sec-3">三、网络管理命令</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

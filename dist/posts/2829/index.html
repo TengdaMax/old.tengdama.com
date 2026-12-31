@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>在CMD命令行下关闭进程的命令 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="在&quot;运行&quot;中输入:ntsd -c q -pn 程序名字(在MS-Dos中的作用是一样的)"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="在CMD命令行下关闭进程的命令 · 马腾达的笔记本"><meta property="og:description" content="在&quot;运行&quot;中输入:ntsd -c q -pn 程序名字(在MS-Dos中的作用是一样的)"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/2829/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=system#notes">Linux 运维</a></div><div class="note-heading"><h1>在CMD命令行下关闭进程的命令</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-29">2015-08-29</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 4 分钟</div></div><div class="prose text"><p>方法一：</p><p>在"运行"中输入:ntsd -c q -pn 程序名字(在MS-Dos中的作用是一样的)</p><p>方法二：</p><p>ntsd使用以下参数杀死进程.
+c:\&gt;ntsd -c q -p PID 只要你能提供进程的PID,那么你就可以干掉进程.</p><p>法二:</p><p>tskill命令</p><p>这个命令与tasklist命令是相对应的吧! tasklist命令是显示有哪些进程正在运行!</p><p>tskill命令是关闭运行中的进程.</p><p>不过我试验了,好像没有用哦!^O^
+共有多少种命令行下的死法呢?
+三种!tskill命令,taskkill命令,ntsd命令.
+tskill命令的使用最为简单,C:\&gt;tskill</p><p>TSKILL processid | processname [/SERVER:servername] [/ID:sessionid | /A] [/V]</p><p>processid 要结束的进程的 Process ID。
+processname 要结束的进程名称。
+/SERVER:servername 含有 processID 的服务器(默认值是当前值)。
+使用进程名和 /SERVER 时，必须指定/ID 或 /A
+/ID:sessionid 结束在指定会话下运行的进程。
+/A 结束在所有会话下运行的进程。
+/V 显示正在执行的操作的信息。</p><p>taskkill命令主要的好处是带很多筛选器,可以批量结束进程
+C:\&gt;taskkill /?</p><p>TASKKILL [/S system [/U username [/P [password]]]]
+{ [/FI filter] [/PID processid | /IM imagename] } [/F] [/T]
+描述:
+这个命令行工具可用来结束至少一个进程。可以根据进程 id 或图像名来结束进程。
+参数列表:
+/S system 指定要连接到的远程系统。
+/U [domain\]user 指定应该在哪个用户上下文执行这个命令。
+/P [password] 为提供的用户上下文指定密码。如果忽略，提示输入。
+/F 指定要强行终止进程。
+/FI filter 指定筛选进或筛选出查询的的任务。
+/PID process id 指定要终止的进程的PID。
+/IM image name 指定要终止的进程的图像名。通配符 '*'可用来指定所有图像名。
+/T Tree kill: 终止指定的进程和任何由此启动的子进程。
+/? 显示帮助/用法。
+筛选器:
+筛选器名 有效运算符 有效值
+----------- --------------- --------------
+STATUS eq, ne 运行 | 没有响应
+IMAGENAME eq, ne 图像名
+PID eq, ne, gt, lt, ge, le PID 值
+SESSION eq, ne, gt, lt, ge, le 会话编号
+CPUTIME eq, ne, gt, lt, ge, le CPU 时间，格式为hh:mm:ss。hh - 时，mm - 钟，ss - 秒
+MEMUSAGE eq, ne, gt, lt, ge, le 内存使用，单位为 KB
+USERNAME eq, ne 用户名，格式为[domain\]user
+MODULES eq, ne DLL 名
+SERVICES eq, ne 服务名
+WINDOWTITLE eq, ne 窗口标题
+注意: 只有带有筛选器的情况下，才能跟 /IM 切换使用通配符 '*'。
+注意: 远程进程总是要强行终止，不管是否指定了 /F 选项。
+例如:
+TASKKILL /S system /F /IM notepad.exe /T
+TASKKILL /PID 1230 /PID 1241 /PID 1253 /T
+TASKKILL /F /IM notepad.exe /IM mspaint.exe
+TASKKILL /F /FI "PID ge 1000" /FI "WINDOWTITLE ne untitle*"
+TASKKILL /F /FI "USERNAME eq NT AUTHORITY\SYSTEM" /IM notepad.exe
+TASKKILL /S system /U domain\username /FI "USERNAME ne NT*" /IM *
+TASKKILL /S system /U username /P password /FI "IMAGENAME eq note*"</p><p>有一些高等级的进程,tskill和taskkill或许无法结束,那么我们还有一个更强大的工具,那就是系统debug级的ntsd.准确的 说,ntsd是一个系统调试工具,只提供给系统开发级的管理员使用,但是对我们杀掉进程还是很爽的.基本上除了WINDOWS系统自己的管理进 程,ntsd都可以杀掉.</p><p>当然咯,有些rootkit级别的超级木马,还是无能为力,幸好这种牛牛级别的木马还是很少的.
+NTSD 调试程序在启动时要求用户指定一个要连接的进程。使用 TLIST 或 PVIEWER，您可以获得某个现有进程的进程 ID，然后键入 NTSD -p pid 来调试这个进程。NTSD 命令行使用如下的句法：
+NTSD [options] imagefile
+其中，imagefile 是要调试的映像名称，options 是下面选项之一：
+选项说明-2打开一个用于调试字符模式的应用程序的新窗口-d将输出重定向到调试终端-g 使执行自动通过第一个断点-G使 NTSD 在子程序终止时立即退出o启用多个进程的调试，默认值为由调试程序衍生的一个进程-p指定调试由进程 ID 标识的进程-v产生详细的输出
+例如，假设 inetinfo.exe 的进程 ID 为 104。键入以下命令将 NTSD 调试程序连接到 inetinfo 进程 (IIS)。
+NTSD -p 104
+也可使用 NTSD 启动一个新进程来进行调试。例如，NTSD notepad.exe 将启动一个新的 notepad.exe 进程，并与它建立连接。
+一旦连接到某个进程，您就可以用各种命令来查看堆栈、设置断点、转储内存，等等。
+命令含义~显示所有线程的一个列表KB 显示当前线程的堆栈轨迹~*KB显示所有线程的堆栈轨迹R显示当前帧的寄存器输出U反汇编代码并显示过程名和偏移量D[type][&lt; range&gt;]转储内存BP[#]</p><p>设置断点BC[]清除一个或多个断点BD[]禁用一个或多个断点BE[&lt; bp&gt;]启用一个或多个断点BL[]列出一个或多个断点
+个人意见,有一个非常重要的参数就是-v参数,我们可以通过它发现一个进程下面挂接了哪些连接库文件.有很多病毒,木马,或者恶意软件,都喜欢把自己做成动态库,然后注册到系统正常程序的加载库列表中,达到隐藏自己的目的.
+首先我们需要设置一下ntsd的输出重定向,最好是重定向到一个文本文件,方便我们分析研究.
+c:\&gt;set _NT_DEBUG_LOG_FILE_APPEND=c:\pdw.txt
+注意,虽然输出重定向了,但是我们的输出依然会继续显示在屏幕上,而且会进入到debug模式,我们使用-c q参数,就可以避免这个问题.
+c:\&gt;ntsd -c q -v notepad.exe
+现在我们的pdw.txt文件中,就可以看见notepad.exe文件的调试信息.
+ntsd使用以下参数杀死进程.
+c:\&gt;ntsd -c q -p PID 只要你能提供进程的PID,那么你就可以干掉进程.</p></div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../2831/"><small>较新一篇</small><span>cmd del命令 文件删除</span></a><a href="../2827/"><small>较早一篇</small><span>cmd下命令提示符下杀进程主要有三种方法</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../2827/">cmd下命令提示符下杀进程主要有三种方法</a><a href="../2845/">下载 CentOS ISO 映像</a><a href="../2766/">Ubuntu服务器入门指南</a><a href="../2762/">linux 修改hostname</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

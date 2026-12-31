@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>C语言入门-C语言数组-C语言字符数组和字符串 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="用来存放字符的数组称为字符数组，例如：char c[10];"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="C语言入门-C语言数组-C语言字符数组和字符串 · 马腾达的笔记本"><meta property="og:description" content="用来存放字符的数组称为字符数组，例如：char c[10];"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3398/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=code#notes">编程开发</a></div><div class="note-heading"><h1>C语言入门-C语言数组-C语言字符数组和字符串</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-06">2015-10-06</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 5 分钟</div></div><div class="prose text">用来存放字符的数组称为字符数组，例如：<pre><code>char c[10];</code></pre>由于<code>char</code>和<code>int</code>可以相互转换，也可以定义为：<pre><code>int c[10];</code></pre>但这时每个数组元素占4个字节的内存。
+
+字符数组也可以是二维或多维数组。例如：<pre><code>char c[5][10];</code></pre>字符数组也允许在定义时进行初始化，例如：<pre><code>char c[10]={'c', '  ', 'p', 'r', 'o', 'g', 'r', 'a','m'};  // c[9]未赋值，所以为默认值0</code></pre>当对全体元素赋初值时也可以省去长度说明。例如：<pre><code>char c[]={'c', ' ', 'p', 'r', 'o', 'g', 'r', 'a', 'm' };</code></pre>这时c数组的长度自动定为9。
+
+字符数组和普通数组一样，也是通过下标引用各个元素。
+
+【示例】输出字符数组中的元素。<pre><code>#include &lt;stdio.h&gt;
+int main(){
+    int i,j;
+    char a[][7]={
+        {'C',' ','L','a','n','g'},
+        {'P','r','o','g','r','a','m'},
+        {'F','u','n','n','y'}
+    };
+    for(i=0; i&lt;=2; i++){
+        for(j=0; j&lt;=6; j++){
+            printf("%c", a[i][j]);
+        }
+        printf("\n");
+    }
+    return 0;
+}</code></pre>运行结果：
+C Lang
+Program
+Funny
+
+本例的二维字符数组由于在初始化时全部元素都赋以初值，因此一维下标的长度可以不写。<h2 id="sec-1">字符串和字符串结束标志</h2>在C语言中没有专门的字符串变量，没有string类型，通常用一个字符数组来存放一个字符串。
+
+前面已经教大家用<code>puts</code>和<code>printf</code>函数输出字符串，例如：<pre><code>puts("http://c.biancheng.net");
+printf("C Language");</code></pre>在C语言中，字符串总是以<code>'\0'</code>作为串的结束符。上面的两个字符串，编译器已经在末尾自动添加了<code>'\0'</code>。<blockquote><code>'\0'</code>是ASCII码表中的第0个字符，用<code>NUL</code>表示，称为空字符。该字符既不能显示，也不是控制字符，输出该字符不会有任何效果，它在C语言中仅作为字符串的结束标志。</blockquote>字符串处理函数遇到NUL时会认为字符串已经结束，不再继续操作，例如：<pre><code>#include &lt;stdio.h&gt;
+int main(){
+    puts("C Lang\0 is funny!");
+    return 0;
+}</code></pre>运行结果：
+C Lang
+
+可以发现，'\0' 后面的字符都没有输出。
+
+当把字符串存入字符数组时，也应该把结束符 '\0' 存入数组，并以此作为该字符串是否结束的标志。有了'\0'标志后，就不必再用字符数组的长度来判断字符串的长度了。
+
+C语言允许用字符串的方式对数组作初始化赋值。例如：<pre><code>char c[]={'c', ' ','p','r','o','g','r','a','m'};</code></pre>可写为：<pre><code>char c[]={"C program"};</code></pre>或去掉{}写为：<pre><code>char c[]="C program";</code></pre>用字符串方式赋值比用字符逐个赋值要多占一个字节， 用于存放字符串结束标志 '\0'。上面的数组c在内存中的实际存放情况为：
+<span class="absent">原图未存档</span>
+'\0' 是由编译器自动加上的。由于采用了 '\0' 标志，所以在用字符串赋初值时一般无须指定数组的长度， 而由编译器自行处理。<h2 id="sec-2">字符数组的输入输出</h2>在采用字符串方式后，字符数组的输入输出将变得简单方便。除了上述用字符串赋初值的办法外，还可用printf函数和scanf函数一次性输出输入一个字符数组中的字符串，而不必使用循环语句逐个地输入输出每个字符。
+
+【示例】使用<code>printf</code>输出整个字符数组。<pre><code>#include &lt;stdio.h&gt;
+int main(){
+    char c[]="C Lang\nJava\nC++\nPython";
+    printf("%s\n", c);
+    return 0;
+}</code></pre>运行结果：
+C Lang
+Java
+C++
+Python
+
+在printf函数中，使用<code>%s</code>输出字符串。注意在输出列表中给出数组名即可。不能写为<code>printf("%s", c[]);</code>。
+
+【示例】使用<code>scanf</code>从控制台输入一个字符串，然后使用<code>printf</code>将其输出。<pre><code>#include &lt;stdio.h&gt;
+int main(){
+    char str[100];  //必须说明长度，不能写为 char str[];
+    printf("Input string: ");
+    scanf("%s", str);
+    printf("Your string is: %s\n", str);
+    return 0;
+}</code></pre>运行结果：
+Input string: http://c.biancheng.net↙
+Your string is: http://c.biancheng.net
+
+由于字符数组长度为100，因此输入的字符串长度必须小于100，以留出一个字节用于存放字符串结束标志`\0`。<h4 id="sec-3">对程序的几点说明</h4>1) 对一个字符数组，如果不作初始化赋值，则必须说明数组长度。
+
+2) 当用scanf函数输入字符串时，字符串中不能含有空格，否则将以空格作为串的结束符。
+
+例如当输入的字符串中含有空格时，运行结果为：
+Input string: c language↙
+Your string is: c
+
+可以看出，空格以后的字符都未能输出。为了避免这种情况，可多设几个字符数组分段存放含空格的串。程序可改写如下：<pre><code>#include &lt;stdio.h&gt;
+int main(){
+    char str1[20], str2[20], str3[20], str4[20];
+    printf("Input string: ");
+    scanf("%s %s %s %s",str1, str2, str3, str4);
+    printf("Your string: %s %s %s %s\n", str1, str2, str3, str4);
+    return 0;
+}</code></pre>运行结果：
+Input string: C C++ Java Python
+Your string: C C++ Java Python
+
+3) 在《<u>从键盘输入数据</u>》中讲到，scanf 的各个变量前面要加取地址符<code>&amp;</code>，用以获得变量的地址，例如：<pre><code>int a, b;
+scanf("%d %d", &amp;a, &amp;b);</code></pre>但是在本节的示例中，将字符串读入字符数组却没有使用<code>&amp;</code>，例如：<pre><code>char str1[20], str2[20], str3[20], str4[20];
+scanf("%s %s %s %s",str1, str2, str3, str4);</code></pre>这是因为C语言规定，数组名就代表了该数组的地址。整个数组是一块连续的内存单元，如有字符数组char c[10]，在内存可表示为：
+<span class="absent">原图未存档</span>
+C语言还规定，数组名所代表的地址为第0个元素的地址，例如<code>char c[10];</code>，<code>c</code>就代表<code>c[0]</code>的地址。第0个元素的地址就是数组的起始地址，所以称为首地址。也就是说，数组名表示数组的首地址。
+
+设数组c的首地址为0X2000，也就是说c[0]地址为0X2000，则数组名c就代表这个首地址。
+
+因为c已经表示地址，所以在c前面不能再加取地址符&amp;，例如写作<code>scanf("%s",&amp;c);</code>是错误的。
+
+有了首地址，有了字符串结束符'\0'，就可以完整的定位一个字符串了。例如：<pre><code>printf("%s", c);</code></pre>printf 函数会根据数组名找到c的首地址，然后逐个输出数组中各个字符直到遇到 '\0' 为止。<blockquote>int、float、char 类型的变量表示数据本身，数据就保存在变量中；而数组名表示的是数组的首地址，数组保存在其他内存单元，数组名保存的是这块内存的首地址。后面我们会讲解指针，大家将会有更加深刻的理解。</blockquote></div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3400/"><small>较新一篇</small><span>C语言入门-C语言数组-C语言字符串处理函数</span></a><a href="../3396/"><small>较早一篇</small><span>C语言入门-C语言数组-C语言二维数组</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">字符串和字符串结束标志</a><a class="toc-0" href="#sec-2">字符数组的输入输出</a><a class="toc-1" href="#sec-3">对程序的几点说明</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>C++入门-模板、字符串和异常-C++模板类 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="C++除了支持模板函数，还支持模板类。模板类的目的同样是将数据类型参数化。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="C++入门-模板、字符串和异常-C++模板类 · 马腾达的笔记本"><meta property="og:description" content="C++除了支持模板函数，还支持模板类。模板类的目的同样是将数据类型参数化。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3771/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=code#notes">编程开发</a></div><div class="note-heading"><h1>C++入门-模板、字符串和异常-C++模板类</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-07">2015-10-07</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 3 分钟</div></div><div class="prose text">C++除了支持模板函数，还支持模板类。模板类的目的同样是将数据类型参数化。
+
+声明模板类的语法为：
+
+template&lt;typename 数据类型参数 , typename 数据类型参数 , …&gt; class 类名{
+//TODO:
+};
+
+模板类和模板函数都是以 template 开头，后跟数据类型参数列表；数据类型参数不能为空，多个参数用逗号隔开。
+
+一但声明了模板类，就可以用数据类型参数来声明类中的成员变量和成员函数。也就是说，原来使用C++内置类型（比如 int、float、char 等）的地方，都可以用类型参数来代替。
+
+假如我们现在要定义一个类来表示坐标，要求坐标的数据类型可以是整数、小数和字符串，例如：<ul><li>x = 10、y = 10</li><li>x = 12.88、y = 129.65</li><li>x = "东京180度"、y = "北纬210度"</li></ul>这个时候就可以使用模板类，请看下面的代码：<pre><code>template&lt;typename T1, typename T2&gt;  //这里不能有分号
+class Point{
+private:
+    T1 x;
+    T2 y;
+public:
+    Point(T1 _x, T2 _y): x(_x),y(_y){}
+    T1 getX();
+    void setX(T1 x);
+    T2 getY();
+    void setY(T2 y);
+};</code></pre>坐标 x 和 y 的数据类型不确定，借助模板类，就可以将数据类型参数化，否则就要定义多个类。<blockquote>注意：模板头和类头是一个整体，可以换行，但是中间不能有分号。</blockquote>上面是类的声明，还需要在类外定义成员函数。在类外定义成员函数时仍然需要带上模板头，语法为：
+
+template&lt;类型参数列表&gt; 函数返回值类型 类名&lt;类型参数列表&gt;::函数名(参数列表){
+//TODO:
+}
+
+下面对 Point 类的成员函数进行定义：<pre><code>template&lt;typename T1, typename T2&gt;
+T1 Point&lt;T1, T2&gt;::getX(){
+    return x;
+}
+
+template&lt;typename T1, typename T2&gt;
+void Point&lt;T1, T2&gt;::setX(T1 x){
+    this-&gt;x = x;
+}
+
+template&lt;typename T1, typename T2&gt;
+T2 Point&lt;T1, T2&gt;::getY(){
+    return y;
+}
+
+template&lt;typename T1, typename T2&gt;
+void Point&lt;T1, T2&gt;::setY(T2 y){
+    this-&gt;y = y;
+}</code></pre>应当注意：在类外定义成员函数时，template 后面的类型参数列表要与类声明时的一致。<h2 id="sec-1">模板类的实例化</h2>实例化模板类时，需要指明数据类型。例如：<pre><code>Point&lt;int, int&gt; p1(10, 20);
+Point&lt;int, float&gt; p2(10, 15.5);
+Point&lt;float, char*&gt; p3(12.4, "东京180度");</code></pre>与模板函数不同的是，模板类在实例化时必须显式地指明数据类型，编译器不能根据给定的数据推演出数据类型。下面的实例化代码是错误的：<pre><code>Point p1(10, 20);
+Point p2(10.4, "东京180度");</code></pre>至此，我们就可以定义模板类并实例化了。
+
+将上面的代码整合起来，给出一个完整的示例：<pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+template&lt;typename T1, typename T2&gt;  //这里不能有分号
+class Point{
+private:
+    T1 x;
+    T2 y;
+public:
+    Point(T1 _x, T2 _y): x(_x),y(_y){}
+    T1 getX();
+    void setX(T1 x);
+    T2 getY();
+    void setY(T2 y);
+};
+
+template&lt;typename T1, typename T2&gt;
+T1 Point&lt;T1, T2&gt;::getX(){
+    return x;
+}
+
+template&lt;typename T1, typename T2&gt;
+void Point&lt;T1, T2&gt;::setX(T1 x){
+    this-&gt;x = x;
+}
+
+template&lt;typename T1, typename T2&gt;
+T2 Point&lt;T1, T2&gt;::getY(){
+    return y;
+}
+
+template&lt;typename T1, typename T2&gt;
+void Point&lt;T1, T2&gt;::setY(T2 y){
+    this-&gt;y = y;
+}
+
+int main(){
+    Point&lt;int, int&gt; p1(10, 20);
+    cout&lt;&lt;"p1.x="&lt;&lt;p1.getX()&lt;&lt;", p1.y="&lt;&lt;p1.getY()&lt;&lt;endl;
+   
+    Point&lt;int, char*&gt; p2(10, "东京180度");
+    cout&lt;&lt;"p2.x="&lt;&lt;p2.getX()&lt;&lt;", p2.y="&lt;&lt;p2.getY()&lt;&lt;endl;
+   
+    Point&lt;float, float&gt; *p = new Point&lt;float, float&gt;(10.6, 109.3);
+    cout&lt;&lt;"p-&gt;x="&lt;&lt;p-&gt;getX()&lt;&lt;", p-&gt;y="&lt;&lt;p-&gt;getY()&lt;&lt;endl;
+
+    return 0;
+}</code></pre>运行结果：
+p1.x=10, p1.y=20
+p2.x=10, p2.y=东京180度
+p-&gt;x=10.6, p-&gt;y=109.3
+
+注意代码第 44 行，当定义模板类的指针时，赋值号两边都需要指明具体的数据类型，且要保持一致。下面的写法是错误的：<pre><code>//赋值号两边的数据类型不一致
+Point&lt;float, float&gt; *p = new Point&lt;float, int&gt;(10.6, 109);
+//赋值号右边没有指明数据类型
+Point&lt;float, float&gt; *p = new Point(10.6, 109);</code></pre></div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3773/"><small>较新一篇</small><span>C++入门-模板、字符串和异常-C++模板中的函数式参数</span></a><a href="../3769/"><small>较早一篇</small><span>C++入门-模板、字符串和异常-C++函数模板</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../3773/">C++入门-模板、字符串和异常-C++模板中的函数式参数</a><a href="../3769/">C++入门-模板、字符串和异常-C++函数模板</a><a href="../3775/">C++入门-模板、字符串和异常-C++ string类和字符串</a><a href="../3767/">C++入门-运算符重载-C++重载new和delete运算符</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

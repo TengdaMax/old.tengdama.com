@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Linux chmod命令修改文件与文件夹权限方法 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="在linux中要修改一个文件夹或文件的权限我们需要用到linux chmod命令来做，下面我写了几个简单的实例大家可参考一下。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="Linux chmod命令修改文件与文件夹权限方法 · 马腾达的笔记本"><meta property="og:description" content="在linux中要修改一个文件夹或文件的权限我们需要用到linux chmod命令来做，下面我写了几个简单的实例大家可参考一下。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/2622/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=system#notes">Linux 运维</a></div><div class="note-heading"><h1>Linux chmod命令修改文件与文件夹权限方法</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-27">2015-08-27</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 2 分钟</div></div><div class="prose text">在linux中要修改一个文件夹或文件的权限我们需要用到linux chmod命令来做，下面我写了几个简单的实例大家可参考一下。
+
+语法：chmod [who] [+ | - | =] [mode] 文件名
+
+命令中各选项的含义为
+
+u 表示“用户（user）”，即文件或目录的所有者。
+g 表示“同组（group）用户”，即与文件属主有相同组ID的所有用户。
+o 表示“其他（others）用户”。
+a 表示“所有（all）用户”。它是系统默认值。
+操作符号可以是：
++ 添加某个权限。
+- 取消某个权限。
+= 赋予给定权限并取消其他所有权限（如果有的话）。
+设置mode所表示的权限可用下述字母的任意组合：
+r 可读。
+w 可写。
+x 可执行。
+X 只有目标文件对某些用户是可执行的或该目标文件是目录时才追加x 属性。
+s 在文件执行时把进程的属主或组ID置为该文件的文件属主。方式“u＋s”设置文件的用户ID位，“g＋s”设置组ID位。
+t 保存程序的文本到交换设备上。
+u 与文件属主拥有一样的权限。
+g 与和文件属主同组的用户拥有一样的权限。
+o 与其他用户拥有一样的权限。
+
+实例
+
+修改文件可读写属性的方法
+例如：把index.html 文件修改为可写可读可执行:<table><tbody><tr><td>代码如下</td><td></td></tr><tr><td colspan="2">chmod 777 index.html</td></tr></tbody></table>要修改目录下所有文件属性可写可读可执行:<table><tbody><tr><td>代码如下</td><td></td></tr><tr><td colspan="2">chmod 777 *.*</td></tr></tbody></table>把文件夹名称与后缀名用*来代替就可以了。
+比如：修改所有htm文件的属性:<table><tbody><tr><td>代码如下</td><td></td></tr><tr><td colspan="2">chmod 777 *.htm</td></tr></tbody></table>修改文件夹属性的方法
+把目录 /images/xiao 修改为可写可读可执行<table><tbody><tr><td>代码如下</td><td></td></tr><tr><td colspan="2">chmod 777 /images/xiao</td></tr></tbody></table>修改目录下所有的文件夹属性<table><tbody><tr><td>代码如下</td><td></td></tr><tr><td colspan="2">chmod 777 *</td></tr></tbody></table>把文件夹名称用*来代替就可以了
+
+要修改文件夹内所有的文件和文件夹及子文件夹属性为可写可读可执行<table><tbody><tr><td>代码如下</td><td></td></tr><tr><td colspan="2">chmod -R 777 /upload</td></tr></tbody></table>总结linux下目录和文件的权限区别
+
+文件：读文件内容（r）、写数据到文件（w）、作为命令执行文件（x）。
+目录：读包含在目录中的文件名称（r）、写信息到目录中去（增加和删除索引点的连结）、搜索目录（能用该目录名称作为路径名去访问它所包含的文件和子目录）
+具体说就是：
+（1）有只读权限的用户不能用cd进入该目录：还必须有执行权限才能进入。
+（2）有执行权限的用户只有在知道文件名，并拥有读权利的情况下才可以访问目录下的文件。
+（3）必须有读和执行权限才可以ls列出目录清单，或使用cd命令进入目录。
+（4）有目录的写权限，可以创建、删除或修改目录下的任何文件或子目录，即使使该文件或子目录属于其他用户也是如此。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../2627/"><small>较新一篇</small><span>CentOS 7 / RHEL 7 systemd 指令</span></a><a href="../2620/"><small>较早一篇</small><span>GPT磁盘与MBR磁盘区别</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../2620/">GPT磁盘与MBR磁盘区别</a><a href="../2618/">gpg加密及签名</a><a href="../2627/">CentOS 7 / RHEL 7 systemd 指令</a><a href="../2629/">Linux Systemd——在RHEL/CentOS 7中启动/停止/重启服务</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

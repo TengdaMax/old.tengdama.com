@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>C语言入门-C语言函数-C语言自定义函数 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="函数可以分为无参函数和有参函数。无参函数的定义"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="C语言入门-C语言函数-C语言自定义函数 · 马腾达的笔记本"><meta property="og:description" content="函数可以分为无参函数和有参函数。无参函数的定义"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3419/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=code#notes">编程开发</a></div><div class="note-heading"><h1>C语言入门-C语言函数-C语言自定义函数</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-06">2015-10-06</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 2 分钟</div></div><div class="prose text">函数可以分为无参函数和有参函数。<h2 id="sec-1">无参函数的定义</h2>无参函数定义的一般形式如下：
+返回值类型  函数名(){
+函数体
+}
+
+说明：<ul><li>返回值类型可以是C语言中的任意数据类型。</li><li>函数名是标识符的一种，命名规则和标识符相同。函数名后面的括号<code>( )</code>不能少。</li><li>函数体是函数需要执行的代码。即使只有一个语句，也要由<code>{ }</code>包围。</li><li>在函数体中使用<strong>return</strong>语句返回数据。</li></ul>例如，定义一个函数，计算1加到100的结果：<pre><code>int sum(){
+    int i, sum=0;
+    for(i=1; i&lt;=100; i++){
+        sum+=i;
+    }
+    return sum;
+}</code></pre>计算结果保存在变量<code>sum</code>中，通过<code>return</code>语句返回。sum为<code>int</code>型，所以返回值类型也必须为<code>int</code>，要一一对应。
+
+<code>return</code>是C语言中的一个关键字，只能用在函数中，用来返回处理结果。
+
+将上面的代码补充完整：<pre><code>#include &lt;stdio.h&gt;
+
+int sum(){
+    int i, sum=0;
+    for(i=1; i&lt;=100; i++){
+        sum+=i;
+    }
+    return sum;
+}
+
+int main()
+{
+    int a = sum();
+    printf("The sum is %d\n", a);
+    return 0;
+}</code></pre>运行结果：
+The sum is 5050
+
+函数不能嵌套定义，main 也是一个函数定义，要将 sum 放在 main 外面。函数必须先定义后使用，所以 sum 只能在 main 前面。<blockquote>注意：main 是函数定义，不是函数调用。当可执行文件加载到内存后，系统从 main 函数开始执行，也就是说，系统会调用我们定义的 main 函数。</blockquote><h4 id="sec-2">无返回值函数</h4>有的函数不需要有返回值，或者返回值类型不确定（很少见），那么用<strong>void</strong>表示，例如：<pre><code>void hello(){
+    printf ("Hello,world \n");
+    //没有返回值就不需要 return 语句
+}</code></pre><code>void</code>是C语言中的一个关键字，表示空类型或无类型，绝大部分情况下也就意味着没有 return 语句。<h2 id="sec-3">有参函数的定义</h2>有参函数定义的一般形式如下：
+返回值类型  函数名(参数列表){
+函数体
+}
+
+与无参函数相比，有参函数的定义多了“参数列表”。
+
+定义一个函数求两个数中的最大值：<pre><code>int max(int a, int b){
+    if (a&gt;b){
+        return a;
+    }else{
+        return b;
+    }
+}</code></pre>参数列表可以是各种类型的变量，要指明数据类型和变量名称；各个参数之间用逗号<code>,</code>分隔。参数列表中给出的变量可以在函数体中使用。
+
+函数定义时给出的参数称为形式参数，简称形参；函数调用时给出的参数称为实际参数，简称实参。函数调用时，将实参的值传递给形参，相当于一次赋值操作。注意：实参和形参的类型、数目必须一致。
+
+将上面的代码补充完整：<pre><code>#include &lt;stdio.h&gt;
+
+int max(int a, int b){
+    if (a&gt;b){
+        return a;
+    }else{
+        return b;
+    }
+}
+
+int main(){
+    int num1, num2, maxVal;
+    printf("Input two numbers: ");
+    scanf("%d %d", &amp;num1, &amp;num2);
+    maxVal = max(num1, num2);
+    printf("The max number: %d\n", maxVal);
+
+    return 0;
+}</code></pre>运行结果：
+Input two numbers: 100 200
+The max number: 200
+
+定义max时，变量a、b的值都是未知的；调用max时，分别将num1、num2的值传递给a、b，类似于：<pre><code>a=num1;
+b=num2;</code></pre>return 语句可以有多个，可以在函数体的任意位置；在max中，根据 if 的判断结果来执行不同的 return 语句。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3421/"><small>较新一篇</small><span>C语言入门-C语言函数-C语言函数的参数和返回值</span></a><a href="../3417/"><small>较早一篇</small><span>C语言入门-C语言函数-C语言函数的概念</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">无参函数的定义</a><a class="toc-1" href="#sec-2">无返回值函数</a><a class="toc-0" href="#sec-3">有参函数的定义</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

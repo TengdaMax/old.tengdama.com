@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>使用Postfix dovecot配置简单的邮件系统 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="在大多情况下，对于很多的系统（像CentOS）Sendmail是默认的MTA(邮件传输代理),但它相当的难配置与维护（即使在过去的几年进行改进）。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="使用Postfix dovecot配置简单的邮件系统 · 马腾达的笔记本"><meta property="og:description" content="在大多情况下，对于很多的系统（像CentOS）Sendmail是默认的MTA(邮件传输代理),但它相当的难配置与维护（即使在过去的几年进行改进）。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/1255/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=network#notes">网络技术</a></div><div class="note-heading"><h1>使用Postfix dovecot配置简单的邮件系统</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-15">2015-08-15</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 5 分钟</div></div><div class="prose text">在大多情况下，对于很多的系统（像CentOS）Sendmail是默认的MTA(邮件传输代理),但它相当的难配置与维护（即使在过去的几年进行改进）。而Postfix配置简单，且效率高。<h3 id="sec-1">一、安装Postfix</h3><pre><code>yum install postfix</code></pre>在CentOS系统一般都自带sendmail的，如果你不需要了，可以使用以下命令删除：<pre><code>rpm -e sendmail</code></pre><h3 id="sec-2">二、更改默认邮件传输代理（MTA）</h3>我们先来检查默认的MTA<pre><code>alternatives --display mta</code></pre><pre><code>mta - status is manual.
+link currently points to /usr/sbin/sendmail.sendmail
+/usr/sbin/sendmail.sendmail - priority 90
+slave mta-pam: /etc/pam.d/smtp.sendmail
+slave mta-mailq: /usr/bin/mailq.sendmail
+slave mta-newaliases: /usr/bin/newaliases.sendmail
+slave mta-rmail: /usr/bin/rmail.sendmail
+slave mta-sendmail: /usr/lib/sendmail.sendmail
+slave mta-mailqman: /usr/share/man/man1/mailq.sendmail.1.gz
+slave mta-newaliasesman: /usr/share/man/man1/newaliases.sendmail.1.gz
+slave mta-aliasesman: /usr/share/man/man5/aliases.sendmail.5.gz
+slave mta-sendmailman: /usr/share/man/man8/sendmail.sendmail.8.gz
+/usr/sbin/sendmail.postfix - priority 30
+slave mta-pam: /etc/pam.d/smtp.postfix
+slave mta-mailq: /usr/bin/mailq.postfix
+slave mta-newaliases: /usr/bin/newaliases.postfix
+slave mta-rmail: /usr/bin/rmail.postfix
+slave mta-sendmail: /usr/lib/sendmail.postfix
+slave mta-mailqman: /usr/share/man/man1/mailq.postfix.1.gz
+slave mta-newaliasesman: /usr/share/man/man1/newaliases.postfix.1.gz
+slave mta-aliasesman: /usr/share/man/man5/aliases.postfix.5.gz
+slave mta-sendmailman: /usr/share/man/man1/sendmail.postfix.1.gz
+Current `best' version is /usr/sbin/sendmail.sendmail.</code></pre>我们从以上看出，现在默认的MTA是sendmail。所以我们需要键入以下命令更新MTA为Postfix。<pre><code>/usr/sbin/alternatives --set mta /usr/sbin/sendmail.postfix</code></pre>再次检查看MTA是不是改为Postfix了。<pre><code>alternatives --display mta</code></pre><h3 id="sec-3">三、配置Postfix</h3>Postfix配置文件主要是两个master.cf和main.cf，这里我们只需要配置main.cf，即/etc/postfix/main.cf。
+编辑main.cf文件<pre><code>vim /etc/postfix/main.cf</code></pre>在文件main.cf找到以下的几行并按照下面的更改好。<pre><code>myhostname = mail.1a-centosserver.com
+mydomain = 1a-centosserver.com
+myorigin = $mydomain
+inet_interfaces = all
+mydestination = $myhostname, localhost.$mydomain, localhost, $mydomain
+mynetworks = 192.168.13.0/24, 127.0.0.0/8
+relay_domains =
+home_mailbox = Maildir/</code></pre>配置文件解释：
+<strong>mydomain:</strong>
+mydomain参数是指email服务器的域名，请确保为正式域名（如centos.bz）
+<strong>myhostname:</strong>
+myhostname参数是指系统的主机名称（如我的服务器主机名称是mail.centos.bz）
+<strong>myorigin:</strong>
+myorigin参数指定本地发送邮件中来源和传递显示的域名。在我们的例子中，mydomain是centos.bz，也是我的域名。
+对于下面的一行，我们的邮件地址是user@centos.bz而不是user@mail.centos.bz。
+myorigin = $mydomain
+<strong>mynetworks:</strong>
+mynetworks参数指定受信任SMTP的列表，具体的说，受信任的SMTP客户端允许通过Postfix传递邮件。
+<strong>mydestination:</strong>
+mydestination参数指定哪些邮件地址允许在本地发送邮件。这是一组被信任的允许通过服务器发送或传递邮件的IP地址。用户试图通过发送从此处未列出的IP地址的原始服务器的邮件将被拒绝。
+<strong>inet_interfaces:</strong>
+inet_interfaces参数设置网络接口以便Postfix能接收到邮件。
+<strong>relay_domains:</strong>
+该参数是系统传递邮件的目的域名列表。如果留空，我们保证了我们的邮件服务器不对不信任的网络开放。
+<strong>home_mailbox:</strong>
+该参数设置邮箱路径与用户目录有关，也可以指定要使用的邮箱风格。<h3 id="sec-4">四、测试Postfix SMTP连接</h3>1、检查Postfix是否已经启动<pre><code>service postfix status
+master (pid 4073) is running...</code></pre>如果没有使用service postfix start启动
+2、检测默认smtp端口25是否已经监听<pre><code>netstat -an | grep 25
+tcp 0 0 0.0.0.0:25 0.0.0.0:* LISTEN</code></pre>3、设置postfix开机启动<pre><code>chkconfig postfix on</code></pre>4、开始测试postfix是否工作正常。<pre><code>telnet localhost 25
+Trying 127.0.0.1...
+Connected to localhost.localdomain (127.0.0.1).
+Escape character is '^]'.
+220 mail.centos.bz ESMTP Postfix
+ehlo mail
+250-mail.centos.bz
+250-PIPELINING
+250-SIZE 10240000
+250-VRFY
+250-ETRN
+250-ENHANCEDSTATUSCODES
+250-8BITMIME
+250 DSN
+mail from:&lt;jane&gt;
+250 2.1.0 Ok
+rcpt to:&lt;james&gt;
+250 2.1.5 Ok
+data
+354 End data with &lt;CR&gt;&lt;LF&gt;.&lt;CR&gt;&lt;LF&gt;
+This is a test mail send from Jane
+.
+250 2.0.0 Ok: queued as 8E93F27DF3
+quit
+221 2.0.0 Bye
+Connection closed by foreign host.</code></pre>邮件发送到哪里了？所有的邮件已经发送到/home/user/Maildir/new。我们以上的例子，邮件已经发送到/home/james/Maildir/new。我们可以使用cat命令查看。<h3 id="sec-5">五、邮件别名设置</h3>设置邮件别名可以使多个用户收到来自一个用户（如root）发送的邮件。
+1、配置邮件别名
+邮件别名的配置文件在/etc/aliases里，格式如下：
+[Format]
+Receiving Account or other aliases : recipient A, recipient B, recipient C ..
+例1：重新发送邮件到另一用户
+root:root,james
+上面的例子表示，root用户的邮件对于用户james和root都可以接收到。
+例2：设置群邮件
+class2011: james, ann, mark
+上面的例子表示我们设置了群邮件名class2011.当tutor发送一封邮件到〔邮箱已隐藏〕时，一群用户(如james,ann,mark)都会收到邮件。
+2、使用“newaliases”命令激活邮件别名功能
+当我们编辑/etc/aliases文件后，必须执行“newaliases”命令来更新别名数据库。<h3 id="sec-6">六、POP/ IMAP设置</h3>为了让用户能在本地机器下载邮件，你必须在你的CentOS Linux邮件服务器安装设置POP或IMAP。Dovecot是适用CentOS Linux邮件系统有名的imap/pop服务器之一，它支持maildir和mbox格式。
+安装配置Dovecot
+首先检测dovecot软件包是否已经安装<pre><code>rpm -qa dovecot</code></pre>否则，你可以使用yum命令安装<pre><code>yum -y install dovecot</code></pre>Dovecot的配置文件在/etc/dovecot.conf。我们只需要改变少量的代码就可以让POP3工作。<pre><code>vim /etc/dovecot.conf
+# Protocols we want to be serving: imap imaps pop3 pop3s
+# If you only want to use dovecot-auth, you can set this to "none".
+protocols = imap imaps pop3 pop3s</code></pre>删除protocols行前面的“#”以激活imap imaps pop3和pop3s服务。
+启动dovecot服务。<pre><code>service dovecot start</code></pre>设置dovecot开机启动。<pre><code>chkconfig dovecot on</code></pre>测试Dovecot服务。
+1、使用telnet检测110(POP3)和143(IMAP)端口<pre><code>telnet 127.0.0.1 110
+Trying 127.0.0.1...
+Connected to mail.centos.bz (127.0.0.1).
+Escape character is '^]'.
++OK Dovecot ready.
+quit
++OK Logging out
+Connection closed by foreign host.
+
+telnet 127.0.0.1 143
+Trying 127.0.0.1...
+Connected to mail.centos.bz (127.0.0.1).
+Escape character is '^]'.
+* OK Dovecot ready.</code></pre>2、使用“ps aux | grep dovecot”命令来显示dovecot守护进程<pre><code>ps aux | grep dovecot
+root 10322 0.0 0.0 1868 576 ? Ss 12:17 0:00 /usr/sbin/dovecot
+root 10323 0.0 0.2 7692 1864 ? S 12:17 0:00 dovecot-auth
+dovecot 10325 0.0 0.2 4884 1744 ? S 12:17 0:00 pop3-login
+dovecot 10326 0.0 0.2 4884 1744 ? S 12:17 0:00 pop3-login
+dovecot 10328 0.0 0.2 4888 1748 ? S 12:17 0:00 imap-login
+dovecot 10330 0.0 0.2 4888 1752 ? S 12:17 0:00 imap-login
+dovecot 10332 0.0 0.2 4884 1740 ? S 12:17 0:00 pop3-login
+dovecot 10338 0.0 0.2 4888 1752 ? S 12:19 0:00 imap-login
+root 10347 0.0 0.0 3912 672 pts/3 R+ 12:23 0:00 grep dovecot</code></pre><h3 id="sec-7">七、配置使用Dovecot SASL进行SMTP验证</h3>1、编辑 /etc/dovecot.conf，确保auth default区域有如下设置值：<pre><code>auth default {
+  socket listen {
+    client {
+  path = /var/spool/postfix/private/auth
+  mode = 0660
+  user = postfix
+  group = postfix
+    }
+  }
+  mechanisms = plain login
+}</code></pre>２、编辑/etc/postfix/main.cf，增加如下代码启用sasl认证。<pre><code>smtpd_sasl_type = dovecot
+smtpd_sasl_path = private/auth
+smtpd_sasl_auth_enable = yes
+smtpd_recipient_restrictions =  permit_mynetworks,
+    permit_sasl_authenticated, reject_unauth_destination
+broken_sasl_auth_clients = yes</code></pre>３、重启服务<pre><code>service postfix restart
+service dovecot restart</code></pre>现在你可以使用邮件客户端代理软件和系统用户及密码来连接我们的Dovecot服务器了。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../1257/"><small>较新一篇</small><span>CentOS 5.x YUM安装ProFTPd与添加虚拟用户</span></a><a href="../1253/"><small>较早一篇</small><span>CentOS-5安装配置ExtMail Web邮件收发系统</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">一、安装Postfix</a><a class="toc-0" href="#sec-2">二、更改默认邮件传输代理（MTA）</a><a class="toc-0" href="#sec-3">三、配置Postfix</a><a class="toc-0" href="#sec-4">四、测试Postfix SMTP连接</a><a class="toc-0" href="#sec-5">五、邮件别名设置</a><a class="toc-0" href="#sec-6">六、POP/ IMAP设置</a><a class="toc-0" href="#sec-7">七、配置使用Dovecot SASL进行SMTP验证</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

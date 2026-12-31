@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>VSFTP虚拟用户创建方法 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="vi mima.txt (记住路径，后面要用的着)"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="VSFTP虚拟用户创建方法 · 马腾达的笔记本"><meta property="og:description" content="vi mima.txt (记住路径，后面要用的着)"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/583/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=network#notes">网络技术</a></div><div class="note-heading"><h1>VSFTP虚拟用户创建方法</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-11">2015-08-11</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 2 分钟</div></div><div class="prose text"><p>yum -y install vsftpd*
+yum -y install pam*
+yum -y install db4*
+一、建立一个存放用户名和密码的文件
+vi mima.txt (记住路径，后面要用的着)
+在文件里输入
+用户名一
+密码一
+用户名二
+密码二
+用户名三
+密码三</p><p>保存</p><p>二、生成虚拟用户帐户数据库
+db_load -T -t hash -f /etc/vsftpd/mima.txt /etc/vsftpd/vsftpd_login.db
+生成能被 pam.d认识的数据库vsftpd_login.db
+mima.txt是前面建立的那个文件，vsftpd_login.db 可自己命名然后记好。如果以后要更改mima.txt里的用户名的密码，重新执行上面命令才能生效。
+chmod 600 /etc/vsftpd/vsftpd_login.db 更改权限 只有ROOT用户才能读写</p><p>三、在pam.d下建立一个文件vsftpd_login(可自己命名，但要记住)
+输入以下内容然后保存
+auth required /lib/security/pam_userdb.so db=/etc/vsftpd/vsftpd_login
+account required /lib/security/pam_userdb.so db=/etc/vsftpd/vsftpd_login</p><p>#这里的vsftpd_login为之前建立的数据库文件vsftpd_login.db  在这里面把.db去掉
+四、创建一个叫ftp_virt的用户，它的主目录为/home/ftpsite 且不能登陆系统
+useradd -d /home/ftpsite -s /nologin ftp_virt
+chmod 777 /home/ftpsite/ #更改属性</p><p>五、修改配制文件visftpd.conf
+vi /etc/vsftpd/vsftpd.conf
+在后面添加
+guest_enable=YES
+＃启用虚拟用户
+guest_username=ftp_virt
+#所有虚拟用户所对应系统贴是ftp_virt 之前建立的那个。
+pam_service_name=vsftpd_login
+＃调用之前建立在pam.d下的vsftpd_login文件，读取用户的信息
+保存 重启VSFTP就行。</p><p>虚拟用户的添加和为不同用户指定不同目录。
+先在配制文件下添加这代码：
+user_config_dir=/etc/vsftpd/user.d</p><p>然后在/etc/vsftpd/建立 user.d文件夹
+之后在文件夹里以mima.txt用户名为准新建和用户名同名的文件
+vi /etc/vsftpd/user.d/用户名一
+之后在文件里面输入如下代码：
+#/etc/vsftpd/user.d/用户名一
+local_root=/home/wuxiufeng/wxf
+#End
+为用户名一指定主目录为home/wuxiufeng/wxf</p><p>给用户设置权限</p><p># vi /etc/vsftpd/user.d/用户名一 所有权限
+write_enable=YES
+anonymous_enable=NO
+anon_world_readable_only=NO
+anon_upload_enable=YES
+anon_mkdir_write_enable=YES
+anon_other_write_enable=YES
+local_umask=022
+download_enable=Yes
+local_root=/tools</p><p># vi /etc/vsftpd/user.d/用户名二 上传权限
+write_enable=YES
+anon_world_readable_only=NO
+anon_upload_enable=YES
+anon_mkdir_write_enable=YES
+anon_other_write_enable=YES
+local_umask=022
+download_enable=NO
+local_root=/data</p><p># vi /etc/vsftpd/user.d/用户名三只能下载
+write_enable=NO
+anon_world_readable_only=NO
+anon_upload_enable=NO
+anon_mkdir_write_enable=NO
+anon_other_write_enable=NO
+local_umask=022
+download_enable=yes
+local_root=/data</p><p>10.用户管理
+userdel 选项 用户名   #删除用户
+常用的选项是-r，它的作用是把用户的主目录一起删除。
+passwd 选项 用户名 #修改口令
+passwd -l 用户名 锁定口令，即禁用账号。
+passwd -u 用户名 口令解锁。
+passwd -d 用户名 使账号无口令。
+passwd -f 用户名 强迫用户下次登录时修改口令。
+如果默认用户名，则修改当前用户的口令。
+如果是超级用户，可以用下列形式指定任何用户的口令：
+passwd 用户名
+passwd -d 用户名 此命令将用户的口令删除，这样用户下一次登录时，系统就不再询问口令</p><p>11.是否想修改21端口呢？
+先修改防火墙，增加其FTP端口，下面使用921
+-A RH-Firewall-1-INPUT -m state --state NEW -m tcp -p tcp --dport 921 -j ACCEPT
+/etc/init.d/iptables restart   #重启防火墙
+/etc/vsftpd/vsftpd.conf 里增加加   listen_port=921
+/etc/rc.d/init.d/vsftpd restart    #重启vsftpd
+netstat -an |grep 921             #查看端口是否正常启动:
+有时客户端反应很慢，可以使用被动模式</p></div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../587/"><small>较新一篇</small><span>VSFTP配置虚拟用户</span></a><a href="../581/"><small>较早一篇</small><span>WAMP中httpd.exe报0xc000007b应用程序错误</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../587/">VSFTP配置虚拟用户</a><a href="../597/">FTP数据传输注意事项</a><a href="../599/">CentOS中vsftp安装与配置</a><a href="../601/">CentOS Linux Vsftp服务器配置</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

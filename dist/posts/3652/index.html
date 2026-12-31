@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>C++入门-C++初步-C++函数重载 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="实际开发中，有时我们要实现的是同一类的功能，只是有些细节不同。例如希望从3个数中找出其中的最大者，而每次求最大数时数据的类型不同，可能是3个整数、3…"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="C++入门-C++初步-C++函数重载 · 马腾达的笔记本"><meta property="og:description" content="实际开发中，有时我们要实现的是同一类的功能，只是有些细节不同。例如希望从3个数中找出其中的最大者，而每次求最大数时数据的类型不同，可能是3个整数、3…"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3652/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=code#notes">编程开发</a></div><div class="note-heading"><h1>C++入门-C++初步-C++函数重载</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-07">2015-10-07</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 2 分钟</div></div><div class="prose text">实际开发中，有时我们要实现的是同一类的功能，只是有些细节不同。例如希望从3个数中找出其中的最大者，而每次求最大数时数据的类型不同，可能是3个整数、3个双精度数或3个长整数。在C语言中，程序员往往需要分别设计出3个不同名的函数，其函数原型与下面类似：<pre><code>int max1(int a, int b, int c);  //求3个整数中的最大者
+double max2(double a, double b, double c);  //求3个双精度数中最大者
+long  max3(long a, long b, long c);  //求3个长整数中的最大者</code></pre>但在C++中，这完全没有必要。C++允许多个函数拥有相同的名字，只要它们的参数列表不同就可以。这就是函数的重载（Function Overloading）。借助重载，一个函数名可以有多种用途。
+
+参数列表又叫参数签名，包括参数的类型、参数的个数和参数的顺序，只要有一个不同就叫做参数列表不同。
+
+【例4.6】求三个数的最大值：<pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+//函数声明
+int max(int, int, int);
+double max(double, double, double);
+long max(long, long, long);
+
+int main( )
+{
+    //求三个整数的最大值
+    int i1, i2, i3, i_max;
+    cin &gt;&gt; i1 &gt;&gt; i2 &gt;&gt; i3;
+    i_max = max(i1,i2,i3);
+    cout &lt;&lt; "i_max=" &lt;&lt; i_max &lt;&lt; endl;
+
+    //求三个浮点数的最大值
+    double d1, d2, d3, d_max;
+    cin &gt;&gt; d1 &gt;&gt; d2 &gt;&gt; d3;
+    d_max = max(d1,d2,d3);
+    cout &lt;&lt; "d_max=" &lt;&lt; d_max &lt;&lt; endl;
+
+    //求三个长整型数的最大值
+    long g1, g2, g3, g_max;
+    cin &gt;&gt; g1 &gt;&gt; g2 &gt;&gt; g3;
+    g_max = max(g1,g2,g3);
+    cout &lt;&lt; "g_max=" &lt;&lt; g_max &lt;&lt; endl;
+}
+
+//求三个整数的最大值
+int max(int a, int b, int c)
+{
+    if(b&gt;a) a=b;
+    if(c&gt;a) a=c;
+    return a;
+}
+
+//求三个浮点数的最大值
+double max(double a, double b, double c)
+{
+    if(b&gt;a) a=b;
+    if(c&gt;a) a=c;
+    return a;
+}
+
+//求三个长整型数的最大值
+long max(long a, long b, long c)
+{
+    if(b&gt;a) a=b;
+    if(c&gt;a) a=c;
+    return a;
+}</code></pre>运行结果：
+12  34  100↙
+i_max=100
+73.234  90.2  878.23↙
+d_max=878.23
+344  900  1000↙
+g_max=1000
+
+通过上例可以发现，重载就是在一个作用范围内（同一个类、同一个命名空间等），有多个名称相同但参数不同的函数。重载的结果，可以让一个程序段尽量减少代码和方法的种类。
+
+在使用重载函数时，同名函数的功能应当相同或相近，不要用同一函数名去实现完全不相干的功能，虽然程序也能运行，但可读性不好，使人莫名其妙。
+
+说明：参数列表不同包括个数不同、类型不同和顺序不同，仅仅参数变量名称不同是不可以的。
+
+函数的重载的规则：<ul><li>函数名称必须相同。</li><li>参数列表必须不同（个数不同、或类型不同、参数排列顺序不同等）。</li><li>函数的返回类型可以相同也可以不相同。</li><li>仅仅返回类型不同不足以成为函数的重载。</li></ul><h4 id="sec-1">函数重载的实现</h4>C++ 代码在编译时会根据参数列表对函数进行重命名，例如，int max(int, int, int) 会被重命名为 _max_int_int_int，double max(double, double, double) 会被重命名为 _max_double_double_double，所以在本质上来说它们还是不同的函数。<blockquote>不同的编译器有不同的重命名方式，这里仅仅举例说明。</blockquote>当发生函数调用时，编译器会根据参数列表去逐个匹配，以选择对应的函数，如果匹配失败，则编译器报错。这叫做重载分辨。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3654/"><small>较新一篇</small><span>C++入门-C++初步-C++函数的默认参数</span></a><a href="../3650/"><small>较早一篇</small><span>C++入门-C++初步-C++内联函数（内嵌函数，内置函数）</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../3654/">C++入门-C++初步-C++函数的默认参数</a><a href="../3650/">C++入门-C++初步-C++内联函数（内嵌函数，内置函数）</a><a href="../3656/">C++入门-C++初步-C++引用（Reference）</a><a href="../3648/">C++入门-C++初步-C++ new和delete操作符</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>C语言入门-加密解密软件-C语言循环菜单的设计--让程序一直运行 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="大家写C语言程序有没有发现一个问题：程序运行一次就结束了，要执行同样的操作必须重新运行程序，这样很麻烦，也很low，像QQ、360这样的软件为什么可…"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="C语言入门-加密解密软件-C语言循环菜单的设计--让程序一直运行 · 马腾达的笔记本"><meta property="og:description" content="大家写C语言程序有没有发现一个问题：程序运行一次就结束了，要执行同样的操作必须重新运行程序，这样很麻烦，也很low，像QQ、360这样的软件为什么可…"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3555/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=code#notes">编程开发</a></div><div class="note-heading"><h1>C语言入门-加密解密软件-C语言循环菜单的设计--让程序一直运行</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-07">2015-10-07</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 3 分钟</div></div><div class="prose text">大家写C语言程序有没有发现一个问题：程序运行一次就结束了，要执行同样的操作必须重新运行程序，这样很麻烦，也很low，像QQ、360这样的软件为什么可以一直运行，重复执行同样的操作呢？
+
+其实，C语言写的程序也可以这样，但是由于纯C很难做出漂亮的界面，只能粗糙的实现一下。
+
+让程序一直运行的秘密就是死循环，即：<pre><code>while(1){
+    // 要执行的操作
+}</code></pre>在加密解密软件中，要实现的功能有：<ul><li>文件加密；</li><li>文件解密；</li><li>修改密码（为了防止其他人使用，程序设置了密码，必须输入密码才能使用程序）；</li><li>退出系统。</li></ul>相应的主菜单也有这些，请看下面的代码：<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;conio.h&gt;
+
+// 函数原型
+void printMenu();
+void returnToMenu(char *msg);
+
+int main(){
+    char action;
+    while(1){
+        system("cls");  // 清屏
+        printMenu();  // 显示主菜单
+        scanf("%c",&amp;action);  // 输入要执行的操作
+        fflush(stdin);  // 刷新（清空）stdin缓冲区
+        system("cls");
+       
+        switch(action){
+            case 'a':
+            case 'A':
+                returnToMenu("文件加密成功！");
+                break;
+
+            case 'b':
+            case 'B':
+                returnToMenu("文件解密成功！");
+                break;
+
+            case 'c':
+            case 'C':
+                returnToMenu("更改密码成功！");
+                break;
+
+            case 'z':
+            case 'Z':
+                exit(0);
+
+            default:
+                returnToMenu("没有相应的菜单！");
+        }
+
+    } 
+    return 0;
+}
+
+// 打印主菜单
+void printMenu(){
+    printf("******************* 文本加密解密软件 *******************\n");
+    printf("*                                                      *\n");
+    printf("*      请从下面的菜单中选择你要进行的操作：            *\n");
+    printf("*      a. 文件加密                                     *\n");
+    printf("*      b. 文件解密                                     *\n");
+    printf("*      c. 更改密码                                     *\n");
+    printf("*      z. 退出系统                                     *\n");
+    printf("*                                                      *\n");
+    printf("********************************************************\n");
+}
+
+// 返回主菜单
+// msg 为提示语
+void returnToMenu(char *msg){
+    system("cls");
+    printf("%s\n", msg);
+    printf("按任意键回到主菜单...\n");
+    // getch()读取用户输入的字符，无缓冲无回显
+    // 可以优雅地实现让程序“暂停一下”的功能
+    getch();
+}</code></pre>运行结果示例：
+<span class="absent">原图未存档</span>
+
+输入 a 或 A：
+<span class="absent">原图未存档</span>
+
+按任意键，又回到了上面的菜单（主菜单）。大家可以亲自演示一下这段代码，会有更加直观的动态效果。
+
+上面的程序通过 while(1) 循环，不断执行用户操作，直到用户输入z退出系统。
+
+这里有几点需要说明一下。
+
+1) system() 函数位于stdlib.h头文件，用来执行dos命令，system("cls") 用来清屏，与dos里面的cls命令功能相同。
+
+2) fflush() 函数用来刷新文件缓冲区，fflush(stdin) 用来刷新标准输入缓冲区，对缓冲区不理解的同学请看这里：对C语言输入输出流和缓冲区的理解
+
+这里为什么需要强制刷新缓冲区呢？
+
+scanf("%c",&amp;action); 读取字符时，按下回车键才能结束输入，这时的缓冲区中不仅有我们输入的字符，还有回车换行符(\n)。scanf() 第一次读取我们输入的字符，并将该字符移出缓冲区，但是换行符\n还留在了缓冲区，下次执行scanf()不会等待用户输入，而是直接从缓冲区读取内容， 就是\n，然后将\n赋值给action，再通过switch来匹配，这显然不是我们想要的结果。大家可以把fflush(stdin);注释掉，再看看 是什么效果。
+
+3) getch() 位于conio.h头文件，用来读取一个字符，无缓冲区，无回显，所以按下任意键（输入一个字符），不会将该键对应的字符显示在屏幕上，也不会到达stdin缓冲区，可以优雅的实现按任意键继续的功能。
+
+与 system("pause") 相比，getch() 没有提示语，如果需要，可以在前面使用printf()输出，实现“私人定制”。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3557/"><small>较新一篇</small><span>C语言入门-加密解密软件-设置软件密码，防止他人使用</span></a><a href="../3553/"><small>较早一篇</small><span>C语言itoa()函数和atoi()函数详解(整数转字符)</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../3557/">C语言入门-加密解密软件-设置软件密码，防止他人使用</a><a href="../3553/">C语言itoa()函数和atoi()函数详解(整数转字符)</a><a href="../3560/">C语言入门-加密解密软件-读取文件内容并加密，然后保存</a><a href="../3549/">C语言入门-加密解密软件-C语言文件加密的原理--异或运算</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

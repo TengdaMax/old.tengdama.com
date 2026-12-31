@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>C++入门-多态性与虚函数-C++纯虚函数和抽象类 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="在C++中，可以将成员函数声明为纯虚函数，语法格式为："><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="C++入门-多态性与虚函数-C++纯虚函数和抽象类 · 马腾达的笔记本"><meta property="og:description" content="在C++中，可以将成员函数声明为纯虚函数，语法格式为："><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3734/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=code#notes">编程开发</a></div><div class="note-heading"><h1>C++入门-多态性与虚函数-C++纯虚函数和抽象类</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-07">2015-10-07</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 3 分钟</div></div><div class="prose text">在C++中，可以将成员函数声明为纯虚函数，语法格式为：
+
+virtual 函数返回类型 函数名 (函数参数) = 0;
+
+纯虚函数没有函数体，只有函数声明，在虚函数声明结尾加上<code>=0</code>，表明此函数为纯虚函数。<blockquote>最后的<code>=0</code>并不表示函数返回值为0，它只起形式上的作用，告诉编译系统“这是纯虚函数”。</blockquote>包含纯虚成员函数的类称为抽象类（Abstract Class）。之所以说它抽象，是因为它无法实例化，也就是无法创建对象。原因很明显，纯虚函数没有函数体，不是完整的函数，无法调用，也无法为其分配内存空间。
+
+抽象类通常是作为基类，让派生类去实现纯虚函数。派生类必须实现纯虚函数才能被实例化。
+
+纯虚函数使用举例：<pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+//线
+class Line{
+protected:
+    float len;
+public:
+    Line(float len): len(len){}
+    virtual float area() = 0;
+    virtual float volume() = 0;
+};
+//矩形
+class Rec: public Line{
+protected:
+    float width;
+public:
+    Rec(float len, float width): Line(len),width(width){}
+    float area(){ return len*width; }
+};
+//长方体
+class Cuboid: public Rec{
+protected:
+    float height;
+public:
+    Cuboid(float len, float width, float height): Rec(len, width), height(height){}
+    float area(){ return 2*(len*width + len*height + width*height); }
+    float volume(){ return len*width*height; }
+};
+//正方体
+class Cube: public Cuboid{
+public:
+    Cube(float len): Cuboid(len, len, len){}
+    float area(){ return 6*len*len; }
+    float volume(){ return len*len*len; }
+};
+
+int main(){
+    Line *p = new Cuboid(10, 20, 30);
+    cout&lt;&lt;"The area of Cuboid is "&lt;&lt;p-&gt;area()&lt;&lt;endl;
+    cout&lt;&lt;"The volume of Cuboid is "&lt;&lt;p-&gt;volume()&lt;&lt;endl;
+   
+    p = new Cube(15);
+    cout&lt;&lt;"The area of Cube is "&lt;&lt;p-&gt;area()&lt;&lt;endl;
+    cout&lt;&lt;"The volume of Cube is "&lt;&lt;p-&gt;volume()&lt;&lt;endl;
+
+    return 0;
+}</code></pre>运行结果：
+The area of Cuboid is 2200
+The volume of Cuboid is 6000
+The area of Cube is 1350
+The volume of Cube is 3375
+
+本例中定义了四个类，它们的继承关系为：Line --&gt; Rec --&gt; Cuboid --&gt; Cube。
+
+Line 是一个抽象类，也是最顶层的基类，在 Line 类中定义了两个纯虚函数 area() 和 volume()。
+
+在 Rec 类中，实现了 area() 函数；所谓实现，就是定义了纯虚函数的函数体。但这时 Rec 仍不能被实例化，因为它没有实现继承来的 volume() 函数，volume() 仍然是纯虚函数，所以 Rec 也仍然是抽象类。
+
+直到 Cuboid 类，才实现了 volume() 函数，才是一个完整的类，才可以被实例化。
+
+可以发现，Line 类表示“线”，没有面积和体积，但它仍然定义了 area() 和 volume() 两个纯虚函数。这样的用意很明显：Line 类不需要被实例化，但是它为派生类提供了“约束条件”，派生类必须要实现这两个函数，完成计算面积和体积的功能，否则就不能实例化。
+
+在实际开发中，你可以定义一个抽象基类，只完成部分功能，未完成的功能交给派生类去实现（谁派生谁实现）。这部分未完成的功能，往往是基类不需要的，或者在基类中无法实现的。虽然抽象基类没有完成，但是却强制要求派生类完成，这就是抽象基类的“霸王条款”。
+
+抽象基类除了约束派生类的功能，还可以实现多态。请注意代码第 39 行，指针 p 的类型是 Line，但是它却可以访问派生类中的 area() 和 volume() 函数，正是由于在 Line 类中将这两个函数定义为纯虚函数；如果不这样做，39行后面的代码都是错误的。我想，这或许才是C++提供纯虚函数的主要目的。
+
+<strong>关于纯虚函数的几点说明：</strong>
+1) 一个纯虚成员函数就可以使类成为抽象基类，但是抽象基类中除了包含纯虚成员函数外，还可以包含其它的成员函数（虚函数或普通函数）和成员变量。
+
+2) 只有类中的虚函数才能被声明为纯虚成员函数，普通成员函数和顶层函数均不能声明为纯虚函数。如下例所示：<pre><code>//顶层函数不能被声明为纯虚函数
+void fun() = 0;   //compile error
+
+class base{
+public :
+    //普通成员函数不能被声明为纯虚函数
+    void display() = 0;  //compile error
+};</code></pre></div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3737/"><small>较新一篇</small><span>C++入门-多态性与虚函数-C++ RTTI机制和typeid操作符</span></a><a href="../3732/"><small>较早一篇</small><span>C++入门-多态性与虚函数-C++动态绑定和虚函数表vtable</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../3732/">C++入门-多态性与虚函数-C++动态绑定和虚函数表vtable</a><a href="../3737/">C++入门-多态性与虚函数-C++ RTTI机制和typeid操作符</a><a href="../3730/">C++入门-多态性与虚函数-C++虚析构函数</a><a href="../3739/">C++入门-多态性与虚函数-C++向上转型的陷阱与dynamic_cast操作符</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

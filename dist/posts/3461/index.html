@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>C语言通过指针引用数组 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="C语言规定：如果指针变量p已指向数组中的一个元素，则p+1指向同一数组中的下一个元素。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="C语言通过指针引用数组 · 马腾达的笔记本"><meta property="og:description" content="C语言规定：如果指针变量p已指向数组中的一个元素，则p+1指向同一数组中的下一个元素。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3461/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=code#notes">编程开发</a></div><div class="note-heading"><h1>C语言通过指针引用数组</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-06">2015-10-06</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 2 分钟</div></div><div class="prose text">C语言规定：如果指针变量p已指向数组中的一个元素，则p+1指向同一数组中的下一个元素。
+
+引入指针变量后，就可以用两种方法来访问数组元素了。
+
+如果p的初值为&amp;a[0]，则：<ul><li>p+i和a+i就是a[i]的地址，或者说它们指向a数组的第i个元素。</li><li>*(p+i)或*(a+i)就是p+i或a+i所指向的数组元素，即a[i]。例如，*(p+5)或*(a+5)就是a[5]。</li><li>指向数组的指针变量也可以带下标，如p[i]与*(p+i)等价。</li></ul>根据以上叙述，引用一个数组元素可以用：<ul><li>下标法：即用a[i]形式访问数组元素。在前面介绍数组时都是采用这种方法。</li><li>指针法：即采用*(a+i)或*(p+i)形式，用间接访问的方法来访问数组元素，其中a是数组名，p是指向数组的指针变量，其处值p=a。</li></ul>【例10-9】输出数组中的全部元素（下标法）。<pre><code>main(){
+    int a[10],i;
+    for(i=0;i&lt;10;i++)
+        a[i]=i;
+    for(i=0;i&lt;5;i++)
+        printf("a[%d]=%d\n",i,a[i]);
+}</code></pre>【例10-10】输出数组中的全部元素（通过数组名计算元素的地址，找出元素的值）。<pre><code>main(){
+    int a[10],i;
+    for(i=0;i&lt;10;i++)
+        *(a+i)=i;
+    for(i=0;i&lt;10;i++)
+        printf("a[%d]=%d\n",i,*(a+i));
+}</code></pre>【例10.11】输出数组中的全部元素（用指针变量指向元素）。<pre><code>main(){
+    int a[10],i,*p;
+    p=a;
+    for(i=0;i&lt;10;i++)
+        *(p+i)=i;
+    for(i=0;i&lt;10;i++)
+        printf("a[%d]=%d\n",i,*(p+i));
+}</code></pre>【例10-12】<pre><code>main(){
+    int a[10],i,*p=a;
+    for(i=0;i&lt;10;){
+        *p=i;
+        printf("a[%d]=%d\n",i++,*p++);
+    }
+}</code></pre>几个注意的问题。
+
+1) 指针变量可以实现本身的值的改变。如p++是合法的；而a++是错误的。因为a是数组名，它是数组的首地址，是常量。
+
+2) 要注意指针变量的当前值。请看下面的程序。
+
+【例10-13】找出错误。<pre><code>main(){
+    int *p,i,a[10];
+    p=a;
+    for(i=0;i&lt;10;i++)
+        *p++=i;
+    for(i=0;i&lt;10;i++)
+        printf("a[%d]=%d\n",i,*p++);
+}</code></pre>【例10-14】改正。<pre><code>main(){
+    int *p,i,a[10];
+    p=a;
+    for(i=0;i&lt;10;i++)
+        *p++=i;
+    p=a;
+    for(i=0;i&lt;10;i++)
+        printf("a[%d]=%d\n",i,*p++);
+}</code></pre>3) 从上例可以看出，虽然定义数组时指定它包含10个元素，但指针变量可以指到数组以后的内存单元，系统并不认为非法。
+
+4) *p++，由于++和*同优先级，结合方向自右而左，等价于*(p++)。
+
+5) *(p++)与*(++p)作用不同。若p的初值为a，则*(p++)等价a[0]，*(++p)等价a[1]。
+
+6) (*p)++表示p所指向的元素值加1。
+
+7) 如果p当前指向a数组中的第i个元素，则：<ul><li>*(p--)相当于a[i--]；</li><li>*(++p)相当于a[++i]；</li><li>*(--p)相当于a[--i]。</li></ul></div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3463/"><small>较新一篇</small><span>C语言入门-C语言指针-C语言用数组作函数参数</span></a><a href="../3459/"><small>较早一篇</small><span>C语言数组灵活多变的访问形式</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../3463/">C语言入门-C语言指针-C语言用数组作函数参数</a><a href="../3459/">C语言数组灵活多变的访问形式</a><a href="../3465/">C语言入门-C语言指针-C语言字符串指针</a><a href="../3457/">C语言入门-C语言指针-C语言数组指针</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

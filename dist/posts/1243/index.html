@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Ubuntu 12.04安装配置Postfix dovecot cyrus sasl(mysql虚拟用户) · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="本文是基于ubuntu 12.04配置的邮件服务器，利用postfix提供邮件smtp服务，dovecot提供pop3或imap代理收信服务。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="Ubuntu 12.04安装配置Postfix dovecot cyrus sasl(mysql虚拟用户) · 马腾达的笔记本"><meta property="og:description" content="本文是基于ubuntu 12.04配置的邮件服务器，利用postfix提供邮件smtp服务，dovecot提供pop3或imap代理收信服务。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/1243/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=database#notes">数据库</a></div><div class="note-heading"><h1>Ubuntu 12.04安装配置Postfix dovecot cyrus sasl(mysql虚拟用户)</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-15">2015-08-15</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 3 分钟</div></div><div class="prose text">本文是基于ubuntu 12.04配置的邮件服务器，利用postfix提供邮件smtp服务，dovecot提供pop3或imap代理收信服务。使用mysql管理和验证邮件用户。以下操作经本人亲试通过，涉及域名centos.bz的请替换为自己的。<h3 id="sec-1">一、安装必要包</h3><pre><code>apt-get install postfix postfix-mysql postfix-doc mysql-client mysql-server dovecot-common dovecot-imapd dovecot-pop3d libsasl2-2 libsasl2-modules libsasl2-modules-sql sasl2-bin libpam-mysql openssl telnet mailutils dovecot-mysql</code></pre><h3 id="sec-2">二、设置MySQL数据库</h3><pre><code>mysql -u root -p</code></pre><pre><code>mysql&gt; CREATE DATABASE mail;
+mysql&gt; USE mail;
+mysql&gt; GRANT SELECT, INSERT, UPDATE, DELETE ON mail.* TO 'mail_admin'@'localhost' IDENTIFIED BY '[口令已隐藏]';
+mysql&gt; GRANT SELECT, INSERT, UPDATE, DELETE ON mail.* TO 'mail_admin'@'127.0.0.1' IDENTIFIED BY '[口令已隐藏]';
+mysql&gt; FLUSH PRIVILEGES;
+mysql&gt; CREATE TABLE domains (domain varchar(50) NOT NULL, PRIMARY KEY (domain) );
+mysql&gt; CREATE TABLE forwardings (source varchar(80) NOT NULL, destination TEXT NOT NULL, PRIMARY KEY (source) );
+mysql&gt; CREATE TABLE users (email varchar(80) NOT NULL, password varchar(20) NOT NULL, PRIMARY KEY (email) );
+mysql&gt; CREATE TABLE transport ( domain varchar(128) NOT NULL default '', transport varchar(128) NOT NULL default '', UNIQUE KEY domain (domain) );
+mysql&gt; quit</code></pre><strong>注：请替换password-for-mail_admin为用户mail_admin的密码，以下出现password-for-mail_admin的也请替换下。</strong><h3 id="sec-3">三、配置Postfix使用MySQL</h3>文件：/etc/postfix/mysql-virtual_domains.cf<pre><code>user = mail_admin
+password = [口令已隐藏]
+dbname = mail
+query = SELECT domain AS virtual FROM domains WHERE domain='%s'
+hosts = 127.0.0.1</code></pre>文件：/etc/postfix/mysql-virtual_forwardings.cf<pre><code>user = mail_admin
+password = [口令已隐藏]
+dbname = mail
+query = SELECT destination FROM forwardings WHERE source='%s'
+hosts = 127.0.0.1</code></pre>文件：/etc/postfix/mysql-virtual_mailboxes.cf<pre><code>user = mail_admin
+password = [口令已隐藏]
+dbname = mail
+query = SELECT CONCAT(SUBSTRING_INDEX(email,'@',-1),'/',SUBSTRING_INDEX(email,'@',1),'/') FROM users WHERE email='%s'
+hosts = 127.0.0.1</code></pre>文件：/etc/postfix/mysql-virtual_email2email.cf<pre><code>user = mail_admin
+password = [口令已隐藏]
+dbname = mail
+query = SELECT email FROM users WHERE email='%s'
+hosts = 127.0.0.1</code></pre>设置权限：<pre><code>chmod o= /etc/postfix/mysql-virtual_*.cf
+chgrp postfix /etc/postfix/mysql-virtual_*.cf</code></pre>建立用户：<pre><code>groupadd -g 5000 vmail
+useradd -g vmail -u 5000 vmail -d /home/vmail -m</code></pre>配置postfix:<pre><code>postconf -e 'myhostname = centos.bz'
+postconf -e 'mydestination = centos.bz, localhost, localhost.localdomain'
+postconf -e 'mynetworks = 127.0.0.0/8'
+postconf -e 'message_size_limit = 30720000'
+postconf -e 'virtual_alias_domains ='
+postconf -e 'virtual_alias_maps = proxy:mysql:/etc/postfix/mysql-virtual_forwardings.cf, mysql:/etc/postfix/mysql-virtual_email2email.cf'
+postconf -e 'virtual_mailbox_domains = proxy:mysql:/etc/postfix/mysql-virtual_domains.cf'
+postconf -e 'virtual_mailbox_maps = proxy:mysql:/etc/postfix/mysql-virtual_mailboxes.cf'
+postconf -e 'virtual_mailbox_base = /home/vmail'
+postconf -e 'virtual_uid_maps = static:5000'
+postconf -e 'virtual_gid_maps = static:5000'
+postconf -e 'smtpd_sasl_auth_enable = yes'
+postconf -e 'broken_sasl_auth_clients = yes'
+postconf -e 'smtpd_sasl_authenticated_header = yes'
+postconf -e 'smtpd_recipient_restrictions = permit_mynetworks, permit_sasl_authenticated, reject_unauth_destination'
+postconf -e 'smtpd_use_tls = yes'
+postconf -e 'smtpd_tls_cert_file = /etc/postfix/smtpd.cert'
+postconf -e 'smtpd_tls_key_file = /etc/postfix/smtpd.key'
+postconf -e 'proxy_read_maps = $local_recipient_maps $mydestination $virtual_alias_maps $virtual_alias_domains $virtual_mailbox_maps $virtual_mailbox_domains $relay_recipient_maps $relay_domains $canonical_maps $sender_canonical_maps $recipient_canonical_maps $relocated_maps $transport_maps $mynetworks $virtual_mailbox_limit_maps'
+postconf -e 'virtual_transport = dovecot'
+postconf -e 'local_transport = dovecot'</code></pre><h3 id="sec-4">四、为postfix创建证书：</h3><pre><code>cd /etc/postfix
+openssl req -new -outform PEM -out smtpd.cert -newkey rsa:2048 -nodes -keyout smtpd.key -keyform PEM -days 365 -x509</code></pre>更改证书权限：<pre><code>chmod o= /etc/postfix/smtpd.key</code></pre><h3 id="sec-5">五、配置saslauthd</h3><pre><code>mkdir -p /var/spool/postfix/var/run/saslauthd
+cp -a /etc/default/saslauthd /etc/default/saslauthd.bak</code></pre>编辑文件：/etc/default/saslauthd，按以下内容修改：<pre><code>START=yes
+DESC="SASL Authentication Daemon"
+NAME="saslauthd"
+MECHANISMS="pam"
+MECH_OPTIONS=""
+THREADS=5
+OPTIONS="-c -m /var/spool/postfix/var/run/saslauthd -r"</code></pre>文件：/etc/pam.d/smtp<pre><code>auth    required   pam_mysql.so user=mail_admin passwd=[口令已隐藏] host=127.0.0.1 db=mail table=users usercolumn=email passwdcolumn=password crypt=1
+account sufficient pam_mysql.so user=mail_admin passwd=[口令已隐藏] host=127.0.0.1 db=mail table=users usercolumn=email passwdcolumn=password crypt=1</code></pre>文件：/etc/postfix/sasl/smtpd.conf<pre><code>pwcheck_method: saslauthd
+mech_list: plain login
+allow_plaintext: true
+auxprop_plugin: sql
+sql_engine: mysql
+sql_hostnames: 127.0.0.1
+sql_user: mail_admin
+sql_passwd: password-for-mail_admin
+sql_database: mail
+sql_select: select password from users where email = '%u@%r'</code></pre>设置权限：<pre><code>chmod o= /etc/pam.d/smtp
+chmod o= /etc/postfix/sasl/smtpd.conf</code></pre>重启服务：<pre><code>adduser postfix sasl
+service postfix restart
+service saslauthd restart</code></pre><h3 id="sec-6">六、配置Dovecot</h3>文件：/etc/postfix/master.cf，按如下修改
+
+取消submission配置的注释：<pre><code>#submission inet n       -       -       -       -       smtpd
+#  -o syslog_name=postfix/submission
+#  -o smtpd_tls_security_level=encrypt
+#  -o smtpd_sasl_auth_enable=yes
+#  -o smtpd_client_restrictions=permit_sasl_authenticated,reject
+#  -o milter_macro_daemon_name=ORIGINATING
+ 改为
+submission inet n       -       -       -       -       smtpd
+  -o syslog_name=postfix/submission
+  -o smtpd_tls_security_level=encrypt
+  -o smtpd_sasl_auth_enable=yes
+  -o smtpd_client_restrictions=permit_sasl_authenticated,reject
+  -o milter_macro_daemon_name=ORIGINATING</code></pre>文件尾增加：<pre><code>dovecot   unix  -       n       n       -       -       pipe
+    flags=DRhu user=vmail:vmail argv=/usr/lib/dovecot/deliver -d ${recipient}</code></pre><pre><code>cp -a /etc/dovecot/dovecot.conf /etc/dovecot/dovecot.conf.bak</code></pre>清空文件/etc/dovecot/dovecot.conf，加入如下：<pre><code>log_timestamp = "%Y-%m-%d %H:%M:%S "
+mail_location = maildir:/home/vmail/%d/%n/Maildir
+namespace {
+  inbox = yes
+  location =
+  prefix = INBOX.
+  separator = .
+  type = private
+}
+passdb {
+  args = /etc/dovecot/dovecot-sql.conf
+  driver = sql
+}
+protocols = imap pop3
+disable_plaintext_auth = no
+auth_mechanisms = plain login
+service auth {
+  unix_listener /var/spool/postfix/private/auth {
+    group = postfix
+    mode = 0660
+    user = postfix
+  }
+  unix_listener auth-master {
+    mode = 0600
+    user = vmail
+  }
+  user = root
+}
+ssl = required
+ssl_cert = &lt;/etc/ssl/certs/dovecot.pem
+ssl_key = &lt;/etc/ssl/private/dovecot.pem
+userdb {
+  args = uid=5000 gid=5000 home=/home/vmail/%d/%n allow_all_users=yes
+  driver = static
+}
+protocol lda {
+  auth_socket_path = /var/run/dovecot/auth-master
+  log_path = /home/vmail/dovecot-deliver.log
+  postmaster_address = postmaster@example.com
+}
+protocol pop3 {
+  pop3_uidl_format = %08Xu%08Xv
+}</code></pre><pre><code>cp -a /etc/dovecot/dovecot-sql.conf /etc/dovecot/dovecot-sql.conf.bak</code></pre>文件：/etc/dovecot/dovecot-sql.conf<pre><code>driver = mysql
+connect = host=127.0.0.1 dbname=mail user=mail_admin password=[口令已隐藏]
+default_pass_scheme = CRYPT
+password_query = SELECT email as user, password FROM users WHERE email='%u';</code></pre><pre><code>service dovecot restart
+
+
+chgrp vmail /etc/dovecot/dovecot.conf
+chmod g+r /etc/dovecot/dovecot.conf</code></pre><h3 id="sec-7">七、设置Mail Aliases</h3>文件/etc/aliases<pre><code>postmaster: root
+root: postmaster@centos.bz</code></pre><h3 id="sec-8">八、测试</h3><pre><code>mysql -u root -p</code></pre><pre><code>USE mail;
+INSERT INTO domains (domain) VALUES ('centos.bz');
+INSERT INTO users (email, password) VALUES ('〔邮箱已隐藏〕', ENCRYPT('password-for-sales'));
+quit</code></pre>这里添加了一个〔邮箱已隐藏〕的用户，密码为password-for-sales
+
+最后，可以使用邮件客户端，如foxmail进行收信和发信的测试。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../1245/"><small>较新一篇</small><span>简述Postfix的工作原理</span></a><a href="../1241/"><small>较早一篇</small><span>如何在Linux终端里用Shell和C输出带颜色的文字</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">一、安装必要包</a><a class="toc-0" href="#sec-2">二、设置MySQL数据库</a><a class="toc-0" href="#sec-3">三、配置Postfix使用MySQL</a><a class="toc-0" href="#sec-4">四、为postfix创建证书：</a><a class="toc-0" href="#sec-5">五、配置saslauthd</a><a class="toc-0" href="#sec-6">六、配置Dovecot</a><a class="toc-0" href="#sec-7">七、设置Mail Aliases</a><a class="toc-0" href="#sec-8">八、测试</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>C++入门-C++程序设计初步-C++输入cout与输出cin · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="输入和输出并不是C++语言中的正式组成成分。C和C++本身都没有为输入和输出提供专门的语句结构。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="C++入门-C++程序设计初步-C++输入cout与输出cin · 马腾达的笔记本"><meta property="og:description" content="输入和输出并不是C++语言中的正式组成成分。C和C++本身都没有为输入和输出提供专门的语句结构。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3825/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=code#notes">编程开发</a></div><div class="note-heading"><h1>C++入门-C++程序设计初步-C++输入cout与输出cin</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-07">2015-10-07</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 5 分钟</div></div><div class="prose text">输入和输出并不是C++语言中的正式组成成分。C和C++本身都没有为输入和输出提供专门的语句结构。输入输出不是由C++本身定义的，而是在编译系统提供的I/O库中定义的。
+
+C++的输出和输入是用“流”(stream)的方式实现的。图3.2和图3.3表示C++通过流进行输入输出的过程。<div><span class="absent">原图未存档</span></div>有关流对象cin、cout和流运算符的定义等信息是存放在C++的输入输出流库中的，因此如果在程序中使用cin、cout和流运算符，就必须使用预处理命令把头文件stream包含到本文件中：
+#include &lt;iostream&gt;
+尽管cin和cout不是C++本身提供的语句，但是在不致混淆的情况下，为了叙述方便，常常把由cin和流提取运算符“&gt;&gt;”实现输入的语 句称为输入语句或cin语句，把由cout和流插入运算符“&lt;&lt;”实现输出的语句称为输出语句或cout语句。根据C++的语法，凡是能实现 某种操作而且最后以分号结束的都是语句。<h2 id="sec-1">输入流与输出流的基本操作</h2>cout语句的一般格式为：
+cout&lt;&lt;表达式1&lt;&lt;表达式2&lt;&lt;……&lt;&lt;表达式n;
+
+cin语句的一般格式为：
+cin&gt;&gt;变量1&gt;&gt;变量2&gt;&gt;……&gt;&gt;变量n;
+
+在定义流对象时，系统会在内存中开辟一段缓冲区，用来暂存输入输出流的数据。在执行cout语句时，先把插入的数据顺序存放在输出缓冲区中，直到输出缓冲区满或遇到cout语句中的endl(或'\n'，ends，flush)为止，此时将缓冲区中已有的数据一起输出，并清空缓冲区。输出流中的数据在系统默认的设备(一般为显示器)输出。
+
+一个cout语句可以分写成若干行。如
+cout&lt;&lt;"This is a simple C++ program."&lt;&lt;endl;
+可以写成
+cout&lt;&lt;"This is "  //注意行末尾无分号
+&lt;&lt;"a C++ "
+&lt;&lt;"program."
+&lt;&lt;endl; //语句最后有分号
+也可写成多个cout语句，即
+cout&lt;&lt;"This is "; //语句末尾有分号
+cout &lt;&lt;"a C++ ";
+cout &lt;&lt;"program.";
+cout&lt;&lt;endl;
+以上3种情况的输出均为
+This is a simple C++ program.
+
+注意，不能用一个插入运算符“&lt;&lt;”插入多个输出项，如：
+cout&lt;&lt;a，b，c; //错误，不能一次插入多项
+cout&lt;&lt;a+b+c; //正确，这是一个表达式，作为一项
+
+在用cout输出时，用户不必通知计算机按何种类型输出，系统会自动判别输出数据的类型，使输出的数据按相应的类型输出。如已定义a为int型，b为float型，c为char型，则
+cout&lt;&lt;a&lt;&lt;' '&lt;&lt;b&lt;&lt;' '&lt;&lt;c&lt;&lt;endl;
+会以下面的形式输出：
+4 345.789 a
+
+与cout类似，一个cin语句可以分写成若干行。如
+cin&gt;&gt;a&gt;&gt;b&gt;&gt;c&gt;&gt;d;
+可以写成
+cin&gt;&gt;a //注意行末尾无分号
+&gt;&gt;b //这样写可能看起来清晰些
+&gt;&gt;c
+&gt;&gt;d;
+也可以写成
+cin&gt;&gt;a;
+cin&gt;&gt;b;
+cin&gt;&gt;c;
+cin&gt;&gt;d;
+以上3种情况均可以从键盘输入：
+1  2  3  4 ↙
+
+也可以分多行输入数据：
+1↙
+2  3↙
+4↙
+
+在用cin输入时，系统也会根据变量的类型从输入流中提取相应长度的字节。如有
+char c1, c2;
+int a;
+float b;
+cin&gt;&gt;c1&gt;&gt;c2&gt;&gt;a&gt;&gt;b;
+如果输入
+1234 56.78↙
+
+注意： 34后面应该有空格以便和56.78分隔开。也可以按下面格式输入：
+1 2 34 56.78↙ (在1和2之间有空格)
+
+不能用cin语句把空格字符和回车换行符作为字符输入给字符变量，它们将被跳过。如果想将空格字符或回车换行符(或任何其他键盘上的字符)输入给字符变量，可以使用getchar函数。
+
+在组织输入流数据时，要仔细分析cin语句中变量的类型，按照相应的格式输入，否则容易出错。<h2 id="sec-2">在输入流与输出流中使用控制符</h2>上面介绍的是使用cout和cin时的默认格式。但有时人们在输入输出时有一些特殊的要求，如在输出实数时规定字段宽度，只保留两位小数，数据向左或向右对齐等。C++提供了在输入输出流中使用的控制符(有的书中称为操纵符)，见表3.1。<table><caption>表 3.1 输入输出流的控制符</caption><tbody><tr><th>控制符</th><th>作 用</th></tr><tr><td>dec</td><td>设置数值的基数为10</td></tr><tr><td>hex</td><td>设置数值的基数为16</td></tr><tr><td>oct</td><td>设置数值的基数为8</td></tr><tr><td>setfill(c)</td><td>设置填充字符c，c可以是字符常量或字符变量</td></tr><tr><td>setprecision(n)</td><td>设置浮点数的精度为n位。在以一般十进制小数形式输出时，n代表有效数字。在以fixed(固定小数位数)形式和 scientific(指数)形式输出时，n为小数位数</td></tr><tr><td>setw(n)</td><td>设置字段宽度为n位</td></tr><tr><td>setiosflags( ios::fixed)</td><td>设置浮点数以固定的小数位数显示</td></tr><tr><td>setiosftags( ios::scientific)</td><td>设置浮点数以科学记数法(即指数形式)显示</td></tr><tr><td>setiosflags( ios::left)</td><td>输出数据左对齐</td></tr><tr><td>setiosflags( ios::right)</td><td>输出数据右对齐</td></tr><tr><td>setiosflags( ios::skipws)</td><td>忽略前导的空格</td></tr><tr><td>setiosflags( ios::uppercase)</td><td>数据以十六进制形式输出时字母以大写表示</td></tr><tr><td>setiosflags( ios::lowercase)</td><td>数据以十六进制形式输出时宇母以小写表示</td></tr><tr><td>setiosflags(ios::showpos)</td><td>输出正数时给出“+”号</td></tr></tbody></table>需要注意的是： 如果使用了控制符，在程序单位的开头除了要加iostream头文件外，还要加iomanip头文件。
+
+举例， 输出双精度数：
+double a=123.456789012345;  // 对a赋初值
+
+1) cout&lt;&lt;a;  输出： 123.456
+2) cout&lt;&lt;setprecision(9)&lt;&lt;a;  输出： 123.456789
+3) cout&lt;&lt;setprecision(6);  恢复默认格式(精度为6)
+4) cout&lt;&lt; setiosflags(ios∷fixed);  输出： 123.456789
+5) cout&lt;&lt;setiosflags(ios∷fixed)&lt;&lt;setprecision(8)&lt;&lt;a;  输出： 123.45678901
+6) cout&lt;&lt;setiosflags(ios∷scientific)&lt;&lt;a;  输出： 1.234568e+02
+7) cout&lt;&lt;setiosflags(ios∷scientific)&lt;&lt;setprecision(4)&lt;&lt;a;  输出： 1.2346e02
+
+下面是整数输出的例子：
+int b=123456;  // 对b赋初值
+1) cout&lt;&lt;b;  输出： 123456
+2) cout&lt;&lt;hex&lt;&lt;b;   输出： 1e240
+3) cout&lt;&lt;setiosflags(ios∷uppercase)&lt;&lt;b;  输出： 1E240
+4) cout&lt;&lt;setw(10)&lt;&lt;b&lt;&lt;'，'&lt;&lt;b;   输出：  123456，123456
+5) cout&lt;&lt;setfill('*')&lt;&lt;setw(10)&lt;&lt;b;  输出： **** 123456
+6) cout&lt;&lt;setiosflags(ios∷showpos)&lt;&lt;b;  输出： +123456
+
+如果在多个cout语句中使用相同的setw(n)，并使用setiosflags(ios::right)，可以实现各行数据右对齐，如果指定相同的精度，可以实现上下小数点对齐。
+
+【例3.1】各行小数点对齐。<pre><code>#include &lt;iostream&gt;
+#include &lt;iomanip&gt;
+using namespace std;
+int main( )
+{
+  double a=123.456,b=3.14159,c=-3214.67;
+  cout&lt;&lt;setiosflags(ios::fixed)&lt;&lt;setiosflags(ios::right)&lt;&lt;setprecision(2);
+  cout&lt;&lt;setw(10)&lt;&lt;a&lt;&lt;endl;
+  cout&lt;&lt;setw(10)&lt;&lt;b&lt;&lt;endl;
+  cout&lt;&lt;setw(10)&lt;&lt;c&lt;&lt;endl;
+  return 0;
+}</code></pre>输出如下：
+123.46 (字段宽度为10，右对齐，取两位小数)
+3.14
+-3214.67
+先统一设置定点形式输出、取两位小数、右对齐。这些设置对其后的输出均有效(除非重新设置)，而setw只对其后一个输出项有效，因此必须在输出a，b，c之前都要写setw(10)。
+
+另外，还有一种控制输出格式的方法，我们将会在后面讲到，感兴趣的读者可以查看：C++格式化输出</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3827/"><small>较新一篇</small><span>C++入门-C++程序设计初步-C++字符输入getchar()和字符输出putchar()</span></a><a href="../3822/"><small>较早一篇</small><span>C++入门-C++程序设计初步-C++赋值语句讲解</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">输入流与输出流的基本操作</a><a class="toc-0" href="#sec-2">在输入流与输出流中使用控制符</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>C语言入门-加密解密软件-完整的C语言加密解密软件 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="前面几篇文章为软件的编写做了铺垫，这里给出完整的软件源码，大家可以下载下来自己学习和编译，下载地址在本文最后。一. 软件简介"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="C语言入门-加密解密软件-完整的C语言加密解密软件 · 马腾达的笔记本"><meta property="og:description" content="前面几篇文章为软件的编写做了铺垫，这里给出完整的软件源码，大家可以下载下来自己学习和编译，下载地址在本文最后。一. 软件简介"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3563/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=code#notes">编程开发</a></div><div class="note-heading"><h1>C语言入门-加密解密软件-完整的C语言加密解密软件</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-07">2015-10-07</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 6 分钟</div></div><div class="prose text">前面几篇文章为软件的编写做了铺垫，这里给出完整的软件源码，大家可以下载下来自己学习和编译，下载地址在本文最后。<h2 id="sec-1">一. 软件简介</h2>文件加密解密是常用的一个功能，可以很好的保护你的隐私内容；本软件简单的实现了文件加密解密的功能。
+
+为了防止别人随意使用软件，软件本身有一个密码，必须输入密码才能使用软件。
+
+软件的功能有：<ul><li>加密文件：打开需要加密的文件，输入密钥，将加密的文件保存；</li><li>解密文件：打开需要解密的文件，输入密钥，将解密的文件保存；</li><li>修改密码：可以临时修改软件的使用密码，但是软件重启后会被重置；</li><li>退出程序：完成工作后退出。</li></ul><h2 id="sec-2">二. 软件使用流程</h2><h4 id="sec-3">1) 启动软件，输入密码</h4>软件启动后，必须输入密码才能使用（默认密码为 123456）。用户有3次输入密码的机会，连续3次输入错误软件将自动退出。截图如下：<div><span class="absent">原图未存档</span>
+图1  软件启动时校验密码</div><h4 id="sec-4">2) 密码校验正确，显示功能菜单</h4>密码校验完成后，会显示功能菜单，让用户选择要进行的操作，如下图所示：<div><span class="absent">原图未存档</span>
+图2  软件菜单</div><h4 id="sec-5">3) 用户选择要进行的操作</h4>①文件加密
+输入a并回车，进入文件加密功能，要求用户输入要加密的文件名、密钥、保存加密内容的文件。
+
+在D盘下创建文件demo.txt，输入一些文本，对该文件进行加密。加密成功后，用记事本打开加密的文件，看到的全部是乱码，截图如下：<div><span class="absent">原图未存档</span>
+图3  加密成功</div>如果输入的文件路径错误，或者打开/创建文件失败，将导致加密失败，截图如下：<div><span class="absent">原图未存档</span>
+图4  加密失败</div>注意：文件名要包含路径，只有文件名表示当前程序所在文件夹下的文件。
+
+②文件解密
+回到主菜单，输入b并回车，进入文件解密功能，同样要求用户输入要解密的文件、密钥和保存解密内容的文件。输入上次加密的文件，将解密后的文件保存到 demo_decode.txt，解密成功后打开demo_decode.txt，可以看到被还原的具有可读性的内容。截图如下：<div><span class="absent">原图未存档</span>
+图5  解密文件成功</div>③修改密码
+回到主菜单，输入c并回车，进入密码修改功能。修改密码前要求用户输入原来的密码，并两次输入新密码，保证不会误输入。截图如下：<div><span class="absent">原图未存档</span>
+图6  修改密码成功</div>④退出系统
+回到主菜单，输入z退出软件。
+
+main.c<pre><code>#include &lt;stdio.h&gt;  // 标准输入输出函数
+#include &lt;stdlib.h&gt;  // 标准库函数
+#include &lt;string.h&gt;  // 字符串处理函数
+#include &lt;ctype.h&gt;  // 字符操作函数
+#include &lt;conio.h&gt;  // 控制台输入输出函数，虽然不是标准头文件，但是大部分编译器都支持
+
+/**
+* 在文件开头声明函数原型，将函数定义放在main()函数后面
+* 这是一个优雅的编程习惯
+**/
+void printMenu(void);
+int checkPwd(int type);
+int encryptFile(char *sourcefile, char *secretKey,char *targetFile);
+char redo(void);
+
+/**
+* password 被main()和checkPwd()两个函数使用
+* 必须定义为全局变量，即在main()函数外部定义
+**/
+int  password=123456;  // 软件初始密码
+
+int main(){
+/**
+* 不像 password 变量，下面这些变量只在main()函数内部使用
+* 所以可以定义为局部变量，即定义在mian()函数内部
+**/
+int newpwd, newpwda;  // 更改密码时，用户两次输入的新密码
+char sourcefile[30],  // 加密/解密的文件名
+targetFile[30],  // 解密/加密后要保存的文件名
+secretKey[21],  // 文件加密的密钥
+action; // 要进行的操作
+
+// 操作前先校验密码
+if(!checkPwd(1)){
+printf("抱歉，3次输入密码错误。按任意键退出程序...");
+getch();
+exit(1);
+}
+
+// 密码校验成功，显示程序菜单，执行各种操作
+while(1){
+system("cls");  // 清屏
+printMenu();  // 显示菜单
+scanf("%c",&amp;action);  // 输入要执行的操作
+fflush(stdin);  // 清空stdin缓冲区
+system("cls");
+
+switch(action){
+// 退出系统
+case 'z':
+exit(0);
+break;
+
+// 文件加密
+case 'a':
+while(1){
+printf("输入要加密的文件名(含路径)：");
+scanf("%s", sourcefile);
+printf("输入密钥：");  //密钥是用户自己定义的，可以随意给需要加密的文件添加密钥
+scanf("%s", secretKey);
+printf("加密后的文件名(含路径)：");  //给加密后的文件命名，并保存
+scanf("%s",targetFile);
+if( encryptFile(sourcefile, secretKey, targetFile) ){
+printf("恭喜你，文件[%s]加密成功，保存在[%s]。\n", sourcefile, targetFile);
+}
+
+if(redo() == 'a'){  // 继续加密文件
+system("cls");
+}else{  // 回到主菜单
+break;
+}
+}
+break;
+
+// 文件解密
+case 'b':
+while(1){
+printf("输入要解密的文件名(含路径)：");
+scanf("%s",sourcefile);
+printf("输入密钥：");
+scanf("%s",secretKey);
+printf("解密后的文件名(含路径)：");  //对解密的文件系统又可以提供保存路径
+scanf("%s", targetFile);
+if( encryptFile(sourcefile, secretKey, targetFile) ){
+printf("恭喜你，文件[%s]解密成功，保存在[%s]。\n", sourcefile, targetFile);
+}
+
+if(redo() == 'a'){  // 继续解密文件
+system("cls");
+}else{
+break;  // 回到主菜单
+}
+}
+break;
+
+// 修改密码
+case 'c':
+while(1){
+if(!checkPwd(2)){
+printf("抱歉，3次输入密码错误。按任意键退出程序...");
+getch();
+exit(0);
+}
+
+printf("请输入新密码：");
+scanf("%d",&amp;newpwd);
+printf("请再次输入新密码：");
+scanf("%d",&amp;newpwda);
+if(newpwd==newpwda){  // 两次输入密码相同才成功
+password = newpwd;
+printf("恭喜你，修改密码成功！\n");
+}else{
+printf("两次输入密码不相同，修改失败！\n");
+}
+
+if(redo() == 'a'){  // 继续修改密码
+system("cls");
+}else{  // 回到主菜单
+break;
+}
+}
+break;
+
+default:
+printf("没有相应的菜单！按任意键回到主菜单...");
+getch();
+}
+}
+
+return EXIT_SUCCESS;
+}
+
+/**
+* 显示程序菜单
+**/
+void printMenu(){
+printf("***************** 文本加密解密软件 *****************\n");
+printf("*                                                  *\n");
+printf("*      **************************************      *\n");
+printf("*      *                                    *      *\n");
+printf("*      *  版权所有：C语言中文网             *      *\n");
+printf("*      *  作者：棍哥                        *      *\n");
+printf("*      *  PS：不要问我为什么叫棍哥          *      *\n");
+printf("*      *                                    *      *\n");
+printf("*      **************************************      *\n");
+printf("*                                                  *\n");
+printf("*                                                  *\n");
+printf("*      请从下面的菜单中选择你要进行的操作：        *\n");
+printf("*      a. 文件加密                                 *\n");
+printf("*      b. 文件解密                                 *\n");
+printf("*      c. 更改密码                                 *\n");
+printf("*      z. 退出系统                                 *\n");
+printf("*                                                  *\n");
+printf("****************************************************\n");
+}
+
+/**
+* 校验密码
+*
+* @param   type    校验类型（区别不同的校验类型主要是为了输出不同的提示语句）
+1：进入程序时校验密码
+2：修改密码时校验密码
+*
+* @return  教程成功或失败的数字表示
+0：校验失败
+1：校验成功
+**/
+int checkPwd(int type){
+int pwd;  //用户输入的密码
+int trytimes;  // 用户尝试输入密码的次数
+if(type==1){
+printf("程序设置了密码，验证通过后才能使用。请输入6位数字密码：");
+}else{
+printf("重置密码前必须验证原密码。请输入6位数字原密码：");
+}
+// 可以输入三次
+for(trytimes=1; trytimes&lt;=3; trytimes++){
+scanf("%d",&amp;pwd);
+fflush(stdin);
+if(pwd==password){
+return 1;
+break;
+}else if(trytimes==3){
+return 0;
+}else{
+printf("抱歉，密码错误，您还有%d次机会：", 3-trytimes);
+}
+}
+
+// 没有最后的return语句，并不妨碍程序的运行
+// 但是某些编译器会产生”不是所有的流程控制结构都有返回值“的警告
+return 0;
+}
+
+/**
+* 加密/解密文件
+*
+* @param   sourcefile    要加密/解密的文件名
+* @param   secretKey     密钥
+* @param   targetFile    加密/解密后要保存的文件名
+*
+* @return  加密成功或失败的数字表示
+0：加密失败
+1：加密成功
+**/
+int encryptFile(char *sourcefile, char *secretKey, char *targetFile){
+FILE *fpSource, *fpTarget;  // 要打开的文件的指针
+char buffer[21];  // 缓冲区，用于存放从文件读取的数据
+int readCount,  // 每次从文件中读取的字节数
+keyLen = strlen(secretKey),  // 密钥的长度
+i;  // 循环次数
+
+// 以二进制方式读取/写入文件
+fpSource = fopen(sourcefile, "rb");
+if(fpSource==NULL){
+printf("文件[%s]打开失败，请检查文件路径和名称是否输入正确！\n", sourcefile);
+return 0;
+}
+fpTarget = fopen(targetFile, "wb");
+if(fpTarget==NULL){
+printf("文件[%s]创建/写入失败！请检查文件路径和名称是否输入正确！\n", fpTarget);
+return 0;
+}
+
+// 不断地从文件中读取 keyLen 长度的数据，保存到buffer，直到文件结束
+while( (readCount=fread(buffer, 1, keyLen, fpSource)) &gt; 0 ){
+// 对buffer中的数据逐字节进行异或运算
+for(i=0; i&lt;readCount; i++){
+buffer[i] ^= secretKey[i];
+}
+// 将buffer中的数据写入文件
+fwrite(buffer, 1, readCount, fpTarget);
+}
+
+fclose(fpSource);
+fclose(fpTarget);
+
+return 1;
+}
+
+/**
+* 当前操作完成，要进行的下一次操作（次要菜单）
+*
+* @return  下一次操作的字母表示
+a：回到主菜单
+b：继续当前操作
+**/
+char redo(){
+char action;
+
+printf("\n接下来你希望：\n");
+printf("a. 继续当前操作\n");
+printf("b. 回到主菜单\n");
+
+// 不停的等待用户输入，直到输入正确
+while(1){
+fflush(stdin);
+scanf("%c", &amp;action);
+fflush(stdin);
+if(action!='a' &amp;&amp; action!='b'){
+printf("没有相应的菜单，请重新选择。\n");
+}else{
+return action;
+break;
+}
+}
+}</code></pre></div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3567/"><small>较新一篇</small><span>C语言入门-流和缓冲区-C语言缓冲区（缓存）详解</span></a><a href="../3560/"><small>较早一篇</small><span>C语言入门-加密解密软件-读取文件内容并加密，然后保存</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">一. 软件简介</a><a class="toc-0" href="#sec-2">二. 软件使用流程</a><a class="toc-1" href="#sec-3">1) 启动软件，输入密码</a><a class="toc-1" href="#sec-4">2) 密码校验正确，显示功能菜单</a><a class="toc-1" href="#sec-5">3) 用户选择要进行的操作</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

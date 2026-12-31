@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Linux网络操作命令 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="Linux 系统常用的网络操作命令包括netstat、nslookup、 host finger 和ping。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="Linux网络操作命令 · 马腾达的笔记本"><meta property="og:description" content="Linux 系统常用的网络操作命令包括netstat、nslookup、 host finger 和ping。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/1321/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=network#notes">网络技术</a></div><div class="note-heading"><h1>Linux网络操作命令</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-15">2015-08-15</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 4 分钟</div></div><div class="prose text">Linux 系统常用的网络操作命令包括netstat、nslookup、 host finger 和ping。
+
+netstat 命令的功能是显示网络连接、路由表和网络接口信息,可以让用户得知目前都有哪些网络连接正在运作。nslookup 命令的功能是查询一台机器的IP地址和其对应的域名。它通常需要一台域名服务器来提供域名服务，如果用户已经设置好域名服务器，就可以用这个命令查看不同 主机的IP 地址对应的域名。host 命令可根据主机名查询主机的IP 地址或根据主机IP 地址查询主机名；finger 命令的功能是查询用户的信息，通常会显示系统中某个用户的用户名、主目录、停滞时间、登录时间、登录shell 等信息。ping 命令用于查看网络上的主机是否在工作。<h3 id="sec-1">netstat</h3>netstat 命令的语法为:
+
+netstat [选项]
+
+netstat的常用参数说明如下:
+
+-a 显示所有 socket 包括正在监听的
+
+-c 每隔 1 秒就重新显示一遍直到用户中断它
+
+-i 显示所有网络接口的信息格式同 “ifconfig –e”
+
+-n 以网络 IP 地址代替名称显示出网络连接情形
+
+-r 显示核心路由表格式同 “route –e”
+
+-t 显示 TCP 协议的连接情况
+
+-u 显示 UDP 协议的连接情况
+
+-v 显示正在进行的工作
+
+示例：
+
+1 ）在本机使用 netstat 命令，其输出为如下
+
+Active Internet connections (w/o servers)
+
+Proto Recv-Q Send-Q Local Address Foreign Address State
+
+tcp 0 256 10.153.89.66:ssh 10.153.21.168:1054 ESTABLISHED
+
+tcp 0 0 10.153.89.66:ssh 10.153.21.166:1222 ESTABLISHED
+
+tcp 0 0 10.153.89.66:1521 10.153.21.166:2625 ESTABLISHED
+
+tcp 0 0 10.153.89.66:1521 10.153.21.166:2623 ESTABLISHED
+
+……
+Active UNIX domain sockets (w/o servers)
+
+Proto RefCnt Flags Type State I-Node Path
+
+unix 9 [ ] DGRAM 919 /dev/log
+
+unix 2 [ ] STREAM CONNECTED 50246124
+
+unix 3 [ ] STREAM CONNECTED 3914245
+
+/tmp/.ICE-unix/dcop18694-1074144356
+
+unix 3 [ ] STREAM CONNECTED 3914244
+
+unix 3 [ ] STREAM CONNECTED 3914127 /tmp/.X11-unix/X0
+.....<h3 id="sec-2">nslookup</h3>nslookup 命令的功能是查询一台机器的IP 地址和其对应的域名。它通常需要一台域名服务器来提供域名服务。如果用户已经设置好域名服务器，就可以用这个命令查看不同主机的IP 地址对应的域名。命令的语法为：
+
+nslookup [IP 地址/域名]
+
+示例：
+
+在本机执行 nslookup 命令
+
+Default Server: name.tlc.com.cn
+
+Address: 192.168.1.99
+
+&gt;
+在符号“ &gt;” 后面输入要查询的IP 地址或域名并回车即可。如果要退出该命令，输入exit 并回车即可。<h3 id="sec-3">host命令</h3>host 命令的功能基本与nslookup 相。同命令的语法为：
+
+host [选项] [IP 地址/域名/主机名]
+
+host 的常用参数如下：
+
+-a 显示所查域名或IP 地址、域名或主机名的相关信息。
+
+示例：
+
+[root]# host huawei-3com.com
+
+huawei-3com.com has address 172.19.1.228<h3 id="sec-4">finger</h3>finger 命令的功能是查询用户的信息，通常会显示系统中某个用户的用户名、主目录、停滞时间、登录时间、登录shell 等信息。如果要查询远程机上的用户信息，需要在用户名后面接“@主机名”采用[用户名@主机名]的格式，不过要查询的网络主机需要运行finger 守护进程。该命令的一般格式为：
+
+finger [选项] [使用者] [用户@主机]
+
+finger 的常用参数如下：
+
+-s 显示用户的注册名、实际姓名、终端名称、写状态、停滞时间、登录时间等信息。
+
+-l 除了用-s 选项显示的信息外，还显示用户主目录、登录shell、 邮件状态等信息，以及用户主目录下的.plan 、project 和.forward 文件的内容
+
+-p 除了不显示.plan 文件和.project 文件以外与-l 选项相同
+
+示例：
+
+1 ）显示用户 orcale 的信息
+
+finger oracle
+
+其显示结果为
+
+Login: oracle Name: (null)
+
+Directory: /home/oracle Shell: /bin/bash
+
+On since Fri Feb 6 16:26 (CST) on pts/1 from 10.153.21.166 33 seconds idle
+
+On since Wed Feb 4 20:10 (CST) on pts/2 from 10.153.21.166 1 second idle
+
+No mail.
+
+No Plan.<h3 id="sec-5">Ping 命令</h3>ping 命令用于查看网络上的主机是否在工作，它向该主机发送ICMPECHO_REQUEST 包。有时我们想从网络上的某台主机上下载文件，可是又不知道那台主机是否开着，就需要使用ping 命令查看。该命令的一般格式为：
+
+ping [选项] [主机名/IP地址]
+
+ping 的常用参数如下：
+
+-c 数目 在发送指定数目的包后停止
+
+-d 设定 SO_DEBUG 的选项
+
+-f 大量且快速地送网络封包给一台机器看它的回应
+
+-I 秒数 设定间隔几秒送一个网络封包给一台机器预设值是一秒送一次
+
+-l 次数 在指定次数内以最快的方式送封包数据到指定机器 （只有超级用户可以使用此选项）
+
+-q 不显示任何传送封包的信息只显示最后的结果
+
+-r 不经由网关而直接送封包到一台机器通常是查看本机的网络接口是否有问题
+
+-s 字节数 指定发送的数据字节数， 预设值是56， 加上8 字节的ICMP头，一共是64ICMP 数据字节</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../1323/"><small>较新一篇</small><span>Linux常用网络配置文件介绍</span></a><a href="../1319/"><small>较早一篇</small><span>Linux网络配置命令</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">netstat</a><a class="toc-0" href="#sec-2">nslookup</a><a class="toc-0" href="#sec-3">host命令</a><a class="toc-0" href="#sec-4">finger</a><a class="toc-0" href="#sec-5">Ping 命令</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

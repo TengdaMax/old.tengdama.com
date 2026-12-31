@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>FreeBSD 的 Ports 系统 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="简单的讲，一个 port 就是一个被移植到了 FreeBSD 上的软件。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="FreeBSD 的 Ports 系统 · 马腾达的笔记本"><meta property="og:description" content="简单的讲，一个 port 就是一个被移植到了 FreeBSD 上的软件。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3872/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=system#notes">Linux 运维</a></div><div class="note-heading"><h1>FreeBSD 的 Ports 系统</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-08">2015-10-08</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 9 分钟</div></div><div class="prose text"><h2 id="sec-1">什么是 Ports 系统</h2><div>简单的讲，一个 port 就是一个被移植到了 FreeBSD 上的软件。所有这些软件的集合，加上 FreeBSD 处理这些软件的各种工具，就是 Ports 系统。</div><h2 id="sec-2">Ports 系统有什么用</h2><div>每一个被移植到 FreeBSD 上的软件（就是 Port），都能通过 Ports 系统中的工具方便有序的安装，升级，卸载。而且符合 FreeBSD 系统对应用软件施加的各种规范。免去了你到处寻找软件，自己编译，安装，升级的麻烦。借助这些 ports 维护者的努力，你也不用担心这些软件与系统不兼容导致无法安装升级等等。</div><h2 id="sec-3">怎么安装 Ports 系统</h2><div>有三种方法来安装 Ports 系统：</div><h3 id="sec-4">1 安装系统时选择安装 Ports 系统</h3><div>这是最简单的方法，但是也有缺点。因为 Ports 系统总是随时更新的。因此你从安装光盘上安装的 Ports 系统肯定不是最新的了。</div><h3 id="sec-5">2 使用 portsnap 安装/同步 ports 系统</h3><div>这是推荐的方法。使用portsnap不需要事先安装 ports tree，并且能够在任何时候恢复到已知的最新状态（即使手工对ports tree进行了修改）。
+
+使用 portsnap 分成两个步骤：下载压缩的 portsnap 快照，和更新现有系统。下载或更新 portsnap 快照的方法是 portsnap fetch；首次安装，或希望将 ports tree 恢复到快照的样子，应使用 portsnap extract；之后更新系统中的 ports tree，则可以通过 portsnap update 来完成。对于服务器而言，推荐在 crontab 中增加在每天3点执行 portsnap cron，以减少使用时所需要的下载时间。
+
+首次下载 portsnap 快照时，需要下载一个大约50MB的快照基础文件。在中国大陆，由于网络状况的原因，这可能需要较长时间。可以考虑用 portsnap fetch -s portsnap.cn.freebsd.org 做首次下载；之后的下载，还是推荐使用正常的 portsnap fetch。
+
+可以使用下面步骤完成上述情况
+
+1.首先设置一个比较快的portsnap服务器，如果系统默认的地址你的访问速度也很快，可以不修改<pre><code>#vi /etc/portsnap.conf</code></pre>设置SERVERNAME=portsnap.cn.freebsd.org ,你可以设置相对你速度快点的服务器的地址
+
+2.执行下面命令<pre><code> 
+#portsnap fetch extract    这里直接下载ports并且解压</code></pre>这样就完成了下载ports系统以及解压到/usr下面了
+
+3.设置最快的ports镜像
+
+用ports安装软件的时候，如果没有设置相对于你来说最快的ports服务器地址，那就会默认的 ftp://ftp.freebsd.org/pub/FreeBSD/ports/distfiles/，这个地址对于很多地方来说是很慢的。
+
+修改 /etc/make.conf 加入以下代码<pre><code>MASTER_SITE_OVERRIDE=\
+ftp://ftp.freebsdchina.org/pub/FreeBSD/ports/distfiles/${DIST_SUBDIR}\
+ftp://ftp.tw.freebsd.org/pub/FreeBSD/ports/distfiles/${DIST_SUBDIR}</code></pre>如果你有最快的地址，可以加到上面去，下载就会块了</div><h3 id="sec-6">3 使用 csup/cvsup 安装/同步 Ports 系统</h3><div>这种方法已经不再推荐使用。
+
+不管事先你有没有安装 Ports 系统，你都可以使用 csup/cvsup （推荐使用 csup，这是基本系统中自己带的）来安装/同步最新的 Ports 系统。把 /usr/share/examples/cvsup/ports-supfile 拷贝到一个地方（比如 /home/user/tmp/ports-supfile），然后作适当的修改（比如修改要连接的服务器）。最后使用如下命令来安装/同步：<pre><code>csup -L 2 /home/user/tmp/ports-supfile</code></pre></div><h2 id="sec-7">Ports 树的目录结构</h2><div>假设你的 ports 树安装在默认位置 /usr/ports。
+
+文件：<pre><code>/usr/ports/CHANGES # ports 开发者、维护者等的记录文档。
+/usr/ports/COPYRIGHT # ports 树的版权。
+/usr/ports/GIDs # 一些 port 可能用到的组名称。
+/usr/ports/INDEX-xxx # 每个 port 的摘要
+/usr/ports/KNOBS # 编译 port 时需要的一些环境变量与解释。
+/usr/ports/LEGAL # 某些 port 的协议限制。
+/usr/ports/MOVED # 被移动/删除了的 port 列表。
+/usr/ports/Makefile # ports 树总的 BSD Makefile。
+/usr/ports/README
+/usr/ports/UIDs # 一些 port 可能用到的用户名称。
+/usr/ports/UPDATING # ports 树的更新记录以及建议。</code></pre>目录：<pre><code>/usr/ports/Mk # 编译 port 需要的 Makefile 集合。
+/usr/ports/Templates # 一些模板。
+/usr/ports/Tools # 一些工具。
+/var/db/ports # 包含所有进行过配置的可定制 port 的可选变量。每一个 port 占用一个目录。
+/var/db/pkg # 包含所有已经安装的 port 的记录。用 pkg_add 安装的预编译好的包也会在此留下记录。</code></pre>除开以上文件和目录，其他所有的目录都是 ports。一个 port 的目录结构：<pre><code>/usr/ports/分类/名称</code></pre>比如 firefox 被分类在 www。因此 firefox 在 ports 树中的位置就是：<pre><code>/usr/ports/www/firefox</code></pre></div><h2 id="sec-8">使用 Ports 系统</h2><h3 id="sec-9">1 查询</h3><div>比如，你想知道 ports 中是否有 pidgin 这个软件，那么可以这样：<pre><code>$cd /usr/ports
+$make search key=pidgin</code></pre>同样也可以使用<pre><code>$cd /usr/ports
+$make search name=pidgin</code></pre>用上面两种方法查询时，显示的信息比较详细，包括维护者、依赖包、主页等内容。如果只想显示所在的路径和软件名称，则可以用<pre><code>$cd /usr/ports
+$make quicksearch name=php</code></pre>这样可以使显示的结果更清晰。
+
+/usr/ports/README 中还有更多的例子可以参考。</div><h3 id="sec-10">2 安装</h3><div>非常简单。比如你要安装 firefox，那么作为超级用户 root：<pre><code>#cd /usr/ports/www/firefox
+#make install clean</code></pre></div><h3 id="sec-11">3 卸载</h3><div>要卸载 firefox 的话：<pre><code>#cd /usr/ports/www/firefox
+#make deinstall clean</code></pre>要卸载所有安装的ports：<pre><code>#cd /var/db/pkg
+#pkg_delete *
+#reboot</code></pre></div><h3 id="sec-12">4 升级</h3><div>要升级 firefox：<pre><code>#cd /usr/ports/www/firefox
+#make deinstall reinstall clean</code></pre></div><h3 id="sec-13">5 定制 port</h3><div>有时候，你会发现安装某个 port 的时候会有奇怪的事情发生。比如 editors/vim，安装的时候竟然会自动安装 glib1 和 gtk1，而明明自己的系统上已经有了 glib2 和 gtk2。
+
+这是因为有些 port 有很多不是默认的编译选项。这个时候你需要设定一些环境变量让 port 知道该怎么做。对于 editors/vim，你需要设定 WITH_GTK2 来让 vim 依赖 gtk2 而不是 gtk1。
+
+你可以在 csh 下：<pre><code>setenv WITH_GTK2</code></pre>或者在 bash 下：<pre><code>export WITH_GTK2=yes</code></pre>也可以把这个选项写到 /etc/make.conf 里面：<pre><code>WITH_GTK2=yes</code></pre>或者你也可以指定在更新/安装某个 port 的时候使用特定的环境变量。添加如下代码（注：csh 的语法，不是 sh/bash）到 /etc/make.conf 里面：<pre><code>.if ${.CURDIR:M*/ports/editors/vim}
+  WITH_GTK2=yes
+.endif</code></pre>这样下次升级 editors/vim 的时候就会自动依赖到 gtk2 而不是 gtk1 了。
+
+类似的例子还包括 WITH_GECKO 环境变量。请阅读 ports/Mk/bsd.gecko.mk 来获得详细资料。</div><h2 id="sec-14">定制 Ports 系统</h2><h3 id="sec-15">1 设定 Ports 树的位置</h3><div>当你把 Ports 树放在非默认位置（/usr/ports）的时候，就需要修改一些环境变量让 Ports 中的工具知道你的修改。这个变量就是 PORTSDIR。 比如，你把 Ports 树放在了 /opt/ports，那么 在 sh/bash 中，执行如下命令：<pre><code>export PORTSDIR=/opt/ports</code></pre>在 csh 中，你需要执行如下命令：<pre><code>setenv PORTSDIR /opt/ports</code></pre>妥贴的办法是把这个环境变量放到超级用户 root 的 dot.cshrc 文件（/root/.cshrc）里面。又或者你想让普通用户也能用到这个环境变量，可以考虑放到 /etc/profile 或者 /etc/csh.cshrc 里面。
+
+注意！如果你使用 portsnap 命令来同步 Ports 树，而你的 Ports 树不在默认位置，请在 /etc/portsnap.conf 中也设定你的 Ports 树的位置。
+
+注意！如果你使用 csup/cvsup 同步 Ports 树，而你的 Ports 树不在默认位置，请在你的 ports-supfile 中也设定你的 Ports 树的位置。</div><h3 id="sec-16">2 设定 dist 文件的位置</h3><div>所谓 dist 文件，就是 port 的源码。一般情况下，这些源码都是用 tar 打包然后用 bzip2 压缩的。默认的位置是在 $PORTSDIR/distfiles。 但是，你也可以把这些 dist 文件放到另外的地方。需要设定的环境变量就是 DISTDIR。你可以根据上面的例子来设定这个环境变量。</div><h3 id="sec-17">3 设定工作目录</h3><div>如果没有设定工作目录，ports 系统默认在 port 的目录进行编译。比如你的 firefox 在 /usr/ports/www/firefox，那么默认将在 /usr/ports/www/firefox/work 下编译 firefox。这样有一个缺点，如果你的 /usr 目录不是很大的话，在编译某些大软件的时候，比如 gnome，kde 桌面系统时，你的 /usr 空间可能会不足。
+
+解决的办法之一就是设定环境变量 WRKDIRPREFIX，比如<pre><code>export WRKDIRPREFIX=/opt/obj/portbld</code></pre>这个时候 ports 系统就会到 /opt/obj/portbld/usr/ports/www/firefox/work 下编译 firefox。</div><h2 id="sec-18">Ports 管理工具</h2><h3 id="sec-19">1 系统自带的工具</h3><h4 id="sec-20">同步 ports</h4><div>portsnap 是同步 ports 用的，前文已经作了介绍。
+详细用法参照这里（搜索“Portsnap 方式”）
+为了方便，我在 csh 的配置文件里写入了如下 alias ：<pre><code>alias update-ports 'portsnap fetch update'</code></pre>大家不妨参考一下。</div><h4 id="sec-21">维护 ports</h4><div><ol><li><div>pkg_add</div></li><li><div>pkg_create</div></li><li><div>pkg_delete</div></li><li><div>pkg_info</div></li><li><div>pkg_updating</div></li><li><div>pkg_version</div></li></ol>注：
+1.具体的用法请参考手册中的4.4、4.5节。
+2.严格来说，pkg_add，pkg_updating并不是用于 ports 的工具，它们只能用于 package 。这里只是为了让大家全面了解，哪些是官方的东西。</div><h3 id="sec-22">2 推荐的第三方工具</h3><h4 id="sec-23">主要工具</h4><div><ul><li><div>portupgrade</div></li></ul>portupgrade是一个强大全面的工具，但是依赖于ruby。
+个人没有用过，所以不多作评论，大家可以试一下。<ul><li><div>portmaster</div></li></ul>portmaster是一套仅使用系统软件，而不依赖其他ports的工具。
+因为它没有依赖，很“纯”，功能也够用，所以个人比较推崇这个。
+我在csh的配置文件里写了关于portmaster的如下alias：<pre><code>alias update-apps 'portmaster -a --force-config'
+alias show-dep 'portmaster --show-work ./ | sort'</code></pre>前者用来更新所有ports，并强制make config。
+后者用来显示该软件的依赖，按已装和未装排序，需要事先进入那个软件的目录才能执行。
+因为 portmaster 不会读取 /etc/make.conf 里的 BATCH=yes 设置，如果你讨厌烦人的 make config，可以：<pre><code>portmaster -aG  #更新所有ports，并防止 make config</code></pre>portmaster的配置文件位于/usr/local/etc/portmaster.rc，需要手工创建。
+可以参考同目录下的portmaster.rc.sample。
+我使用的设置是：<pre><code>ALWAYS_SCRUB_DISTFILES=dopt     #更新完一个ports后自动删除旧版本的源码压缩包
+PM_LOG=/var/log/portmaster.log  #日志</code></pre></div><h4 id="sec-24">辅助工具</h4><div><ul><li><div>pkg_rmleaves</div></li></ul><span class="absent">原图未存档</span>
+这个工具可以用来删除用不着的软件，其作用相当于Gentoo的emerge –depclean，或者Debian的orphaner（deborphan这个包）
+它首先列出所有不被其他软件所依赖的“叶子节点”，或者说“孤立的软件包”（这意味着删除它们不会影响依赖关系）。
+然后你可以手动指定哪些软件是你不需要的，
+选中执行[OK]后，它会进一步筛选“叶子节点”。
+如此递归之后，它可以保证该软件及其（不被其他软件依赖的）依赖被彻底清除。<ul><li><div>pkg_cleanup</div></li></ul><span class="absent">原图未存档</span>
+这个工具的作用和pkg_rmleaves完全一样，其工作原理也一致，不用担心两者冲突或者哪个剔除起来更彻底。
+唯一的区别在于，这个软件能充分利用你的显示屏，另外能在上方显示出每个软件的描述，
+比如上图中，光标停在了amarok这一行，它的上面就显示出amarok的介绍：“Media Player for KDE4”。<ul><li><div>pkg_cutleaves</div></li></ul>这个工具也是用来清理孤立软件包的，它没有图形界面，
+但是它支持配置文件，可以预先设定你需要保留的软件包，以后就直接cut，不必每次都做选择。<ul><li><div>pkg-rmleaf</div></li></ul>这个是基于 pkgng 的卸载工具，
+如果你已经切换到下一代 pkg 系统，那么 pkg_cleanup 将无法工作，
+此时可以考虑 pkg-rmleaf，和 pkg_cleanup 有着类似界面，而且速度更快。<ul><li><div>pkg_search</div></li></ul>可能有的同学要问，怎样才能快速找到某个ports的位置呢，locate？find？
+这个时候，我要向你推荐pkg_search。
+pkg_search &lt;name&gt;可以让你快速找到该软件包的版本和描述，而加上参数-r，就可以知道它的位置。<ul><li><div>pkgsearch</div></li></ul>这个工具的作用和上述相同，但是它需要建立一个数据库，而且每次更新ports之后也要更新数据库。
+看起来它的工作方式接近于Gentoo的eix。<ul><li><div>portconf</div></li></ul>它是用来设置全局的编译标记的，类似于Gentoo中设置的USE标记。 （详细内容待撰，哪位对它比较熟悉的帮个忙吧）</div><h2 id="sec-25">Ports 开发工具</h2><h3 id="sec-26">portlint</h3><div>当你写了一个新的 port 之后，可以使用 portlint 来检查自己的 port 是否符合 FreeBSD ports 的规范。</div></div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3874/"><small>较新一篇</small><span>Linux /bin, /sbin, /usr/bin, /usr/sbin 区别</span></a><a href="../3870/"><small>较早一篇</small><span>FreeBSD安装Ports</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">什么是 Ports 系统</a><a class="toc-0" href="#sec-2">Ports 系统有什么用</a><a class="toc-0" href="#sec-3">怎么安装 Ports 系统</a><a class="toc-1" href="#sec-4">1 安装系统时选择安装 Ports 系统</a><a class="toc-1" href="#sec-5">2 使用 portsnap 安装/同步 ports 系统</a><a class="toc-1" href="#sec-6">3 使用 csup/cvsup 安装/同步 Ports 系统</a><a class="toc-0" href="#sec-7">Ports 树的目录结构</a><a class="toc-0" href="#sec-8">使用 Ports 系统</a><a class="toc-1" href="#sec-9">1 查询</a><a class="toc-1" href="#sec-10">2 安装</a><a class="toc-1" href="#sec-11">3 卸载</a><a class="toc-1" href="#sec-12">4 升级</a><a class="toc-1" href="#sec-13">5 定制 port</a><a class="toc-0" href="#sec-14">定制 Ports 系统</a><a class="toc-1" href="#sec-15">1 设定 Ports 树的位置</a><a class="toc-1" href="#sec-16">2 设定 dist 文件的位置</a><a class="toc-1" href="#sec-17">3 设定工作目录</a><a class="toc-0" href="#sec-18">Ports 管理工具</a><a class="toc-1" href="#sec-19">1 系统自带的工具</a><a class="toc-1" href="#sec-20">同步 ports</a><a class="toc-1" href="#sec-21">维护 ports</a><a class="toc-1" href="#sec-22">2 推荐的第三方工具</a><a class="toc-1" href="#sec-23">主要工具</a><a class="toc-1" href="#sec-24">辅助工具</a><a class="toc-0" href="#sec-25">Ports 开发工具</a><a class="toc-1" href="#sec-26">portlint</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

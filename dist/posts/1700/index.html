@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Linux流量监控工具 - iftop · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="在类Unix系统中可以使用top查看系统资源、进程、内存占用等信息。查看网络状态可以使用netstat、nmap等工具。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="Linux流量监控工具 - iftop · 马腾达的笔记本"><meta property="og:description" content="在类Unix系统中可以使用top查看系统资源、进程、内存占用等信息。查看网络状态可以使用netstat、nmap等工具。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/1700/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=system#notes">Linux 运维</a></div><div class="note-heading"><h1>Linux流量监控工具 - iftop</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-23">2015-08-23</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 3 分钟</div></div><div class="prose text">在类Unix系统中可以使用top查看系统资源、进程、内存占用等信息。查看网络状态可以使用netstat、nmap等工具。若要查看实时的网络流量，监控TCP/IP连接等，则可以使用iftop。<h2 id="sec-1">一、iftop是什么？</h2>iftop是类似于top的实时流量监控工具。
+
+官方网站：<a href="http://www.ex-parrot.com/~pdw/iftop/" rel="noopener noreferrer nofollow" target="_blank">http://www.ex-parrot.com/~pdw/iftop/</a><h2 id="sec-2">二、iftop有什么用？</h2>iftop可以用来监控网卡的实时流量（可以指定网段）、反向解析IP、显示端口信息等，详细的将会在后面的使用参数中说明。<h2 id="sec-3">三、安装iftop</h2><h3 id="sec-4"><strong>安装方法1、</strong>编译安装</h3>如果采用编译安装可以到<a href="http://www.ex-parrot.com/~pdw/iftop/" rel="noopener noreferrer nofollow" target="_blank"><u>iftop官网</u></a>下载最新的源码包。
+
+安装前需要已经安装好基本的编译所需的环境，比如make、gcc、autoconf等。安装iftop还需要安装libpcap和libcurses。
+
+<strong>CentOS上安装所需依赖包：</strong>
+
+yum install flex byacc  libpcap ncurses ncurses-devel libpcap-devel
+
+<strong>Debian上安装所需依赖包：</strong>
+
+apt-get install flex byacc  libpcap0.8 libncurses5
+
+下载iftop<blockquote>wget http://www.ex-parrot.com/pdw/iftop/download/iftop-0.17.tar.gz
+
+tar zxvf iftop-0.17.tar.gz
+
+cd iftop-0.17
+
+./configure
+
+make &amp;&amp; make install</blockquote><h3 id="sec-5">安装方法2：(懒人办法，最简单)</h3>直接省略上面的步骤
+
+CentOS系统：
+
+yum install flex byacc  libpcap ncurses ncurses-devel
+
+wget ftp://fr2.rpmfind.net/linux/dag/redhat/el5/en/i386/dag/RPMS/iftop-0.17-1.el5.rf.i386.rpm
+
+rpm -ivh iftop-0.17-1.el5.rf.i386.rpm
+
+Debian系统 运行：apt-get install iftop<h2 id="sec-6">四、运行iftop</h2>直接运行： iftop<h2 id="sec-7">五、相关参数及说明</h2><h3 id="sec-8">1、iftop界面相关说明</h3>界面上面显示的是类似刻度尺的刻度范围，为显示流量图形的长条作标尺用的。
+
+中间的&lt;= =&gt;这两个左右箭头，表示的是流量的方向。
+
+TX：发送流量
+RX：接收流量
+TOTAL：总流量
+Cumm：运行iftop到目前时间的总流量
+peak：流量峰值
+rates：分别表示过去 2s 10s 40s 的平均流量<h3 id="sec-9">2、iftop相关参数</h3><h3 id="sec-10">常用的参数</h3>-i设定监测的网卡，如：# iftop -i eth1
+
+-B 以bytes为单位显示流量(默认是bits)，如：# iftop -B
+
+-n使host信息默认直接都显示IP，如：# iftop -n
+
+-N使端口信息默认直接都显示端口号，如: # iftop -N
+
+-F显示特定网段的进出流量，如# iftop -F 10.10.1.0/24或# iftop -F 10.10.1.0/255.255.255.0
+
+-h（display this message），帮助，显示参数信息
+
+-p使用这个参数后，中间的列表显示的本地主机信息，出现了本机以外的IP信息;
+
+-b使流量图形条默认就显示;
+
+-f这个暂时还不太会用，过滤计算包用的;
+
+-P使host信息及端口信息默认就都显示;
+
+-m设置界面最上边的刻度的最大值，刻度分五个大段显示，例：# iftop -m 100M<h3 id="sec-11">进入iftop画面后的一些操作命令(注意大小写)</h3>按h切换是否显示帮助;
+
+按n切换显示本机的IP或主机名;
+
+按s切换是否显示本机的host信息;
+
+按d切换是否显示远端目标主机的host信息;
+
+按t切换显示格式为2行/1行/只显示发送流量/只显示接收流量;
+
+按N切换显示端口号或端口服务名称;
+
+按S切换是否显示本机的端口信息;
+
+按D切换是否显示远端目标主机的端口信息;
+
+按p切换是否显示端口信息;
+
+按P切换暂停/继续显示;
+
+按b切换是否显示平均流量图形条;
+
+按B切换计算2秒或10秒或40秒内的平均流量;
+
+按T切换是否显示每个连接的总流量;
+
+按l打开屏幕过滤功能，输入要过滤的字符，比如ip,按回车后，屏幕就只显示这个IP相关的流量信息;
+
+按L切换显示画面上边的刻度;刻度不同，流量图形条会有变化;
+
+按j或按k可以向上或向下滚动屏幕显示的连接记录;
+
+按1或2或3可以根据右侧显示的三列流量数据进行排序;
+
+按&lt;根据左边的本机名或IP排序;
+
+按&gt;根据远端目标主机的主机名或IP排序;
+
+按o切换是否固定只显示当前的连接;
+
+按f可以编辑过滤代码，这是翻译过来的说法，我还没用过这个！
+
+按!可以使用shell命令，这个没用过！没搞明白啥命令在这好用呢！
+
+按q退出监控。<h2 id="sec-12">六、常见问题</h2>1、make: yacc: Command not found
+make: *** [grammar.c] Error 127
+
+解决方法：apt-get install byacc   /   yum install byacc
+
+2、configure: error: Curses! Foiled again!
+(Can't find a curses library supporting mvchgat.)
+Consider installing ncurses.
+
+解决方法：apt-get install libncurses5-dev  /    yum  install ncurses-devel</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../1702/"><small>较新一篇</small><span>VPS运行状态监控--当机/网络故障通知</span></a><a href="../1698/"><small>较早一篇</small><span>Linux VPS内存查看命令- free</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">一、iftop是什么？</a><a class="toc-0" href="#sec-2">二、iftop有什么用？</a><a class="toc-0" href="#sec-3">三、安装iftop</a><a class="toc-1" href="#sec-4">安装方法1、编译安装</a><a class="toc-1" href="#sec-5">安装方法2：(懒人办法，最简单)</a><a class="toc-0" href="#sec-6">四、运行iftop</a><a class="toc-0" href="#sec-7">五、相关参数及说明</a><a class="toc-1" href="#sec-8">1、iftop界面相关说明</a><a class="toc-1" href="#sec-9">2、iftop相关参数</a><a class="toc-1" href="#sec-10">常用的参数</a><a class="toc-1" href="#sec-11">进入iftop画面后的一些操作命令(注意大小写)</a><a class="toc-0" href="#sec-12">六、常见问题</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

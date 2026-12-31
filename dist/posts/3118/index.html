@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>sed命令 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="sed是stream editor的缩写，sed就是一个流编辑器，说白了，就是我们往sed里输入一串信息，它给我们处理，然后输出来。就这么简单。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="sed命令 · 马腾达的笔记本"><meta property="og:description" content="sed是stream editor的缩写，sed就是一个流编辑器，说白了，就是我们往sed里输入一串信息，它给我们处理，然后输出来。就这么简单。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3118/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=system#notes">Linux 运维</a></div><div class="note-heading"><h1>sed命令</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-06">2015-10-06</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 8 分钟</div></div><div class="prose text"><p><strong>1 你想过sed为什么叫sed么？</strong></p><p>sed是stream editor的缩写，sed就是一个流编辑器，说白了，就是我们往sed里输入一串信息，它给我们处理，然后输出来。就这么简单。</p><p>sed和cut类似，是一个面向行处理的工具，它以“行”为处理单位，处理后的结果会输出到标准输出。所以说其实sed命令很安全的，它不会对行本身所在文件做任何修改的。</p><p>sed的命令格式是：sed command file</p><p>其中，command部分是针对每行数据所做的处理（这部分很重要很重要，接着看，你会知道的），file是要处理的文件，如果忽略file参数，则sed会把标准输入作为处理对象。</p><p><strong>2 sed的工作原理是什么?</strong></p><p>sed会一次处理一行内容。处理时，把当前处理的行存储在临时缓冲区中，称为“模式空间”（pattern space），接着用sed命令处理缓冲区中的内容，处理完成后，把缓冲区的内容送往屏幕。接着处理下一行，这样不断重复，直到文件末尾。文件内容并没有 改变，除非你使用重定向存储输出。</p><p><strong>3 给个最最简单的sed命令的例子吧！让我先有个感性认识，呵呵。</strong></p><p>[rocrocket@rocrocket programming]$ cat roc.txt
+test 1
+test2
+testtest
+XtestX
+BBtest
+[rocrocket@rocrocket programming]$ sed ‘/2/d’ roc.txt
+test 1
+testtest
+XtestX
+BBtest
+此例子是利用sed来删除roc.txt文件里含有字符“2”的行。大家看到了，例子很简单，这个命令的command部分是/2/d，而且它是用单引号括起来的。你也一定要学着这样做，只要用到sed，别忘了用单引号将command部分括起来。</p><p>/2/d中的d表示删除，意思就是说只要某行含有字符2，则删除之。（你一定没忘记，sed所谓的删除都是在模式空间中执行的，而原文件roc.txt毫发无损）</p><p><strong>4 想实现类似于cut -d : -f 1 /etc/passwd的效果，用sed怎么做呢？</strong>（cut用法参见<a href="http://roclinux.cn/?p=1328" rel="noopener noreferrer nofollow" target="_blank">《cut命令》-linux命令五分钟系列之十九</a>）</p><p>[rocrocket@rocrocket programming]$ head -n 5 /etc/passwd
+root:x:0:0:root:/root:/bin/bash
+bin:x:1:1:bin:/bin:/sbin/nologin
+daemon:x:2:2:daemon:/sbin:/sbin/nologin
+adm:x:3:4:adm:/var/adm:/sbin/nologin
+lp:x:4:7:lp:/var/spool/lpd:/sbin/nologin</p><p>[rocrocket@rocrocket programming]$ head -n 5 /etc/passwd|sed ‘s/:.*$//’
+root
+bin
+daemon
+adm
+lp</p><p>看到了吧，我们使用的command是’s/:.*$//’，其中的正则表达式s///是替换的经典格式</p><p><strong>5 sed中有选项么？有没有什么比较常用的？</strong></p><p>sed最主要的就是command部分，把这部分玩转了，你就已经很厉害了，而玩转这部分的前提是玩转正则表达式。尽管如此，sed的选项部分的-n选项仍然是非常重要，理解了它，对于你提高sed水平也是至关重要。</p><p>前面提到，sed会将模式空间里的行经过处理后输出到标准输出，这是默认的处理方式。就是说，除非你使用d命令来删除此行，否则它无论变成什么样子，无论它被替换成什么形状，它都会多多少少被输出到屏幕上。前面的例子可以证明这一切。你不信？给你个最能说明问题的例子：</p><p>[rocrocket@rocrocket programming]$ cat roc.txt
+1
+2
+3
+4
+5
+[rocrocket@rocrocket programming]$ sed ‘/4/p’ roc.txt
+1
+2
+3
+4
+4
+5</p><p>看，除了所有的原始内容都被输出来了，而且含有字符4的行被重复输出了一遍。这就是sed的工作原理，它会不问青红皂白的先把原始行输出来，然后再执行后面的动作，在这里我们设定了p，表示打印此行。这种输出结果不是我们想要的，我们其实想要的是只输出含有4的行。</p><p>这时，如果你使用了-n选项，你会发现，结果如你所愿了：</p><p>[rocrocket@rocrocket programming]$ sed -n ‘/4/p’ roc.txt
+4</p><p>选项-n告诉sed，除非是明确表明要输出的行，否则不要给我胡乱输出。（这回你知道-n的厉害了吧^_^）</p><p>-n一般会和-p配合使用，意思是说输出那些发生变化的行。</p><p><strong>6 command部分感觉很复杂，能给稍微总结一下么?</strong></p><p>command部分是这样，可以分为两部分，一部分是确定范围部分，一部分是处理方式部分。</p><p>确定范围部分可以分为两种方式：</p><p>1 指定行数：例如3,5表示第3、第4和第5行；5,$表示第5行至最后一行；</p><p>2 用模式匹配进行指定：例如/^[^dD]/表示匹配行首不是以d或D开头的行等等。</p><p>处理方式部分呢，有很多命令可用，介绍几个最常用的吧：</p><p>d:表示删除行</p><p>p:打印该行</p><p>r:读取指定文件的内容</p><p>w:写入指定文件</p><p>a\:在下面插入新行新内容</p><p><strong>7 再举几个例子吧，给点经典的sed应用。</strong></p><p>例一 显示test文件的第10到20行：sed -n ‘10,20p’ test</p><p>例二 将所有以d或D开头的行的所有小写x变为大写X：sed ‘/^[dD]/s/x/X/g’ test</p><p>例三 删除每行最后的两个字符：sed ‘s/..$//’ test</p><p>(有人会问用sed ‘/..$/d’ test为什么不行？ 这是因为/..$/表示匹配所有末尾含有两个字符的行，然后删除这样的行，显然这是错误的)</p><p>例四 删除每一行的前两个字符：sed ‘s/..//’ test</p><p><strong>例五 给某些字符串后面插入些内容</strong></p><p>[rocrocket@rocrocket programming]$ cat mysed.txt
+Beijing
+London[rocrocket@rocrocket programming]$ sed ‘s/B.*/&amp;2008/’ mysed.txt
+Beijing2008
+London</p><p>这个命令的作用是将包含’B.*’的地方后面加上2008四个字符。这个命令里用到了&amp;字符，这是一个技巧，高手和菜鸟比，这些技巧很重要哦。&amp;表示“被匹配的部分”，在这里就是’Beijing’喽！</p><p><strong>例六 将行的第一个Beijing后加上2008，在最后一个Beijing后加上2008</strong></p><p>[rocrocket@rocrocket programming]$ cat mysed.txt
+Beijing Beijing Beijing Beijing
+London London London London
+[rocrocket@rocrocket programming]$ sed ‘s/\(Beijing\)\(.*\)\(Beijing\)/\12008\2\32008/’ mysed.txt
+Beijing2008 Beijing Beijing Beijing2008
+London London London London</p><p>这个命令稍显复杂，其中用到了一个技巧，就是预存储，即被\(和\)括起来的匹配内容会被按顺序存储起来，存储到\1、\2…里面。这样你就可以使 用\加数字来调用这些内容了。这个例子就是使用了这个技巧，分别存储了三个内容，分别为匹配Beijing、匹配.*和匹配Beijing。</p><p>你可能会问，我如果想在第一个t前加上M，在第二个t前加上N，怎么做呢？</p><p>这个就需要使用正则表达式的非贪婪算法了，一般是在?、+、*、{n}、{m,}、{m,n}的后面紧跟一个?，就会使匹配从贪婪算法变成非贪婪算 法，但是遗憾的是，sed并不支持这种非贪婪算法，所以我们无法使用sed实现这种想法，只能另寻其他工具了。这也算是sed的一个遗留问题吧。</p><p><strong>例七 可以用模式来定位行范围</strong></p><p>[rocrocket@rocrocket programming]$ cat mysed.txt
+Beijing 2003
+Beijing 2004
+Beijing 2005
+Beijing 2006
+Beijing 2007
+Beijing 2008
+Beijing 2007
+[rocrocket@rocrocket programming]$ sed -n ‘/2005/,/2007/p’ mysed.txt
+Beijing 2005
+Beijing 2006
+Beijing 2007</p><p>我们使用/2005/来匹配行范围的首行，用/2008/来匹配行范围的最尾行。可以看到，在匹配尾行时，只要遇到符合要求的行，即停止，不会再继续向后匹配了。(只是匹配到第一个2007，并没有匹配到第二个2007)</p><p><strong>例八 用-e选项来设置多个command</strong></p><p>还记得command部分吧，现在我告诉你，sed命令可以包含不只一个的command，但是当包含超过一个的command的时候，必须在每个command前面加上选项-e。</p><p>[rocrocket@rocrocket programming]$ sed -n -e ‘1,2p’ -e ‘4p’ mysed.txt
+Beijing 2003
+Beijing 2004
+Beijing 2006
+虽然这个例子看似是为了使用-e而使用-e，但是-e在有些时候是很有用的。相信我，呵呵:)</p><p>记住，-e后面必须立即接command，不允许再夹杂其他的选项了。</p><p><strong>例九 可以使用-f来设定包含command的文件名称</strong></p><p>如果你的command很长，那么可以将其写在文件里，然后使用-f来设定这个文件作为command部分：</p><p>[rocrocket@rocrocket programming]$ cat callsed
+/2004/,/2006/p
+[rocrocket@rocrocket programming]$ sed -n -f callsed mysed.txt
+Beijing 2004
+Beijing 2005
+Beijing 2006
+两个命令就讲清楚了-f的用法。相信你能看懂。</p><p><strong>例十 如果设定了很多-e的command，它们的执行顺序是怎样的呢？</strong></p><p>[rocrocket@rocrocket programming]$ cat mysed.txt
+Beijing 2003
+Beijing 2004
+Beijing 2005
+Beijing 2006Beijing 2007
+Beijing 2008
+[rocrocket@rocrocket programming]$ sed -e ‘s/Beijing/London/g’ -e ‘/Beijing/d’ mysed.txt
+London 2003
+London 2004
+London 2005
+London 2006
+London 2007
+London 2008</p><p>后一个-e中包含了删除Beijing所在行，但是最后的结果却是所有行都输出了，其实这就是由执行顺序导致的，第一个-e已经将Beijing都替换成了London了，所以怪不得第二个-e找不到Beijing了。</p><p><strong>例十一 读取一个特定文件的内容，将其插入到本文件指定的地方：</strong></p><p>[rocrocket@rocrocket programming]$ cat ins.txt
+====China====
+[rocrocket@rocrocket programming]$ cat mysed.txt
+Beijing 2003
+Beijing 2004
+Beijing 2005
+Beijing 2006
+Beijing 2007
+Beijing 2008
+[rocrocket@rocrocket programming]$ sed ‘/2005/r ins.txt’ mysed.txt
+Beijing 2003
+Beijing 2004
+Beijing 2005
+====China====
+Beijing 2006
+Beijing 2007
+Beijing 2008</p><p>此命令用于在含有2005的行下面插入ins.txt文件的内容。</p><p><strong>例十二 将某些指定行写入到特定文件中</strong></p><p>[rocrocket@rocrocket programming]$ sed ‘/200[4-6]/w new.txt’ mysed.txt
+Beijing 2003
+Beijing 2004
+Beijing 2005
+Beijing 2006
+Beijing 2007
+Beijing 2008
+[rocrocket@rocrocket programming]$ cat new.txt
+Beijing 2004
+Beijing 2005
+Beijing 2006</p><p>看，w new.txt表示将含有2004、2005、2006的行写入到new.txt文件中。</p><p><strong>例十三 使用a\在特定行“下面”插入特定内容</strong></p><p>[rocrocket@rocrocket programming]$ cat new.txt
+Beijing 2004
+Beijing 2005
+Beijing 2006
+[rocrocket@rocrocket programming]$ sed ‘/2004/a\China’ mysed.txt
+Beijing 2003
+Beijing 2004
+China
+Beijing 2005
+Beijing 2006
+Beijing 2007
+Beijing 2008</p><p>使用a\然后加上需要加的内容即可。</p><p><strong>例十四 使用i\在特定行“上面”插入特定内容</strong></p><p>[rocrocket@rocrocket programming]$ sed ‘/2004/i\China’ mysed.txt
+Beijing 2003
+China
+Beijing 2004
+Beijing 2005
+Beijing 2006
+Beijing 2007
+Beijing 2008</p><p><strong>例十五 替换特定字符</strong></p><p>[rocrocket@rocrocket programming]$ cat mysed.txt
+Beijing 2003
+Beijing 2004
+Beijing 2005
+Beijing 2006
+Beijing 2007
+Beijing 2008
+[rocrocket@rocrocket programming]$ sed ‘y/eijng/EIJNG/’ mysed.txt
+BEIJING 2003
+BEIJING 2004
+BEIJING 2005
+BEIJING 2006
+BEIJING 2007
+BEIJING 2008</p><p>使用了y就表示将第一栏的每个字符都替换为相对应的第二栏的字符。</p><p><strong>例十六 对匹配行的下一行进行处理</strong></p><p>[rocrocket@rocrocket programming]$ cat mysed.txt
+Beijing 2003
+Beijing 2004
+Beijing 2005
+Beijing 2006
+Beijing 2007
+Beijing 2008
+[rocrocket@rocrocket programming]$ sed ‘/2004/{n;y/eijng/EIJNG/;}’ mysed.txt
+Beijing 2003
+Beijing 2004
+BEIJING 2005
+Beijing 2006
+Beijing 2007
+Beijing 2008</p><p>这个例子就是找含有2004的行，然后将它下面的一行中的eijng替换为大写的EIJNG。这里面的“n;”起到了“移至下一行”的作用。n背后的含义其实是将下一行放到模式空间中去。</p><p>[rocrocket@rocrocket programming]$ cat mysed.txt
+Beijing 2003
+Beijing 2004
+Beijing 2005
+Beijing 2006
+Beijing 2007
+Beijing 2008
+[rocrocket@rocrocket programming]$ sed ‘/200/{n;y/eijng/EIJNG/;}’ mysed.txt
+Beijing 2003
+BEIJING 2004
+Beijing 2005
+BEIJING 2006
+Beijing 2007
+BEIJING 2008</p><p>这个例子更加典型，你可以发现，BEIJING是隔行出现的。你知道为什么么？不说答案了，相信你能自己思考出来！</p><p>ps:sed的流艺术系列到这里就结束了:)</p><p><em>ps:其实sed的学问还很大，正则表达式也有很多需要学习的地方，我也在学习中…这个小系列，就当抛砖引玉了，希望对你有用！</em></p></div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3121/"><small>较新一篇</small><span>tr命令</span></a><a href="../3116/"><small>较早一篇</small><span>paste命令</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../3116/">paste命令</a><a href="../3121/">tr命令</a><a href="../3114/">cut命令</a><a href="../3123/">sort命令</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

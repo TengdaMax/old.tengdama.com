@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>C语言入门-数据类型和输入输出-更多类型的数据——小数和字符 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="int 可以用来表示整数，但是对小数却无能为力。请看下面的代码：#include &lt;stdio.h&gt;"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="C语言入门-数据类型和输入输出-更多类型的数据——小数和字符 · 马腾达的笔记本"><meta property="og:description" content="int 可以用来表示整数，但是对小数却无能为力。请看下面的代码：#include &lt;stdio.h&gt;"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3330/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=code#notes">编程开发</a></div><div class="note-heading"><h1>C语言入门-数据类型和输入输出-更多类型的数据——小数和字符</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-06">2015-10-06</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 2 分钟</div></div><div class="prose text">int 可以用来表示整数，但是对小数却无能为力。请看下面的代码：<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+int main()
+{
+    int a=1234.888;
+    printf("a=%d\n", a);
+
+    system("pause");
+    return 0;
+}</code></pre>输出结果：
+a=1234
+请按任意键继续. . .
+
+看，小数点后面的数字被丢弃了。<h2 id="sec-1">小数</h2>在C语言中，我们使用 float 来表示小数，例如：<pre><code>float a=123.888;
+float b=0.302;
+float c=98.0;</code></pre>float 是“浮点数”的意思，我们暂时可以认为浮点数就是小数，不必深究，不影响我们的学习。
+
+输出浮点数用<code>%f</code>，请看下面的例子：<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+int main()
+{
+    float a=123.888;
+    float b=0.302;
+    float c=98.0;
+    float d=1.23002398;
+    float e=123;  // 整数
+    printf("a=%f \nb=%f \nc=%f \nd=%f \ne=%f\n", a, b, c, d, e);
+
+    system("pause");
+    return 0;
+}</code></pre>输出结果：
+a=123.888000
+b=0.302000
+c=98.000000
+d=1.230024
+e=123.000000
+
+%f 默认保留六位小数，不足六位以 0 补齐，超过六位按四舍五入截断。也可以将整数赋值给 float 类型变量。<h2 id="sec-2">字符</h2>我们前面提到过字符串，它是多个字符的集合，例如 "abc123"；当然也可以只包含一个字符，例如 "a"、"1"。
+
+但是为了使用方便，我们可以用 char 来专门表示一个字符，例如：<pre><code>char a='1';
+char b='$';
+char c='X';
+char d=' ';  // 空格也是一个字符</code></pre>char 类型的字符用单引号<code>' '</code>来包围，而字符串用双引号<code>" "</code>包围，大家不要混淆，否则编译会出错。<h2 id="sec-3">数据类型</h2>整数、浮点数、字符都是C语言中会使用到的数据，它们有一个专业的称呼，叫做数据类型（Data Type）。例如：<pre><code>int a=1;
+float b=10.09;
+char c='@';</code></pre>我们就可以说 a、b、c 的数据类型不同，a 是整型变量，b 是浮点型变量，c 是字符型变量。
+
+整型、浮点型、字符型是C语言中的基本数据类型，必须要掌握，后续我们还会介绍更多数据类型，甚至可以自己定义一种新的类型。<blockquote>注意：字符串比较特殊，C语言中没有这个数据类型，不能使用<code>string a="abc123";</code>这种方式来定义字符串，后面我们会讲解为什么。</blockquote><h2 id="sec-4">字符与整数</h2>先看下面一段代码：<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+int main()
+{
+    char a=69;
+    char b=0x46;  // 十六进制数以 0x 或 0X开头
+    char c='G';
+    int d=72;
+    printf("a1=%c, a2=%d, b=%c, c=%d, d=%c\n", a, a, b, c, d);
+
+    system("pause");
+    return 0;
+}</code></pre>输出结果：
+a1=E, a2=69, b=F, c=71, d=H<blockquote>代码第6行中，<code>//</code>及其后面的内容为注释（Comments）。注释用来对程序进行说明，编译器会忽略它，不去执行，我们将在《<a href="http://c.biancheng.net/cpp/html/2927.html" rel="noopener noreferrer nofollow" target="_blank">几个重要的C</a><a href="http://c.biancheng.net/cpp/html/2927.html" rel="noopener noreferrer nofollow" target="_blank">语言概念</a>》一节详细讲解。</blockquote>在ASCII码表中，E、F、G、H 的值分别是 69、0x46 (十进制为 70)、71、72。给 char 变量一个整数，然后以 %c 输出，它会根据 ASCII 码表转换成对应的字符，如果以 %d 输出，那么还是整数。同样，一个 char 变量以 %d 输出，会转换成对应的 ASCII 码值。反过来，int 变量以 %c 输出，会转换成对应的字符。
+
+可以看出，ASCII 码将字符和整数联系起来了，你可以给 char 变量一个整数，也可以给 int 变量一个字符，它们可以相互转换。<blockquote>不明白的读者请重温《<a href="http://wordpress-siteurl.muhammadyusuf.org/?p=3287" rel="noopener noreferrer nofollow" target="_blank">ASCII编码与Unicode编码</a>》一文，并<a href="http://www.asciima.com/" rel="noopener noreferrer nofollow" target="_blank">猛击这里</a>查看整数与字符的完整对应关系。</blockquote></div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3332/"><small>较新一篇</small><span>C语言入门-数据类型和输入输出-小箱子有多大——取值范围</span></a><a href="../3327/"><small>较早一篇</small><span>C语言入门-数据类型和输入输出-在屏幕上显示整数——输出</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">小数</a><a class="toc-0" href="#sec-2">字符</a><a class="toc-0" href="#sec-3">数据类型</a><a class="toc-0" href="#sec-4">字符与整数</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>保证Linux Apache Web服务器安全的10个建议 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="如果你是一个系统管理员，你应该按照以下的10点建议来保证Apache web服务器的安全。1、禁用不必要的模块"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="保证Linux Apache Web服务器安全的10个建议 · 马腾达的笔记本"><meta property="og:description" content="如果你是一个系统管理员，你应该按照以下的10点建议来保证Apache web服务器的安全。1、禁用不必要的模块"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/1090/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=web#notes">网站服务</a></div><div class="note-heading"><h1>保证Linux Apache Web服务器安全的10个建议</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-14">2015-08-14</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 6 分钟</div></div><div class="prose text">如果你是一个系统管理员，你应该按照以下的10点建议来保证Apache web服务器的安全。<h3 id="sec-1">1、禁用不必要的模块</h3>如果你打算源码编译安装apache，你应该禁用以下的模块。如果你运行./configure -help，你将会看到所有可用的你可以禁用/开启的模块。<ul><li>userdir –用户特定用户的请求映射。例如：带用户名的URL会转化成服务器的一个目录。</li><li>autoindex – 当没有默认首页（如index.html）时显示目录列表。</li><li>status –显示服务器统计</li><li>env – 清除或修改环境变量</li><li>setenvif –根据客户端请求头字段设置环境变量</li><li>cgi –CGI脚本</li><li>actions – 根据特定的媒体类型或请求方法，激活特定的CGI脚本</li><li>negotiation –提供内容协商支持</li><li>alias – 提供从文件系统的不同部分到文档树的映射和URL重定向</li><li>include –实现服务端包含文档(SSI)处理</li><li>filter –根据上下文实际情况对输出过滤器进行动态配置</li><li>version –提供基于版本的配置段支持</li><li>asis – 发送自己包含HTTP头内容的文件</li></ul>当你执行./configure按照下面禁用以上的所有模块。<pre><code>./configure \
+--enable-ssl \
+--enable-so \
+--disable-userdir \
+--disable-autoindex \
+--disable-status \
+--disable-env \
+--disable-setenvif \
+--disable-cgi \
+--disable-actions \
+--disable-negotiation \
+--disable-alias \
+--disable-include \
+--disable-filter \
+--disable-version \
+--disable-asis</code></pre>如果激活ssl且禁用mod_setenv，你将会得到以下错误。
+错误: Syntax error on line 223 of /usr/local/apache2/conf/extra/httpd-ssl.conf: Invalid command ‘BrowserMatch’, perhaps misspelled or defined by a module not included in the server configuration
+解决方案：如果你使用ssl，不要禁用setenvif模块。或者你禁用setenvif模块，可以在httpd-ssl.conf注释BrowserMatch。
+安装完成全，执行httpd -l,会列出所有已安装的模块。<pre><code># /usr/local/apache2/bin/httpd -l
+Compiled in modules:
+  core.c
+  mod_authn_file.c
+  mod_authn_default.c
+  mod_authz_host.c
+  mod_authz_groupfile.c
+  mod_authz_user.c
+  mod_authz_default.c
+  mod_auth_basic.c
+  mod_log_config.c
+  mod_ssl.c
+  prefork.c
+  http_core.c
+  mod_mime.c
+  mod_dir.c
+  mod_so.c</code></pre>在这个例子里，我们安装了如下apache模块：<ul><li>core.c –Apache核心模块</li><li>mod_auth* –各种身份验证模块</li><li>mod_log_config.c –允许记录日志和定制日志文件格式</li><li>mod_ssl.c - SSL</li><li>prefork.c – 一个非线程型的、预派生的MPM</li><li>httpd_core.c – Apache核心模块</li><li>mod_mime.c – 根据文件扩展名决定应答的行为(处理器/过滤器)和内容(MIME类型/语言/字符集/编码)</li><li>mod_dir.c – 指定目录索引文件以及为目录提供"尾斜杠"重定向</li><li>mod_so.c – 允许运行时加载DSO模块</li></ul><h3 id="sec-2">2、以单独的用户和用户组运行Apache</h3>Apache可能默认地以nobody或daemon运行。让Apache运行在自己没有特权的帐户比较好。例如：用户apache。
+创建apache用户组和用户。<pre><code>groupadd apache
+useradd -d /usr/local/apache2/htdocs -g apache -s /bin/false apache</code></pre>更改httpd.conf，正确地设置User和Group。<pre><code># vi httpd.conf
+User apache
+Group apache</code></pre>之后重启apache，执行ps -ef命令你会看到apache以“apache”用户运行（除了第一个都是以root运行之外）。<pre><code># ps -ef | grep -i http | awk '{print $1}'
+root
+apache
+apache
+apache
+apache
+apache</code></pre><h3 id="sec-3">3、限制访问根目录（使用Allow和Deny）</h3>在httpd.conf文件按如下设置来增强根目录的安全。<pre><code>&lt;Directory /&gt;
+    Options None
+    Order deny,allow
+    Deny from all
+&lt;/Directory&gt;</code></pre>在上面的：<ul><li>Options None –设置这个为None，是指不激活其它可有可无的功能。</li><li>Order deny,allow – 这个是指定处理Deny和Allow的顺序。</li><li>Deny from all –阻止所有请求。Deny的后面没有Allow指令，所以没人能允许访问。</li></ul><h3 id="sec-4">4、为conf和bin目录设置适当的权限</h3>bin和conf目录应该只允许授权用户查看。创建一个组和把所有允许查看/修改apache配置文件的用户增加到这个组是一个不错的授权方法。
+下面我们设置这个组为：apacheadmin
+创建组：<pre><code>groupadd apacheadmin</code></pre>允许这个组访问bin目录。<pre><code>chown -R root:apacheadmin /usr/local/apache2/bin
+chmod -R 770 /usr/local/apache2/bin</code></pre>允许这个组访问conf目录。<pre><code>chown -R root:apacheadmin /usr/local/apache2/conf
+chmod -R 770 /usr/local/apache2/conf</code></pre>增加合适的用户到这个组。<pre><code># vi /etc/group
+apacheadmin:x:1121:user1,user2</code></pre><h3 id="sec-5">5、禁止目录浏览</h3>如果你不关闭目录浏览，用户就能看到你的根目录（或任何子目录）所有的文件（目录）。
+比如，当他们浏览http://{your-ip}/images/而images下没有默认首页，那么他们就会在浏览器中看到所有的images文件（就像ls -l输出）。从这里他们通过点击就能看到私人的图片文件，或点点击子目录看到里面的内容。
+为了禁止目录浏览，你可以设置Opitons指令为“None“或者是“-Indexes”。在选项名前加“-”会强制性地在该目录删除这个特性。
+Indexes选项会在浏览器显示可用文件的列表和子目录（当没有默认首页在这个目录）。所以Indexes应该禁用。<pre><code>&lt;Directory /&gt;
+  Options None
+  Order allow,deny
+  Allow from all
+&lt;/Directory&gt;
+
+(or)
+
+&lt;Directory /&gt;
+  Options -Indexes
+  Order allow,deny
+  Allow from all
+&lt;/Directory&gt;</code></pre><h3 id="sec-6">6、禁用.htaccess</h3>在htdocs目录下的特定子目录下使用.htaccess文件，用户能覆盖默认apache指令。在一些情况下，这样不好，应该禁用这个功能。
+我们可以在配置文件中按如下设置禁用.htaccess文件来不允许覆盖apache默认配置。<pre><code>&lt;Directory /&gt;
+  Options None
+  AllowOverride None
+  Order allow,deny
+  Allow from all
+&lt;/Directory&gt;</code></pre><h3 id="sec-7">7、禁用其它选项</h3>下面是一些Options指令的可用值。<ul><li>Options All –所有的选项被激活（除了MultiViews）。如果你不指定Options指令，这个是默认值。</li><li>Options ExecCGI –执行CGI脚本（使用mod_cgi）。</li><li>Options FollowSymLinks –如果在当前目录有符号链接，它将会被跟随。</li><li>Options Includes –允许服务器端包含文件（使用mod_include）。</li><li>Options IncludesNOEXEC –允许服务器端包含文件但不执行命令或cgi。</li><li>Options Indexes –允许目录列表。</li><li>Options MultiViews -允许内容协商多重视图（使用mod_negotiation）</li><li>Options SymLinksIfOwnerMatch – 跟FollowSymLinks类似。但是要当符号连接和被连接的原始目录是同一所有者是才被允许。</li></ul>绝不要指定“Options All”，通常指定上面的一个或多个的选项。你可以按下面代码把多个选项连接。
+Options Includes FollowSymLinks
+当你要嵌入多个Directory指令时，“+”和“-”是有用处的。也有可能会覆盖上面的Directory指令。
+如下面，/site目录，允许Includes和Indexes。<pre><code>&lt;Directory /site&gt;
+  Options Includes Indexes
+  AllowOverride None
+  Order allow,deny
+  Allow from all
+&lt;/Directory&gt;</code></pre>对于/site/en目录，如果你需要继承/site目录的Indexes（不允许Includes），而且只在这个目录允许FollowSymLinks，如下：<pre><code>&lt;Directory /site/en&gt;
+  Options -Includes +FollowSymLink
+  AllowOverride None
+  Order allow,deny
+  Allow from all
+&lt;/Directory&gt;</code></pre><ul><li>/site目录允许IncludesIndexes</li><li>/site/en目录允许Indexes和FollowSymLink</li></ul><h3 id="sec-8">8、删除不需要的DSO模块</h3>如果你加载了动态共享对象模块到apache，他们应该在httpd.conf文件在“LoadModule”指令下。
+请注意静态编译的Apache模块是不在“LoadModule”指令里的。
+在httpd.conf注释任何不需要的“LoadModules”指令。<pre><code>grep LoadModule /usr/local/apache2/conf/httpd.conf</code></pre><h3 id="sec-9">9、限制访问特定网络（或IP地址）</h3>如果你需要只允许特定IP地址或网络访问你的网站，按如下操作：
+只允许特定网络访问你的网站，在Allow指令下给出网络地址。<pre><code>&lt;Directory /site&gt;
+  Options None
+  AllowOverride None
+  Order deny,allow
+  Deny from all
+  Allow from 10.10.0.0/24
+&lt;/Directory&gt;</code></pre>只允许特定IP地址访问你的网站，在Allow指令下给出IP地址。<pre><code>&lt;Directory /site&gt;
+  Options None
+  AllowOverride None
+  Order deny,allow
+  Deny from all
+  Allow from 10.10.1.21
+&lt;/Directory&gt;</code></pre><h3 id="sec-10">10、禁止显示或发送Apache版本号（设置ServerTokens）</h3>默认地，服务器HTTP响应头会包含apache和php版本号。像下面的，这是有危害的，因为这会让黑客通过知道详细的版本号而发起已知该版本的漏洞攻击。<pre><code>Server: Apache/2.2.17 (Unix) PHP/5.3.5</code></pre>为了阻止这个，需要在httpd.conf设置ServerTokens为Prod，这会在响应头中显示“Server:Apache”而不包含任何的版本信息。<pre><code># vi httpd.conf
+ServerTokens Prod</code></pre>下面是ServerTokens的一些可能的赋值：<ul><li>ServerTokens Prod 显示“Server: Apache”</li><li>ServerTokens Major 显示 “Server: Apache/2″</li><li>ServerTokens Minor 显示“Server: Apache/2.2″</li><li>ServerTokens Min 显示“Server: Apache/2.2.17″</li><li>ServerTokens OS 显示 “Server: Apache/2.2.17 (Unix)”</li><li>ServerTokens Full 显示 “Server: Apache/2.2.17 (Unix) PHP/5.3.5″ (如果你这指定任何的值，这个是默认的返回信息)</li></ul>除了上面10个apache的安全建议，你还必要确保你的UNIX/Linux操作系统的安全。如果你的操作系统不安全，那么只是确保apache 的安全就没有任何意义了。通常的我们要保持apache版本的更新，最新的apahce版本会修复所有已知的安全问题。还有就是要确保时常查看 apache日志文件。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../1092/"><small>较新一篇</small><span>适合Web服务器的iptables规则</span></a><a href="../1088/"><small>较早一篇</small><span>CentOS 5.5 系统安全配置</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">1、禁用不必要的模块</a><a class="toc-0" href="#sec-2">2、以单独的用户和用户组运行Apache</a><a class="toc-0" href="#sec-3">3、限制访问根目录（使用Allow和Deny）</a><a class="toc-0" href="#sec-4">4、为conf和bin目录设置适当的权限</a><a class="toc-0" href="#sec-5">5、禁止目录浏览</a><a class="toc-0" href="#sec-6">6、禁用.htaccess</a><a class="toc-0" href="#sec-7">7、禁用其它选项</a><a class="toc-0" href="#sec-8">8、删除不需要的DSO模块</a><a class="toc-0" href="#sec-9">9、限制访问特定网络（或IP地址）</a><a class="toc-0" href="#sec-10">10、禁止显示或发送Apache版本号（设置ServerTokens）</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

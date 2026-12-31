@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>python习题 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="题目：有1、2、3、4个数字，能组成多少个互不相同且无重复数字的三位数？都是多少？Q2"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="python习题 · 马腾达的笔记本"><meta property="og:description" content="题目：有1、2、3、4个数字，能组成多少个互不相同且无重复数字的三位数？都是多少？Q2"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/1512/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=code#notes">编程开发</a></div><div class="note-heading"><h1>python习题</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-15">2015-08-15</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 2 分钟</div></div><div class="prose text"><h3 id="sec-1">Q1</h3>题目：有1、2、3、4个数字，能组成多少个互不相同且无重复数字的三位数？都是多少？<h3 id="sec-2">Q2</h3>题目：企业发放的奖金根据利润提成。
+1、利润(I)低于或等于10万元时，奖金可提10%;
+2、利润高于10万元，低于20万元时，低于10万元的部分按10%提成，高于10万元的部分，可提成7.5%；
+3、20万到40万之间时，高于20万元的部分，可提成5%；
+4、40万到60万之间时高于40万元的部分，可提成3%；
+5、60万到100万之间时，高于60万元的部分，可提成1.5%;
+6、高于100万元时，超过100万元的部分按1%提成。
+从键盘输入当月利润I，求应发放奖金总数？<h3 id="sec-3">Q3</h3>题目：一个整数，它加上100后是一个完全平方数，再加上168又是一个完全平方数，请问该数是多少？<h3 id="sec-4">Q4</h3>题目：输入某年某月某日，判断这一天是这一年的第几天？<h3 id="sec-5">Q5</h3>题目：输入三个整数x,y,z，请把这三个数由小到大输出。<h3 id="sec-6">Q6</h3>用*号输出P字母的图案<h3 id="sec-7">Q1答案：</h3><pre><code>for i in range(1,5):
+        for j in range(1,5):
+                for k in range(1,5):
+                        if (i!=j) and (i!=k) and (j!=k):
+                                print i,j,k</code></pre><h3 id="sec-8">Q2答案：</h3><pre><code>bonus10=100000*0.1
+bonus20=bonus10+200000*0.075
+bonus40=bonus20+400000*0.05
+bonus60=bonus40+600000*0.03
+bonus100=bonus60+1000000*0.015
+
+i=int(raw_input("input gain:"))
+if (i&lt;=100000):
+        bonus=i*0.1
+elif (i&gt;=100000):
+        bonus=bonus10+(i-100000)*0.075
+elif (i&gt;=200000):
+        bonus=bonus20+(i-200000)*0.05
+elif (i&gt;=400000):
+        bonus=bonus40+(i-400000)*0.03
+elif (i&gt;=600000):
+        bonus=bonus60+(i-600000)*0.015
+else:
+        bonus=bonus100+(i-1000000)*0.01
+
+print "bonus=",bonus</code></pre><h3 id="sec-9">Q3答案：</h3><pre><code>import math
+
+for i in range(100000):
+        x=int(math.sqrt(i+100))
+        y=int(math.sqrt(i+268))
+        if (x*x==i+100) and (y*y==i+268):
+                print i</code></pre><h3 id="sec-10">Q4答案:</h3><pre><code>year=int(raw_input("input year:"))
+month=int(raw_input("input month:"))
+day=int(raw_input("input day:"))
+
+months = (0,31,59,90,120,151,181,212,243,273,304,334)
+if (1&lt;=month&lt;=12):
+        days=months[month-1]+day
+else:
+        print "month errors!"
+
+leap=0
+if ((year%4==0) and (year%100!=0)) or (year%400==0):
+        leap=1
+if (leap==1) and (month&gt;=2):
+        days+=1
+print 'it is the %dth day.' % days</code></pre><h3 id="sec-11">Q5答案</h3><pre><code>l=[]
+for i in range(3):
+        l.append(int(raw_input("input a number:")))
+l.sort()
+print l</code></pre><h3 id="sec-12">Q6答案</h3><pre><code>print "*" * 10
+print "*        *\n" * 4,
+print "*" * 10
+print "*\n" * 4</code></pre></div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../1516/"><small>较新一篇</small><span>Linux MySQL主从复制(Replication)(MySQL数据同步)配置</span></a><a href="../1508/"><small>较早一篇</small><span>python MySQLdb模块介绍</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">Q1</a><a class="toc-0" href="#sec-2">Q2</a><a class="toc-0" href="#sec-3">Q3</a><a class="toc-0" href="#sec-4">Q4</a><a class="toc-0" href="#sec-5">Q5</a><a class="toc-0" href="#sec-6">Q6</a><a class="toc-0" href="#sec-7">Q1答案：</a><a class="toc-0" href="#sec-8">Q2答案：</a><a class="toc-0" href="#sec-9">Q3答案：</a><a class="toc-0" href="#sec-10">Q4答案:</a><a class="toc-0" href="#sec-11">Q5答案</a><a class="toc-0" href="#sec-12">Q6答案</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

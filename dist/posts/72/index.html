@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>RUNDLL32内容 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="Rundll32.exe是什么？顾名思意，“执行32位的DLL文件”。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="RUNDLL32内容 · 马腾达的笔记本"><meta property="og:description" content="Rundll32.exe是什么？顾名思意，“执行32位的DLL文件”。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/72/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=windows#notes">Windows</a></div><div class="note-heading"><h1>RUNDLL32内容</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-10">2015-08-10</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 7 分钟</div></div><div class="prose text"><p>RUNDLL32.EXE 是什么程序</p><p>Rundll32.exe是什么？顾名思意，“执行32位的DLL文件”。它的作用是执行DLL文件中的内部函数，这样在进程当中，只会有Rundll32.exe，而不会有DLL后门的进程，这样，就实现了进程上的隐藏。如果看到系统中有多个Rundll32.exe，不必惊慌，这证明用Rundll32.exe启动了多少个的DLL文件。当然，这些Rundll32.exe执行的DLL文件是什么，我们都可以从系统自动加载的地方找到。</p><p>现在，我来介绍一下Rundll32.exe这个文件，意思上边已经说过，功能就是以命令行的方式调用动态链接程序库。系统中还有一个Rundll.exe文件，他的意思是“执行16位的DLL文件”，这里要注意一下。在来看看Rundll32.exe使用的函数原型：
+Void CALLBACK FunctionName (
+HWND hwnd,
+HINSTANCE hinst,
+LPTSTR lpCmdLine,
+Int nCmdShow
+);</p><p>其命令行下的使用方法为：Rundll32.exe DLLname,Functionname [Arguments]
+DLLname为需要执行的DLL文件名；Functionname为前边需要执行的DLL文件的具体引出函数；[Arguments]为引出函数的具体参数。
+略谈Rundll32.exe的作用  (我是菜鸟)</p><p>常用Windows9x的朋友一定对Rundll32.exe和Rundll.exe这两个档案不会陌生吧，不过,由於这两个程式的功能原先只限於在微软内部使用，因而真正知道如何使用它们的朋友想必不多。那么好，如果你还不清楚的话，那么就让我来告诉你吧。
+首先，请你做个小实验（请事先保存好你正在执行的程式的结果，否则...）：点击“开始－程式－Ms－Dos方式”，进入Dos视窗，然後键入rundll32.exe user.exe,restartwindows，再按下回车键，这时你将看到，机器被重启了！怎么样，是不是很有趣？
+当然，Rundll的功能绝不仅仅是重启你的机器。其实，Rundll者，顾名思义，执行Dll也，它的功能就是以命令列的方式呼叫Windows的动态链结库，Rundll32.exe与Rundll.exe的区别就在於前者是呼叫32位的链结库，而後者是运用於16位的链结库，它们的命令格式是：</p><p>RUNDLL.EXE ，，
+这里要注意三点：1.Dll档案名中不能含有空格，比如该档案位於c:\ProgramFiles\目录，你要把这个路径改成c:\Progra～1\；2.Dll档案名与Dll入口点间的逗号不能少，否则程式将出错并且不会给出任何资讯！3.这是最重要的一点：Rundll不能用来呼叫含返回值参数的Dll，例如Win32API中的GetUserName(),GetTextFace()等。在Visual Basic中，提供了一条执行外部程式的指令Shell,格式为：
+Shell “命令列”
+如果能配合Rundll32.exe用好Shell指令，会使您的VB程式拥有用其他方法难以甚至无法实现的效果：仍以重启为例，传统的方法需要你在VB工程中先建立一个模组，然後写入WinAPI的声明，最後才能在程式中呼叫。而现在只需一句:</p><p>Shell “rundll32.exe user.exe,restartwindows”就搞定了！是不是方便多了？
+实际上，Rundll32.exe在呼叫各种Windows控制面板和系统选项方面有著独特的优势。下面，我就将本人在因特网上收集的有关Rundll的指令列举如下（很有用的，能省去你很多呼叫Windows  API的时间！！），供大家在程式设计中引用：
+命令列: rundll32.exe shell32.dll,Control_RunDLL
+功能: 显示控制面板
+命令列: rundll32.exe shell32.dll,Control_RunDLL access.cpl,,1
+功能: 显示“控制面板－辅助选项－键盘”选项视窗
+命令列: rundll32.exe shell32.dll,Control_RunDLL access.cpl,,2
+功能: 显示“控制面板－辅助选项－声音”选项视窗
+命令列: rundll32.exe shell32.dll,Control_RunDLL access.cpl,,3
+功能: 显示“控制面板－辅助选项－显示”选项视窗
+命令列: rundll32.exe shell32.dll,Control_RunDLL access.cpl,,4
+功能: 显示“控制面板－辅助选项－滑鼠”选项视窗
+命令列: rundll32.exe shell32.dll,Control_RunDLL access.cpl,,5
+功能: 显示“控制面板－辅助选项－传统”选项视窗
+命令列: rundll32.exe shell32.dll,Control_RunDLL sysdm.cpl @1
+功能: 执行“控制面板－添加新硬体”向导。
+命令列: rundll32.exe shell32.dll,SHHelpShortcuts_RunDLL AddPrinter
+功能: 执行“控制面板－添加新印表机”向导。
+命令列: rundll32.exe shell32.dll,Control_RunDLL appwiz.cpl,,1
+功能: 显示 “控制面板－添加/删除程式－安装/卸载” 面板。
+命令列: rundll32.exe shell32.dll,Control_RunDLL appwiz.cpl,,2
+功能: 显示 “控制面板－添加/删除程式－安装Windows” 面板。
+命令列: rundll32.exe shell32.dll,Control_RunDLL appwiz.cpl,,3
+功能: 显示 “控制面板－添加/删除程式－启动盘” 面板。
+命令列: rundll32.exe syncui.dll,Briefcase_Create
+功能: 在桌面上建立一个新的“我的公文包”。
+命令列: rundll32.exe diskcopy.dll,DiskCopyRunDll
+功能: 显示复制软碟视窗
+命令列: rundll32.exe apwiz.cpl,NewLinkHere ％1
+功能: 显示“建立快捷方式”的对话框，所建立的快捷方式的位置由％1参数决定。
+命令列: rundll32.exe shell32.dll,Control_RunDLL timedate.cpl,,0
+功能: 显示“日期与时间”选项视窗。
+命令列: rundll32.exe shell32.dll,Control_RunDLL timedate.cpl,,1
+功能: 显示“时区”选项视窗。
+命令列: rundll32.exe rnaui.dll,RnaDial [某个拨号连接的名称]
+功能: 显示某个拨号连接的拨号视窗。如果已经拨号连接，则显示目前的连接状态的视窗。
+命令列: rundll32.exe rnaui.dll,RnaWizard
+功能: 显示“新建拨号连接”向导的视窗。
+命令列: rundll32.exe shell32.dll,Control_RunDLL desk.cpl,,0
+功能: 显示“显示属性－背景”选项视窗。
+命令列: rundll32.exe shell32.dll,Control_RunDLL desk.cpl,,1
+功能: 显示“显示属性－萤屏保护”选项视窗。
+命令列: rundll32.exe shell32.dll,Control_RunDLL desk.cpl,,2
+功能: 显示“显示属性－外观”选项视窗。
+命令列: rundll32.exe shell32.dll,Control_RunDLL desk.cpl,,3
+功能: 显示显示“显示属性－属性”选项视窗。
+命令列: rundll32.exe shell32.dll,SHHelpShortcuts_RunDLL FontsFolder
+功能: 显示Windows的“字体”档案夹。
+命令列: rundll32.exe shell32.dll,Control_RunDLL main.cpl @3
+功能: 同样是显示Windows的“字体”档案夹。
+命令列: rundll32.exe shell32.dll,SHformatDrive
+功能: 显示格式化软碟对话框。
+命令列: rundll32.exe shell32.dll,Control_RunDLL joy.cpl,,0
+功能: 显示“控制面板－游戏控制器－一般”选项视窗。
+命令列: rundll32.exe shell32.dll,Control_RunDLL joy.cpl,,1
+功能: 显示“控制面板－游戏控制器－进阶”选项视窗。
+命令列: rundll32.exe mshtml.dll,PrintHTML (HTML文档)
+功能: 列印HTML文档。
+命令列: rundll32.exe shell32.dll,Control_RunDLL mlcfg32.cpl
+功能: 显示Microsoft Exchange一般选项视窗。
+命令列: rundll32.exe shell32.dll,Control_RunDLL main.cpl @0
+功能: 显示“控制面板－滑鼠” 选项 。
+命令列: rundll32.exe shell32.dll,Control_RunDLL main.cpl @1
+功能: 显示 “控制面板－键盘属性－速度”选项视窗。
+命令列: rundll32.exe shell32.dll,Control_RunDLL main.cpl @1,,1
+功能: 显示 “控制面板－键盘属性－语言”选项视窗。
+命令列: rundll32.exe shell32.dll,Control_RunDLL main.cpl @2
+功能: 显示Windows“印表机”档案夹。
+命令列: rundll32.exe shell32.dll,Control_RunDLL main.cpl @3
+功能: 显示Windows“字体”档案夹。
+命令列: rundll32.exe shell32.dll,Control_RunDLL main.cpl @4
+功能: 显示“控制面板－输入法属性－输入法”选项视窗。
+命令列: rundll32.exe shell32.dll,Control_RunDLL modem.cpl,,add
+功能: 执行“添加新调制解调器”向导。
+命令列: rundll32.exe shell32.dll,Control_RunDLL mmsys.cpl,,0
+功能: 显示“控制面板－多媒体属性－音频”属性页。
+命令列: rundll32.exe shell32.dll,Control_RunDLL mmsys.cpl,,1
+功能: 显示“控制面板－多媒体属性－视频”属性页。
+命令列: rundll32.exe shell32.dll,Control_RunDLL mmsys.cpl,,2
+功能: 显示“控制面板－多媒体属性－MIDI”属性页。
+命令列: rundll32.exe shell32.dll,Control_RunDLL mmsys.cpl,,3
+功能: 显示“控制面板－多媒体属性－CD音乐”属性页。
+命令列: rundll32.exe shell32.dll,Control_RunDLL mmsys.cpl,,4
+功能: 显示“控制面板－多媒体属性－设备”属性页。
+命令列: rundll32.exe shell32.dll,Control_RunDLL mmsys.cpl @1
+功能: 显示“控制面板－声音”选项视窗。
+命令列: rundll32.exe shell32.dll,Control_RunDLL netcpl.cpl
+功能: 显示“控制面板－网路”选项视窗。
+命令列: rundll32.exe shell32.dll,Control_RunDLL odbccp32.cpl
+功能: 显示ODBC32资料管理选项视窗。
+命令列: rundll32.exe shell32.dll,OpenAs_RunDLL {drive:\path\filename}</p><p>功能: 显示指定档案(drive:\path\filename)的“打开方式”对话框。
+命令列: rundll32.exe shell32.dll,Control_RunDLL password.cpl
+功能: 显示“控制面板－密码”选项视窗。
+命令列: rundll32.exe shell32.dll,Control_RunDLL powercfg.cpl
+功能: 显示“控制面板－电源管理属性”选项视窗。
+命令列: rundll32.exe shell32.dll,SHHelpShortcuts_RunDLL  PrintersFolder
+功能: 显示Windows“印表机”档案夹。(同rundll32.exe shell32.dll,Control_RunDLL  main.cpl @2)
+命令列: rundll32.exe shell32.dll,Control_RunDLL intl.cpl,,0
+功能: 显示“控制面板－区域设置属性－区域设置”选项视窗。
+命令列: rundll32.exe shell32.dll,Control_RunDLL intl.cpl,,1
+功能: 显示“控制面板－区域设置属性－数字”选项视窗。
+命令列: rundll32.exe shell32.dll,Control_RunDLL intl.cpl,,2
+功能: 显示“控制面板－区域设置属性－货币”选项视窗。
+命令列: rundll32.exe shell32.dll,Control_RunDLL intl.cpl,,3
+功能: 显示“控制面板－区域设置属性－时间”选项视窗。
+命令列: rundll32.exe shell32.dll,Control_RunDLL intl.cpl,,4
+功能: 显示“控制面板－区域设置属性－日期”选项视窗。
+命令列: rundll32.exe desk.cpl,InstallScreenSaver [萤屏保护档案名]
+功能: 将指定的萤屏保护档案设置为Windows的屏保，并显示萤屏保护属性视窗。
+命令列: rundll32.exe shell32.dll,Control_RunDLL sysdm.cpl,,0
+功能: 显示“控制面板－系统属性－传统”属性视窗。
+命令列: rundll32.exe shell32.dll,Control_RunDLL sysdm.cpl,,1
+功能: 显示“控制面板－系统属性－设备管理器”属性视窗。
+命令列: rundll32.exe shell32.dll,Control_RunDLL sysdm.cpl,,2
+功能: 显示“控制面板－系统属性－硬体配置档案”属性视窗。
+命令列: rundll32.exe shell32.dll,Control_RunDLL sysdm.cpl,,3
+功能: 显示“控制面板－系统属性－性能”属性视窗。
+命令列: rundll32.exe user.exe,restartwindows
+功能: 强行关闭所有程式并重启机器。
+命令列: rundll32.exe user.exe,exitwindows
+功能: 强行关闭所有程式并关机。
+命令列: rundll32.exe shell32.dll,Control_RunDLL telephon.cpl
+功能: 显示“拨号属性”选项视窗
+命令列: rundll32.exe shell32.dll,Control_RunDLL themes.cpl
+功能: 显示“桌面主旨”选项面板
+当然，不止是VisualBasic，象Delphi.VisualC＋＋等其他程式设计语言也可以通过呼叫外部命令的方法来使用Rundll的这些功能，具体方法这里就不再详细叙述了。灵活的使用Rundll,一定会使你的程式设计轻轻松松，达到事半功倍的效果！</p></div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../74/"><small>较新一篇</small><span>双系统问题集合</span></a><a href="../70/"><small>较早一篇</small><span>什么是端口</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../74/">双系统问题集合</a><a href="../76/">解决网页恶意代码方案</a><a href="../68/">AWARD BIOS设置详解</a><a href="../78/">Win2000优化技巧</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>C++入门-C++类和对象-C++ static静态成员变量和静态成员函数 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="一般情况下，如果有N个同类的对象，那么每一个对象都分别有自己的成员变量，不同对象的成员变量各自有值，互不相干。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="C++入门-C++类和对象-C++ static静态成员变量和静态成员函数 · 马腾达的笔记本"><meta property="og:description" content="一般情况下，如果有N个同类的对象，那么每一个对象都分别有自己的成员变量，不同对象的成员变量各自有值，互不相干。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3688/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=code#notes">编程开发</a></div><div class="note-heading"><h1>C++入门-C++类和对象-C++ static静态成员变量和静态成员函数</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-07">2015-10-07</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 5 分钟</div></div><div class="prose text">一般情况下，如果有N个同类的对象，那么每一个对象都分别有自己的成员变量，不同对象的成员变量各自有值，互不相干。但是有时我们希望有某一个或几个成员变量为所有对象共有，这样可以实现数据共享。
+
+可以使用全局变量来达到共享数据的目的。例如在一个程序文件中有多个函数，每一个函数都可以改变全局变量的值，全局变量的值为各函数共享。但是用全局变量 的安全性得不到保证，由于在各处都可以自由地修改全局变量的值，很有可能偶然失误，全局变量的值就被修改，导致程序的失败。因此在实际开发中很少使用全局 变量。
+
+如果想在同类的多个对象之间实现数据共享，也不要用全局变量，那么可以使用静态成员变量。<h2 id="sec-1">static静态成员变量</h2>静态成员变量是一种特殊的成员变量，它以关键字 static 开头。例如：<pre><code>复制格式化新窗口
+class Student{
+private:
+    char *name;
+    int age;
+    float score;
+    static int num;  //将num定义为静态成员变量
+
+public:
+    Student(char *, int, float);
+    void say();
+};</code></pre>这段代码声明了一个静态成员变量 num，用来统计学生的人数。
+
+static 成员变量属于类，不属于某个具体的对象，这就意味着，即使创建多个对象，也只为 num 分配一份内存，所有对象使用的都是这份内存中的数据。当某个对象修改了 num，也会影响到其他对象。
+
+static 成员变量必须先初始化才能使用，否则链接错误。例如：<pre><code>int Student::num;  //初始化</code></pre>也可以在初始化时赋初值：<pre><code>int Student::num = 10;  //初始化同时赋值</code></pre>初始化时可以不加 static，但必须要有数据类型。被 private、protected、public 修饰的 static 成员变量都可以用这种方式初始化。
+
+注意：static 成员变量的内存空间既不是在声明类时分配，也不是在创建对象时分配，而是在初始化时分配。
+
+static 成员变量既可以通过对象来访问，也可以通过类来访问。通过类来访问的形式为：
+
+类名::成员变量;
+
+例如：<pre><code>//通过类来访问
+Student::num = 10;
+//通过对象来访问
+Student stu;
+stu.num = 10;</code></pre>这两种方式是等效的。
+
+注意：static 成员变量与对象无关，不占用对象的内存，而是在所有对象之外开辟内存，即使不创建对象也可以访问。
+
+下面来看一个完整的例子：<pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+class Student{
+private:
+    char *name;
+    int age;
+    float score;
+    static int num;  //将num定义为静态成员变量
+
+public:
+    Student(char *, int, float);
+    void say();
+};
+
+int Student::num = 0;  //初始化静态成员变量
+
+Student::Student(char *name, int age, float score){
+    this-&gt;name = name;
+    this-&gt;age = age;
+    this-&gt;score = score;
+    num++;
+}
+void Student::say(){
+    //在普通成员函数中可以访问静态成员变量
+    cout&lt;&lt;name&lt;&lt;"的年龄是 "&lt;&lt;age&lt;&lt;"，成绩是 "&lt;&lt;score&lt;&lt;"（当前共"&lt;&lt;num&lt;&lt;"名学生）"&lt;&lt;endl;
+}
+
+int main(){
+    //使用匿名对象
+    (new Student("小明", 15, 90))-&gt;say();
+    (new Student("李磊", 16, 80))-&gt;say();
+    (new Student("张华", 16, 99))-&gt;say();
+    (new Student("王康", 14, 60))-&gt;say();
+
+    return 0;
+}</code></pre>运行结果：
+小明的年龄是 15，成绩是 90（当前共1名学生）
+李磊的年龄是 16，成绩是 80（当前共2名学生）
+张华的年龄是 16，成绩是 99（当前共3名学生）
+王康的年龄是 14，成绩是 60（当前共4名学生）
+
+本例中将 num 声明为静态成员变量，每次创建对象时，会调用构造函数，将 num 的值加 1。之所以使用匿名对象，是因为每次创建对象后只会使用它的 say 函数，不再进行其他操作。不过请注意，使用匿名对象有内存泄露的风险。
+
+<strong>关于静态数据成员的几点说明： </strong>
+1) 一个类中可以有一个或多个静态成员变量，所有的对象都共享这些静态成员变量，都可以引用它。
+
+2) static 成员变量和普通 static 变量一样，编译时在静态数据区分配内存，到程序结束时才释放。这就意味着，static 成员变量不随对象的创建而分配内存，也不随对象的销毁而释放内存。而普通成员变量在对象创建时分配内存，在对象销毁时释放内存。
+
+3) 静态成员变量必须初始化，而且只能在类体外进行。例如：<pre><code>int Student::num = 10;</code></pre>初始化时可以赋初值，也可以不赋值。如果不赋值，那么会被默认初始化，一般是 0。静态数据区的变量都有默认的初始值，而动态数据区（堆区、栈区）的变量默认是垃圾值。
+
+4) 静态成员变量既可以通过对象名访问，也可以通过类名访问，但要遵循 private、protected 和 public 关键字的访问权限限制。当通过对象名访问时，对于不同的对象，访问的是同一份内存。<h2 id="sec-2">static静态成员函数</h2>在类中，static 除了声明静态成员变量，还可以声明静态成员函数。普通成员函数可以访问所有成员变量，而静态成员函数只能访问静态成员变量。
+
+我们知道，当调用一个对象的成员函数（非静态成员函数）时，系统会把当前对象的起始地址赋给 this 指针。而静态成员函数并不属于某一对象，它与任何对象都无关，因此静态成员函数没有 this 指针。既然它没有指向某一对象，就无法对该对象中的非静态成员进行访问。
+
+可以说，静态成员函数与非静态成员函数的根本区别是：非静态成员函数有 this 指针，而静态成员函数没有 this 指针。由此决定了静态成员函数不能访问本类中的非静态成员。
+
+静态成员函数可以直接引用本类中的静态数据成员，因为静态成员同样是属于类的，可以直接引用。在C++程序中，静态成员函数主要用来访问静态数据成员，而不访问非静态成员。
+
+如果要在类外调用 public 属性的静态成员函数，要用类名和域解析符“::”。如：<pre><code>Student::getNum();</code></pre>当然也可以通过对象名调用静态成员函数，如：<pre><code>stu.getNum();</code></pre>下面是一个完整的例子，通过静态成员函数获得学生的平均成绩：<pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+class Student{
+private:
+    char *name;
+    int age;
+    float score;
+    static int num;  //学生人数
+    static float total;  //总分
+
+public:
+    Student(char *, int, float);
+    void say();
+    static float getAverage();  //静态成员函数，用来获得平均成绩
+};
+
+int Student::num = 0;
+float Student::total = 0;
+
+Student::Student(char *name, int age, float score){
+    this-&gt;name = name;
+    this-&gt;age = age;
+    this-&gt;score = score;
+    num++;
+    total += score;
+}
+void Student::say(){
+    cout&lt;&lt;name&lt;&lt;"的年龄是 "&lt;&lt;age&lt;&lt;"，成绩是 "&lt;&lt;score&lt;&lt;"（当前共"&lt;&lt;num&lt;&lt;"名学生）"&lt;&lt;endl;
+}
+float Student::getAverage(){
+    return total / num;
+}
+
+int main(){
+    (new Student("小明", 15, 90))-&gt;say();
+    (new Student("李磊", 16, 80))-&gt;say();
+    (new Student("张华", 16, 99))-&gt;say();
+    (new Student("王康", 14, 60))-&gt;say();
+
+    cout&lt;&lt;"平均成绩为 "&lt;&lt;Student::getAverage()&lt;&lt;endl;
+   
+    return 0;
+}</code></pre>运行结果：
+小明的年龄是 15，成绩是 90（当前共1名学生）
+李磊的年龄是 16，成绩是 80（当前共2名学生）
+张华的年龄是 16，成绩是 99（当前共3名学生）
+王康的年龄是 14，成绩是 60（当前共4名学生）
+平均成绩为 82.25
+
+上面的代码中，将 num、total 声明为静态成员变量，将 getAverage 声明为静态成员函数。在 getAverage 函数中，只使用了 total、num 两个静态成员变量。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3690/"><small>较新一篇</small><span>C++入门-C++类和对象-C++类和new、delete操作符</span></a><a href="../3686/"><small>较早一篇</small><span>C++入门-C++类和对象-C++ this指针详解</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">static静态成员变量</a><a class="toc-0" href="#sec-2">static静态成员函数</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

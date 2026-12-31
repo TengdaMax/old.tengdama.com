@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>C++入门-多态性与虚函数-C++动态绑定和虚函数表vtable · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="通过前两节的介绍，想必各位读者都对多态有了一定的了解。这一节将会介绍多态的实现机制。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="C++入门-多态性与虚函数-C++动态绑定和虚函数表vtable · 马腾达的笔记本"><meta property="og:description" content="通过前两节的介绍，想必各位读者都对多态有了一定的了解。这一节将会介绍多态的实现机制。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3732/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=code#notes">编程开发</a></div><div class="note-heading"><h1>C++入门-多态性与虚函数-C++动态绑定和虚函数表vtable</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-07">2015-10-07</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 3 分钟</div></div><div class="prose text">通过前两节的介绍，想必各位读者都对多态有了一定的了解。这一节将会介绍多态的实现机制。<blockquote>关于C++内部如何实现多态，对程序员来说即使不知道也没关系，但是如果你想加深对多态的理解，写出优秀的代码，那么这一节就具有重要的意义。</blockquote>我们知道，函数调用实际上是执行函数体中的代码。函数体是内存中的一个代码段，函数名就表示该代码段的首地址，函数执行时就从这里开始。说得简单一点，就是必须要知道函数的入口地址，才能成功调用函数。
+
+找到函数名对应的地址，然后将函数调用处用该地址替换，这称为函数绑定，或符号决议。
+
+一般情况下，在编译期间（包括链接期间）就能完成符号决议，不用等到程序执行时再进行额外的操作，这称为静态绑定。如果编译期间不能完成符号决议，就必须在程序执行期间完成，这称为动态绑定。
+
+在《C++函数编译原理和成员函数的实现》一节中讲到，对于非虚成员函数，编译器会通过 Name Mangling（名字编码）算法，根据类名、参数类型、参数个数等信息对函数进行重命名，函数调用时不会产生二义性。例如对于下面的继承关系：
+<span class="absent">原图未存档</span>
+
+A、B、C 三个类都定义了自己的非虚成员函数 func()，当有函数调用时：<pre><code>p-&gt;func();</code></pre>只要知道 p 指针的类型，就能根据 Name Mangling 算法产生新的函数名（假设为 func_new()），然后再检索代码中所有的函数定义，看看谁的函数名（经 Name Mangling 产生的）是 func_new()，就能找到函数地址，完成函数绑定。
+
+所以说，非虚成员函数属于静态绑定：编译器在编译期间，根据指针（或对象）的类型完成了绑定。
+
+而对于虚函数，知道指针的类型也无济于事。假设 func() 为虚函数，p 的类型为 A，那么 p-&gt;func() 可能调用 A 类的函数，也可能调用 B、C 类的函数，不能根据指针 p 的类型对函数重命名。也就是说，虚函数在编译期间无法绑定。<h2 id="sec-1">虚函数表 vtable</h2>如果一个类包含了虚函数，那么在创建对象时会额外增加一张表，表中的每一项都是虚函数的入口地址。这张表就是虚函数表，也称为 vtable。<blockquote>可以认为虚函数表是一个数组。</blockquote>为了把对象和虚函数表关联起来，编译器会在对象中安插一个指针，指向虚函数表的起始位置。
+
+例如对于下面的继承关系：<pre><code>class A{
+protected:
+    int a1;
+    int a2;
+public:
+    virtual void display(){ cout&lt;&lt;"A::display()"&lt;&lt;endl;}
+    virtual void clone(){ cout&lt;&lt;"A::clone()"&lt;&lt;endl;}
+};
+
+class B: public A{
+protected:
+    int b;
+public:
+    virtual void display(){ cout&lt;&lt;"B::display()"&lt;&lt;endl;}
+    virtual void init(){ cout&lt;&lt;"B::init()"&lt;&lt;endl;}
+};
+
+class C: public B{
+protected:
+    int c;
+public:
+    virtual void display(){ cout&lt;&lt;"C::display()"&lt;&lt;endl;}
+    virtual void execute(){ cout&lt;&lt;"C::execute()"&lt;&lt;endl;}
+};</code></pre>各个类的内存分布如下所示：
+<span class="absent">原图未存档</span>
+
+通过上图可以发现，对于单继承，不管继承层次有多深，只需要增加一个指针即可，不会随着继承层次的加深让对象背负越来越多的指针。而且，基类中的虚函数在 vtable 中的索引是固定的，不会随着继承层次的增加而改变，例如 display() 的索引值始终是 0。当调用虚函数时，借助指针 vfptr 完成一次间接转换，就可以得到虚函数的入口地址。
+
+对于虚函数 display()，它在 vtable 中的索引为 0，发生调用时：<pre><code>p-&gt;display();</code></pre>编译器内部会发生转换，产生类似下面的代码：<pre><code>( *( p-&gt;vptr )[0] ) (p);  //*( p-&gt;vptr )[0]是函数入口地址</code></pre>这条语句没有用到与指针 p 的类型有关的信息，也没有用到 Name Mangling 算法。程序运行后会执行这条语句，完成函数的调用，这就是动态绑定。
+
+编译器在编译期间会备足各种信息，并完成相应的转换，程序运行后只需要执行简单的代码就能找到函数入口地址，进而调用函数。
+
+init() 函数在 vtable 中的索引为 2，发生调用时：<pre><code>p-&gt;init();</code></pre>编译器内部的转换为：<pre><code>( *( p-&gt;vptr )[2] ) (p);</code></pre>对于不同的虚函数，仅仅改变索引值即可。
+
+当派生类有多重继承时，虚函数表的结构会变得复杂，尤其是有虚继承时，还会增加虚基类表，更加让人抓狂，这里我们就不分析了，有兴趣的读者可以自行研究。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3734/"><small>较新一篇</small><span>C++入门-多态性与虚函数-C++纯虚函数和抽象类</span></a><a href="../3730/"><small>较早一篇</small><span>C++入门-多态性与虚函数-C++虚析构函数</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../3734/">C++入门-多态性与虚函数-C++纯虚函数和抽象类</a><a href="../3730/">C++入门-多态性与虚函数-C++虚析构函数</a><a href="../3728/">C++入门-多态性与虚函数-C++虚函数详解</a><a href="../3737/">C++入门-多态性与虚函数-C++ RTTI机制和typeid操作符</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

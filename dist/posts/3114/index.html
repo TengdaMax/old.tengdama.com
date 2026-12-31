@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>cut命令 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="正如其名，cut的工作就是“剪”，具体的说就是在文件中负责剪切数据用的。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="cut命令 · 马腾达的笔记本"><meta property="og:description" content="正如其名，cut的工作就是“剪”，具体的说就是在文件中负责剪切数据用的。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3114/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=system#notes">Linux 运维</a></div><div class="note-heading"><h1>cut命令</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-06">2015-10-06</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 6 分钟</div></div><div class="prose text"><strong>1 一两句话描述一下cut命令吧!</strong>
+
+正如其名，cut的工作就是“剪”，具体的说就是在文件中负责剪切数据用的。
+
+cut是以每一行为一个处理对象的，这种机制和sed是一样的。（关于sed的入门文章将在近期发布）
+
+<strong>2 cut一般以什么为依据呢? 也就是说，我怎么告诉cut我想定位到的剪切内容呢?</strong>
+
+cut命令主要是接受三个定位方法：
+
+第一，字节（bytes），用选项-b
+
+第二，字符（characters），用选项-c
+
+第三，域（fields），用选项-f
+
+<strong>3 以“字节”定位，给个最简单的例子?</strong>
+
+举个例子吧，当你执行ps命令时，会输出类似如下的内容：<div><table><tbody><tr><td><pre><code>[rocrocket@rocrocket programming]$ who
+rocrocket :0           2009-01-08 11:07
+rocrocket pts/0        2009-01-08 11:23 (:0.0)
+rocrocket pts/1        2009-01-08 14:15 (:0.0)</code></pre></td></tr></tbody></table></div>如果我们想提取每一行的第3个字节，就这样：<div><table><tbody><tr><td><pre><code>[rocrocket@rocrocket programming]$ who|cut -b 3
+c
+c
+c</code></pre></td></tr></tbody></table></div>看明白了吧，-b后面可以设定要提取哪一个字节，其实-b和3之间没有空格也是可以的，但推荐有空格:)
+
+<strong>4 如果“字节”定位中，我想提取第3，第4、第5和第8个字节，怎么办?</strong>
+
+-b支持形如3-5的写法，而且多个定位之间用逗号隔开就成了。看看例子吧：<div><table><tbody><tr><td><pre><code>[rocrocket@rocrocket programming]$ who|cut -b 3-5,8
+croe
+croe
+croe</code></pre></td></tr></tbody></table></div>但有一点要注意，cut命令如果使用了-b选项，那么执行此命令时，cut会先把-b后面所有的定位进行从小到大排序，然后再提取。可不能颠倒定位的顺序哦。这个例子就可以说明这个问题：<div><table><tbody><tr><td><pre><code>[rocrocket@rocrocket programming]$ who|cut -b 8,3-5
+croe
+croe
+croe</code></pre></td></tr></tbody></table></div><strong>5 还有哪些类似“3-5”这样的小技巧，列举一下吧!</strong><div><table><tbody><tr><td><pre><code>[rocrocket@rocrocket programming]$ who
+rocrocket :0           2009-01-08 11:07
+rocrocket pts/0        2009-01-08 11:23 (:0.0)
+rocrocket pts/1        2009-01-08 14:15 (:0.0)
+[rocrocket@rocrocket programming]$ who|cut -b -3
+roc
+roc
+roc
+[rocrocket@rocrocket programming]$ who|cut -b 3-
+crocket :0           2009-01-08 11:07
+crocket pts/0        2009-01-08 11:23 (:0.0)
+crocket pts/1        2009-01-08 14:15 (:0.0)</code></pre></td></tr></tbody></table></div>想必你也看到了，-3表示从第一个字节到第三个字节，而3-表示从第三个字节到行尾。如果你细心，你可以看到这两种情况下，都包括了第三个字节“c”。
+如果我执行who|cut -b -3,3-，你觉得会如何呢？答案是输出整行，不会出现连续两个重叠的c的。看：<div><table><tbody><tr><td><pre><code>[rocrocket@rocrocket programming]$ who|cut -b -3,3-
+rocrocket :0           2009-01-08 11:07
+rocrocket pts/0        2009-01-08 11:23 (:0.0)
+rocrocket pts/1        2009-01-08 14:15 (:0.0)</code></pre></td></tr></tbody></table></div><strong>6 给个以字符为定位标志的最简单的例子吧!</strong>
+
+下面例子你似曾相识，提取第3，第4，第5和第8个字符：<div><table><tbody><tr><td><pre><code>[rocrocket@rocrocket programming]$ who|cut -c 3-5,8
+croe
+croe
+croe</code></pre></td></tr></tbody></table></div>不过，看着怎么和-b没有什么区别啊？莫非-b和-c作用一样? 其实不然，看似相同，只是因为这个例子举的不好，who输出的都是单字节字符，所以用-b和-c没有区别，如果你提取中文，区别就看出来了，来，看看中文提取的情况：<div><table><tbody><tr><td><pre><code>[rocrocket@rocrocket programming]$ cat cut_ch.txt
+星期一
+星期二
+星期三
+星期四
+[rocrocket@rocrocket programming]$ cut -b 3 cut_ch.txt
+�
+�
+�
+�
+[rocrocket@rocrocket programming]$ cut -c 3 cut_ch.txt
+一
+二
+三
+四</code></pre></td></tr></tbody></table></div>看到了吧，用-c则会以字符为单位，输出正常；而-b只会傻傻的以字节（8位二进制位）来计算，输出就是乱码。
+既然提到了这个知识点，就再补充一句，如果你学有余力，就提高一下。
+当遇到多字节字符时，可以使用-n选项，-n用于告诉cut不要将多字节字符拆开。例子如下：<div><table><tbody><tr><td><pre><code>[rocrocket@rocrocket programming]$ cat cut_ch.txt |cut -b 2
+�
+�
+�
+�
+[rocrocket@rocrocket programming]$ cat cut_ch.txt |cut -nb 2
+ 
+[rocrocket@rocrocket programming]$ cat cut_ch.txt |cut -nb 1,2,3
+星
+星
+星
+星</code></pre></td></tr></tbody></table></div><strong>6 域是怎么回事呢？解释解释:)</strong>
+
+为什么会有“域”的提取呢，因为刚才提到的-b和-c只能在固定格式的文档中提取信息，而对于非固定格式的信息则束手无策。这时候“域”就派上用场了。
+
+（下面的讲解内容是在假设你对/etc/passwd文件的内容和组织形式比较了解的情况下进行的。）
+
+如果你观察过/etc/passwd文件，你会发现，它并不像who的输出信息那样具有固定格式，而是比较零散的排放。但是，冒号在这个文件的每一行中都起到了非常重要的作用，冒号用来隔开每一个项。
+
+我们很幸运，cut命令提供了这样的提取方式，具体的说就是设置“间隔符”，再设置“提取第几个域”，就OK了！
+
+以/etc/passwd的前五行内容为例：<div><table><tbody><tr><td><pre><code>[rocrocket@rocrocket programming]$ cat /etc/passwd|head -n 5
+root:x:0:0:root:/root:/bin/bash
+bin:x:1:1:bin:/bin:/sbin/nologin
+daemon:x:2:2:daemon:/sbin:/sbin/nologin
+adm:x:3:4:adm:/var/adm:/sbin/nologin
+lp:x:4:7:lp:/var/spool/lpd:/sbin/nologin
+[rocrocket@rocrocket programming]$ cat /etc/passwd|head -n 5|cut -d : -f 1
+root
+bin
+daemon
+adm
+lp</code></pre></td></tr></tbody></table></div>看到了吧，用-d来设置间隔符为冒号，然后用-f来设置我要取的是第一个域，再按回车，所有的用户名就都列出来了！呵呵 有成就感吧！
+当然，在设定-f时，也可以使用例如3-5或者4-类似的格式：<div><table><tbody><tr><td><pre><code>[rocrocket@rocrocket programming]$ cat /etc/passwd|head -n 5|cut -d : -f 1,3-5
+root:0:0:root
+bin:1:1:bin
+daemon:2:2:daemon
+adm:3:4:adm
+lp:4:7:lp
+[rocrocket@rocrocket programming]$ cat /etc/passwd|head -n 5|cut -d : -f 1,3-5,7
+root:0:0:root:/bin/bash
+bin:1:1:bin:/sbin/nologin
+daemon:2:2:daemon:/sbin/nologin
+adm:3:4:adm:/sbin/nologin
+lp:4:7:lp:/sbin/nologin
+[rocrocket@rocrocket programming]$ cat /etc/passwd|head -n 5|cut -d : -f -2
+root:x
+bin:x
+daemon:x
+adm:x
+lp:x</code></pre></td></tr></tbody></table></div><strong>7 如果遇到空格和制表符时，怎么分辨呢？我觉得有点乱，怎么办？</strong>
+
+有时候制表符确实很难辨认，有一个方法可以看出一段空格到底是由若干个空格组成的还是由一个制表符组成的。<div><table><tbody><tr><td><pre><code>[rocrocket@rocrocket programming]$ cat tab_space.txt
+this is tab	finish.
+this is several space      finish.
+[rocrocket@rocrocket programming]$ sed -n l tab_space.txt
+this is tab\tfinish.$
+this is several space      finish.$</code></pre></td></tr></tbody></table></div>看到了吧，如果是制表符（TAB），那么会显示为\t符号，如果是空格，就会原样显示。
+通过此方法即可以判断制表符和空格了。
+注意，上面sed -n后面的字符是L的小写字母哦，不要看错。（字母l、数字1还有或运算｜真是难分辨啊…，看来这三个比制表符还难分辨…）
+
+<strong>8 我应该在cut -d中用什么符号来设定制表符或空格呢?</strong>
+
+悄悄的告诉你，cut的-d选项的默认间隔符就是制表符，所以当你就是要使用制表符的时候，完全就可以省略-d选项，而直接用－f来取域就可以了！放心，相信我！
+如果你设定一个空格为间隔符，那么就这样：<div><table><tbody><tr><td><pre><code>[rocrocket@rocrocket programming]$ cat tab_space.txt |cut -d ' ' -f 1
+this
+this</code></pre></td></tr></tbody></table></div>注意，两个单引号之间可确实要有一个空格哦，不能偷懒。
+而且，你只能在-d后面设置一个空格，可不许设置多个空格，因为cut只允许间隔符是一个字符。<div><table><tbody><tr><td><pre><code>[rocrocket@rocrocket programming]$ cat tab_space.txt |cut -d '  ' -f 1
+cut: the delimiter must be a single character
+Try `cut --help' for more information.</code></pre></td></tr></tbody></table></div><strong>9 我想将ps和cut命令配合使用时，怎么总是在最后两行出现重复现象？</strong>
+
+这个问题的具体描述是如下这样的。
+当cut和ps配合时：<div><table><tbody><tr><td><pre><code>[rocrocket@rocrocket programming]$ ps
+  PID TTY          TIME CMD
+ 2977 pts/0    00:00:00 bash
+ 5032 pts/0    00:00:00 ps
+[rocrocket@rocrocket programming]$ ps|cut -b3
+P
+9
+0
+0</code></pre></td></tr></tbody></table></div>看，最后的0重复了两次！！而且，我也试过ps ef或ps aux均有此问题。
+
+而当ps和其他命令配合时，均无此问题，例如cut和who配合则正常：<div><table><tbody><tr><td><pre><code>[rocrocket@rocrocket programming]$ who
+rocrocket :0           2009-01-08 11:07
+rocrocket pts/0        2009-01-08 11:23 (:0.0)
+rocrocket pts/1        2009-01-08 14:15 (:0.0)
+[rocrocket@rocrocket programming]$ who|cut -b3
+c
+c
+c</code></pre></td></tr></tbody></table></div>这个看似怪异的令我百思不得其解的问题，得到了sunway的解答，在此非常感谢他。我发问的原帖地址在<a href="http://cnc.byr.edu.cn/wForum/disparticle.php?boardName=Linux&amp;ID=68995&amp;pos=7" rel="noopener noreferrer nofollow" target="_blank">［此处］</a>。
+其实这个问题是这样的，ps|cut会自身创建一个进程，所以当ps时也会提取出这个进程，然后通过管道输出到cut，所以cut截取后，就多出了一行，之所以会重复上一行内容，是由于我们恰巧取到了和上一行内容相同的字符而已。
+你测试下执行ps和ps|cat就知道原因了！:)
+
+<strong>10 cut有哪些缺陷和不足？</strong>
+
+猜出来了吧？对，就是在处理多空格时。
+如果文件里面的某些域是由若干个空格来间隔的，那么用cut就有点麻烦了，因为cut只擅长处理“以一个字符间隔”的文本内容。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3116/"><small>较新一篇</small><span>paste命令</span></a><a href="../3112/"><small>较早一篇</small><span>ln命令</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../3116/">paste命令</a><a href="../3112/">ln命令</a><a href="../3118/">sed命令</a><a href="../3110/">wc命令</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

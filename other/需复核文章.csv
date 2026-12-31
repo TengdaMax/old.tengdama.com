@@ -1,0 +1,79 @@
+﻿文章编号,原发布时间,原文标题,推断主题,文稿相对路径,缺失图片数,脱敏项目,站内地址
+4306,2019-01-08 15:27:56,MySQL 使用 SSL 连接(附 Docker 例子),数据库,2019/2019-01-08_4306_MySQL 使用 SSL 连接(附 Docker 例子).md,0,邮箱、疑似口令,https://old.tengdama.com/posts/4306/
+4304,2019-01-08 15:26:03,MySQL 使用自增ID主键和UUID 作为主键的优劣比较详细过程（从百万到千万表记录测试）,数据库,2019/2019-01-08_4304_MySQL 使用自增ID主键和UUID 作为主键的优劣比较详细过程（从百万到千万表记录测试）.md,0,疑似手机号,https://old.tengdama.com/posts/4304/
+4262,2019-01-08 15:22:05,URI URL URN的区别,网络技术,2019/2019-01-08_4262_URI URL URN的区别.md,0,邮箱,https://old.tengdama.com/posts/4262/
+4038,2016-03-20 15:43:43,Emacs Tutorial,工具与杂记,2016/2016-03-20_4038_Emacs Tutorial.md,0,邮箱,https://old.tengdama.com/posts/4038/
+3947,2015-10-21 14:07:24,OpenSSL Outlook smime x509 证书,网络技术,2015/2015-10-21_3947_OpenSSL Outlook smime x509 证书.md,0,邮箱,https://old.tengdama.com/posts/3947/
+3938,2015-10-21 13:56:42,openssl 命令参数,网络技术,2015/2015-10-21_3938_openssl 命令参数.md,0,密钥或会话内容,https://old.tengdama.com/posts/3938/
+3866,2015-10-07 17:16:45,mariadb常用备份与还原工具介绍,数据库,2015/2015-10-07_3866_mariadb常用备份与还原工具介绍.md,10,疑似口令,https://old.tengdama.com/posts/3866/
+3266,2015-10-06 16:50:27,正则表达式应用举例-匹配电话号码和手机号码,编程开发,2015/2015-10-06_3266_正则表达式应用举例-匹配电话号码和手机号码.md,0,疑似手机号,https://old.tengdama.com/posts/3266/
+3264,2015-10-06 16:49:51,正则表达式应用举例-匹配URL或者网址,编程开发,2015/2015-10-06_3264_正则表达式应用举例-匹配URL或者网址.md,0,邮箱,https://old.tengdama.com/posts/3264/
+3076,2015-10-06 10:36:38,meta对于搜索引擎的意义,网站服务,2015/2015-10-06_3076_meta对于搜索引擎的意义.md,0,邮箱,https://old.tengdama.com/posts/3076/
+3047,2015-10-06 09:45:59,使用curl 命令上传下载FTP,Linux 运维,2015/2015-10-06_3047_使用curl 命令上传下载FTP.md,0,邮箱,https://old.tengdama.com/posts/3047/
+2926,2015-09-15 13:59:00,FreeBSD常用命令,Linux 运维,2015/2015-09-15_2926_FreeBSD常用命令.md,0,邮箱,https://old.tengdama.com/posts/2926/
+2889,2015-09-02 17:07:04,linux下用Apache一个IP多个网站多域名配置方法,网站服务,2015/2015-09-02_2889_linux下用Apache一个IP多个网站多域名配置方法.md,0,邮箱,https://old.tengdama.com/posts/2889/
+2887,2015-09-02 17:06:04,linux下用Apache一个IP多个网站多域名配置方法,网站服务,2015/2015-09-02_2887_linux下用Apache一个IP多个网站多域名配置方法.md,0,邮箱,https://old.tengdama.com/posts/2887/
+2868,2015-08-30 15:29:15,Apache虚拟主机指南,网站服务,2015/2015-08-30_2868_Apache虚拟主机指南.md,0,邮箱,https://old.tengdama.com/posts/2868/
+2823,2015-08-29 13:14:43,apache用户名和密码验证,网站服务,2015/2015-08-29_2823_apache用户名和密码验证.md,0,邮箱,https://old.tengdama.com/posts/2823/
+2766,2015-08-27 17:17:34,Ubuntu服务器入门指南,Linux 运维,2015/2015-08-27_2766_Ubuntu服务器入门指南.md,0,邮箱,https://old.tengdama.com/posts/2766/
+2753,2015-08-27 16:31:20,Ubuntu教程,Linux 运维,2015/2015-08-27_2753_Ubuntu教程.md,0,邮箱,https://old.tengdama.com/posts/2753/
+2720,2015-08-27 15:35:15,OpenSSL简介,网络技术,2015/2015-08-27_2720_OpenSSL简介.md,0,邮箱、密钥或会话内容,https://old.tengdama.com/posts/2720/
+2660,2015-08-27 13:47:06,LINUX平台上APACHE服务器SSL证书安装配置,网站服务,2015/2015-08-27_2660_LINUX平台上APACHE服务器SSL证书安装配置.md,0,邮箱,https://old.tengdama.com/posts/2660/
+2647,2015-08-27 13:33:40,使用GnuPG(PGP)加密信息及数字签名教程,工具与杂记,2015/2015-08-27_2647_使用GnuPG(PGP)加密信息及数字签名教程.md,0,邮箱,https://old.tengdama.com/posts/2647/
+2639,2015-08-27 13:20:48,使用gnupg为文件传送文件加密,工具与杂记,2015/2015-08-27_2639_使用gnupg为文件传送文件加密.md,0,邮箱,https://old.tengdama.com/posts/2639/
+2637,2015-08-27 13:20:23,通过GPG加密文件,工具与杂记,2015/2015-08-27_2637_通过GPG加密文件.md,0,邮箱,https://old.tengdama.com/posts/2637/
+2633,2015-08-27 13:18:25,用命令创建MySQL数据库,数据库,2015/2015-08-27_2633_用命令创建MySQL数据库.md,0,疑似口令,https://old.tengdama.com/posts/2633/
+2618,2015-08-27 13:08:45,gpg加密及签名,Linux 运维,2015/2015-08-27_2618_gpg加密及签名.md,0,邮箱,https://old.tengdama.com/posts/2618/
+2601,2015-08-27 12:37:28,dns和常见dns记录类型介绍,网络技术,2015/2015-08-27_2601_dns和常见dns记录类型介绍.md,0,邮箱,https://old.tengdama.com/posts/2601/
+2587,2015-08-26 18:50:38,Emacs 中文化指南,工具与杂记,2015/2015-08-26_2587_Emacs 中文化指南.md,0,邮箱,https://old.tengdama.com/posts/2587/
+2566,2015-08-26 18:23:17,CentOS6系统openssl生成证书和自签证书,网络技术,2015/2015-08-26_2566_CentOS6系统openssl生成证书和自签证书.md,0,邮箱,https://old.tengdama.com/posts/2566/
+2556,2015-08-26 16:40:33,使用mailx发送邮件,网络技术,2015/2015-08-26_2556_使用mailx发送邮件.md,0,邮箱,https://old.tengdama.com/posts/2556/
+2542,2015-08-26 15:57:53,Linux网络通信工具,网络技术,2015/2015-08-26_2542_Linux网络通信工具.md,0,邮箱,https://old.tengdama.com/posts/2542/
+2469,2015-08-26 14:35:47,Mysql命令mysqldump：备份数据库,数据库,2015/2015-08-26_2469_Mysql命令mysqldump：备份数据库.md,0,疑似口令,https://old.tengdama.com/posts/2469/
+2386,2015-08-26 14:10:52,Apache安装MOD_SSL的补充--手工签署证书的方法,网站服务,2015/2015-08-26_2386_Apache安装MOD_SSL的补充--手工签署证书的方法.md,0,邮箱,https://old.tengdama.com/posts/2386/
+2325,2015-08-26 13:40:46,使用 GnuPG 实现文件加密和数字签名,Linux 运维,2015/2015-08-26_2325_使用 GnuPG 实现文件加密和数字签名.md,0,邮箱,https://old.tengdama.com/posts/2325/
+2317,2015-08-26 13:31:29,15分钟学会使用Git和远程代码库,Linux 运维,2015/2015-08-26_2317_15分钟学会使用Git和远程代码库.md,0,邮箱,https://old.tengdama.com/posts/2317/
+2300,2015-08-26 12:48:26,Remote Bridge 服务,Linux 运维,2015/2015-08-26_2300_Remote Bridge 服务.md,0,邮箱,https://old.tengdama.com/posts/2300/
+2045,2015-08-25 01:08:16,在Gentoo中工作-Portage和软件,Linux 运维,2015/2015-08-25_2045_在Gentoo中工作-Portage和软件.md,0,邮箱,https://old.tengdama.com/posts/2045/
+2023,2015-08-25 01:02:55,安装Gentoo- 配置你的网络,网络技术,2015/2015-08-25_2023_安装Gentoo- 配置你的网络.md,0,邮箱,https://old.tengdama.com/posts/2023/
+1966,2015-08-24 22:22:31,VPS使用的Linux常用维护命令入门教程,Linux 运维,2015/2015-08-24_1966_VPS使用的Linux常用维护命令入门教程.md,0,疑似手机号,https://old.tengdama.com/posts/1966/
+1903,2015-08-24 17:05:56,Iptables 指南 1.1.19,网络技术,2015/2015-08-24_1903_Iptables 指南 1.1.19.md,17,邮箱,https://old.tengdama.com/posts/1903/
+1830,2015-08-24 12:47:41,SVN服务器设置指南,Linux 运维,2015/2015-08-24_1830_SVN服务器设置指南.md,0,邮箱,https://old.tengdama.com/posts/1830/
+1722,2015-08-23 14:19:21,Mysql初始化root密码和允许远程访问,数据库,2015/2015-08-23_1722_Mysql初始化root密码和允许远程访问.md,0,疑似口令,https://old.tengdama.com/posts/1722/
+1670,2015-08-23 12:25:41,Linux VPS上自动备份文件并发送到Gmail,Linux 运维,2015/2015-08-23_1670_Linux VPS上自动备份文件并发送到Gmail.md,0,邮箱,https://old.tengdama.com/posts/1670/
+1646,2015-08-16 17:07:27,linux下挂载（mount）光盘镜像文件、移动硬盘、U盘、Windows和NFS网络共享,Windows,2015/2015-08-16_1646_linux下挂载（mount）光盘镜像文件、移动硬盘、U盘、Windows和NFS网络共享.md,0,疑似口令,https://old.tengdama.com/posts/1646/
+1528,2015-08-15 13:19:58,Linux下脚本上传文件到dropbox,Linux 运维,2015/2015-08-15_1528_Linux下脚本上传文件到dropbox.md,0,邮箱,https://old.tengdama.com/posts/1528/
+1524,2015-08-15 13:17:37,Linux手动导入导出mysql数据库,数据库,2015/2015-08-15_1524_Linux手动导入导出mysql数据库.md,0,疑似口令,https://old.tengdama.com/posts/1524/
+1522,2015-08-15 13:16:56,rsync服务器架设(数据同步|文件增量备份),Linux 运维,2015/2015-08-15_1522_rsync服务器架设(数据同步_文件增量备份).md,0,邮箱,https://old.tengdama.com/posts/1522/
+1516,2015-08-15 13:15:30,Linux MySQL主从复制(Replication)(MySQL数据同步)配置,数据库,2015/2015-08-15_1516_Linux MySQL主从复制(Replication)(MySQL数据同步)配置.md,0,疑似口令,https://old.tengdama.com/posts/1516/
+1436,2015-08-15 12:21:36,CentOS-5安装配置PowerDNS服务器,网络技术,2015/2015-08-15_1436_CentOS-5安装配置PowerDNS服务器.md,0,疑似口令,https://old.tengdama.com/posts/1436/
+1429,2015-08-15 12:19:43,bind dns 宕机检测 故障切换shell脚本,网络技术,2015/2015-08-15_1429_bind dns 宕机检测 故障切换shell脚本.md,0,密钥或会话内容,https://old.tengdama.com/posts/1429/
+1392,2015-08-15 11:31:53,监控mysql主从健康状态shell脚本,数据库,2015/2015-08-15_1392_监控mysql主从健康状态shell脚本.md,0,邮箱、疑似口令,https://old.tengdama.com/posts/1392/
+1343,2015-08-15 11:13:43,Linux MySQL主从复制(Replication)(MySQL数据同步)配置,数据库,2015/2015-08-15_1343_Linux MySQL主从复制(Replication)(MySQL数据同步)配置.md,0,疑似口令,https://old.tengdama.com/posts/1343/
+1306,2015-08-15 10:35:11,如何开启MySQL远程访问权限 允许远程连接,数据库,2015/2015-08-15_1306_如何开启MySQL远程访问权限 允许远程连接.md,0,疑似口令,https://old.tengdama.com/posts/1306/
+1304,2015-08-15 10:34:16,Linux手动导入导出mysql数据库,数据库,2015/2015-08-15_1304_Linux手动导入导出mysql数据库.md,0,疑似口令,https://old.tengdama.com/posts/1304/
+1294,2015-08-15 10:30:08,双机高可用、负载均衡、MySQL(读写分离、主从自动切换)架构设计,数据库,2015/2015-08-15_1294_双机高可用、负载均衡、MySQL(读写分离、主从自动切换)架构设计.md,0,疑似口令,https://old.tengdama.com/posts/1294/
+1280,2015-08-15 10:20:02,Linux MySQL主从复制(Replication)(MySQL数据同步)配置,数据库,2015/2015-08-15_1280_Linux MySQL主从复制(Replication)(MySQL数据同步)配置.md,0,疑似口令,https://old.tengdama.com/posts/1280/
+1259,2015-08-15 10:10:06,CentOS 5.x编译安装配置ProFTPd与添加MySQL虚拟用户,数据库,2015/2015-08-15_1259_CentOS 5.x编译安装配置ProFTPd与添加MySQL虚拟用户.md,0,邮箱,https://old.tengdama.com/posts/1259/
+1255,2015-08-15 10:08:09,使用Postfix dovecot配置简单的邮件系统,网络技术,2015/2015-08-15_1255_使用Postfix dovecot配置简单的邮件系统.md,0,邮箱,https://old.tengdama.com/posts/1255/
+1247,2015-08-15 09:54:51,邮件系统架设-postfix+dovecot+mysql+postfixadmin+roundcube,数据库,2015/2015-08-15_1247_邮件系统架设-postfix+dovecot+mysql+postfixadmin+roundcube.md,0,疑似口令,https://old.tengdama.com/posts/1247/
+1243,2015-08-15 09:53:36,Ubuntu 12.04安装配置Postfix dovecot cyrus sasl(mysql虚拟用户),数据库,2015/2015-08-15_1243_Ubuntu 12.04安装配置Postfix dovecot cyrus sasl(mysql虚拟用户).md,0,邮箱、疑似口令,https://old.tengdama.com/posts/1243/
+1223,2015-08-15 09:41:41,使用shell脚本结合innobackupex自动备份mysql innodb数据库,数据库,2015/2015-08-15_1223_使用shell脚本结合innobackupex自动备份mysql innodb数据库.md,0,疑似口令,https://old.tengdama.com/posts/1223/
+1215,2015-08-15 09:32:06,shell脚本制作俄罗斯方块游戏,Linux 运维,2015/2015-08-15_1215_shell脚本制作俄罗斯方块游戏.md,1,邮箱,https://old.tengdama.com/posts/1215/
+1213,2015-08-15 09:27:44,shell脚本每天自动统计网站访问日志,网站服务,2015/2015-08-15_1213_shell脚本每天自动统计网站访问日志.md,0,邮箱,https://old.tengdama.com/posts/1213/
+1209,2015-08-15 09:24:29,监控mysql主从健康状态shell脚本,数据库,2015/2015-08-15_1209_监控mysql主从健康状态shell脚本.md,0,邮箱、疑似口令,https://old.tengdama.com/posts/1209/
+1203,2015-08-15 09:23:15,bind dns 宕机检测 故障切换shell脚本,网络技术,2015/2015-08-15_1203_bind dns 宕机检测 故障切换shell脚本.md,0,密钥或会话内容,https://old.tengdama.com/posts/1203/
+1201,2015-08-15 09:22:39,Linux自动备份网站数据到godaddy免费空间,网站服务,2015/2015-08-15_1201_Linux自动备份网站数据到godaddy免费空间.md,0,疑似口令,https://old.tengdama.com/posts/1201/
+1197,2015-08-15 09:21:57,自动备份文件并发送到Gmail (适用G级数据的备份),Linux 运维,2015/2015-08-15_1197_自动备份文件并发送到Gmail (适用G级数据的备份).md,0,邮箱,https://old.tengdama.com/posts/1197/
+1159,2015-08-14 23:32:33,Zabbix监控Memcached PHP-FPM Tomcat Nginx MySQL 网站日志,数据库,2015/2015-08-14_1159_Zabbix监控Memcached PHP-FPM Tomcat Nginx MySQL 网站日志.md,0,邮箱,https://old.tengdama.com/posts/1159/
+1153,2015-08-14 23:29:39,监控mysql主从健康状态shell脚本,数据库,2015/2015-08-14_1153_监控mysql主从健康状态shell脚本.md,0,邮箱、疑似口令,https://old.tengdama.com/posts/1153/
+1066,2015-08-14 22:32:23,nginx_lua模块基于mysql数据库动态修改网页内容,数据库,2015/2015-08-14_1066_nginx_lua模块基于mysql数据库动态修改网页内容.md,0,疑似口令,https://old.tengdama.com/posts/1066/
+749,2015-08-14 17:24:49,防帐号密码穷举工具：Fail2Ban,工具与杂记,2015/2015-08-14_749_防帐号密码穷举工具：Fail2Ban.md,0,邮箱,https://old.tengdama.com/posts/749/
+742,2015-08-14 17:19:38,LinuxVPS每日自动备份,Linux 运维,2015/2015-08-14_742_LinuxVPS每日自动备份.md,0,邮箱、疑似口令,https://old.tengdama.com/posts/742/
+707,2015-08-14 16:12:00,使用cpufreq给CPU临时调整主频,工具与杂记,2015/2015-08-14_707_使用cpufreq给CPU临时调整主频.md,0,邮箱,https://old.tengdama.com/posts/707/
+623,2015-08-14 12:27:43,SSH入门教程,Linux 运维,2015/2015-08-14_623_SSH入门教程.md,0,邮箱,https://old.tengdama.com/posts/623/
+621,2015-08-14 12:22:15,IRC指南,工具与杂记,2015/2015-08-14_621_IRC指南.md,0,邮箱,https://old.tengdama.com/posts/621/
+526,2015-08-10 21:22:25,git生成ssh key及本地解决多个ssh key的问题,网络技术,2015/2015-08-10_526_git生成ssh key及本地解决多个ssh key的问题.md,0,邮箱,https://old.tengdama.com/posts/526/
+520,2015-08-10 21:21:11,Email邮件头,网络技术,2015/2015-08-10_520_Email邮件头.md,0,邮箱,https://old.tengdama.com/posts/520/
+508,2015-08-10 21:19:09,GPG(pgp)加解密中文完整教程,Linux 运维,2015/2015-08-10_508_GPG(pgp)加解密中文完整教程.md,0,邮箱,https://old.tengdama.com/posts/508/
+454,2015-08-10 20:44:30,vimtutor,工具与杂记,2015/2015-08-10_454_vimtutor.md,0,邮箱,https://old.tengdama.com/posts/454/

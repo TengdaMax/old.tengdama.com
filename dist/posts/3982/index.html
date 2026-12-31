@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>JavaScript_系统内部函数_笔记 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="join(); 加入字符连接每项字符串,返回字符串"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="JavaScript_系统内部函数_笔记 · 马腾达的笔记本"><meta property="og:description" content="join(); 加入字符连接每项字符串,返回字符串"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3982/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=code#notes">编程开发</a></div><div class="note-heading"><h1>JavaScript_系统内部函数_笔记</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2016-03-10">2016-03-10</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 2 分钟</div></div><div class="prose text"><p>Array对象</p><p>var arr=[];
+var arr=new Array();
+属性: 数组.属性;
+方法: 数组.方法名();
+concat(); 连接数组返回数组
+pop(); 删除最后元素并且返回
+join(); 加入字符连接每项字符串,返回字符串
+reverse(); 反转顺序
+push(); 加入新的内容返回长度</p><p>String对象</p><p>var new String("");
+charAt(); 得到索引位置对应的字符
+charCodeAt(); 返回 unicode 编码 a=&gt;97 A=&gt;65
+indexOf(); 查抄字符在字符串中出现第一次的位置(下标),找不到返回-1
+lastindexOf(); 查找字符在字符串中出现最后一次的位置(下标),找不到就返回-1
+replace(n1,n2); 替换,把n1替换成n2
+split("字符串"); 用指定的字符,分割字符串为数组
+substr(n,m); 截取字符串 从n开始,截取m个,如果只有一个参数就是从n开始截取到最后
+substring(n,m) 截取字符串从n到m(注意:能截取到n,但不能截取到m)
+toLowerCase(); 转换成小写
+toUpperCase(); 转换成大</p><p>math对象</p><p>Math.pow(n,m); 求n的m次方
+Math.abs(n); 求n的绝对值
+Math.ceil(n); 向上取整,找到不小于n的最小整数
+Math.floor(n); 向下取证,找到不大于n的最大整数
+Math.round(); 四舍五入
+Math.random(); 取0到1的随机数,能够取到0,但是不可以取到1</p><p>Math.random()*10;//寻找0到10之间的随机数
+Math.random()*30;//找到0到30之间的随机数
+Math.random()*60;//寻找0到60之间的随机数</p><p>Math.random()*20+10;//找到10到30之间的随机数,同时间去10
+Math.random()*30+30;//寻找30到60之间的随机数,同时间去30
+Math,random()*30+60;//寻找60到90之间的随机数,同时间去60</p><p>任意两个数之间的随机数: Math.floor( Math.random()*(大数-小数+1) )+小数</p><p>Date对象</p><p>var n1=new Date();//创建当前时间对象
+var n2=new Date("1999/3/9 6:6:6");//创建指定的时间日期对象
+var n3=new Date(1999,3,9,6,6,6);//创建指定的时间日期对象
+var n4=new Date(3498345873747823);//创建时间日期对象
+var n=new Date();//使用下面方法必须先创建时间对象
+n.gettoLocaleString();//转换成当地时间
+n.getFullYear();//获取年份
+n.getMonth();//获得月份(从0开始数)
+n.getDate();//获得日期
+n.getHours();//获得小时
+n.getMinutes();//获得分钟
+n.getSeconds;//获得秒数
+n.getMilliSeconds();//获取毫秒
+n.getDay();//获取星期
+n.getTime();//从1970年开始到现在的毫秒
+get改成set变成设置时间</p><p>JS的特殊字符</p><p>' 单引号中不可以出现单引号</p><p>" 双引号中不可以出现双引号</p><p>\ 转意字符,</p><p>\r 回车</p><p>\n 换行</p><p>\t tab符</p><p>对象</p><p>对象是一类中的具体的实现
+以JS角度考虑页面上的标签都是对象
+说明:通过onclick点击事情可以调用JS函数</p><p>ID获得对象: document.getElementById("id名");</p></div><div class="historical">这篇笔记发布于 2016 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3984/"><small>较新一篇</small><span>JS_Day5_笔记</span></a><a href="../3980/"><small>较早一篇</small><span>JavaScript_函数_笔记</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../3984/">JS_Day5_笔记</a><a href="../3980/">JavaScript_函数_笔记</a><a href="../3986/">用户代理字符串简史</a><a href="../3978/">JavaScript_循环_笔记</a></nav></div><p>这是 2016 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

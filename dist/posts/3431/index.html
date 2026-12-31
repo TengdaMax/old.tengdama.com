@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>C语言入门-C语言函数-C语言局部变量和全局变量 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="在《C语言函数的参数和返回值》中提到，形参变量只在被调用期间才分配内存单元，调用结束立即释放。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="C语言入门-C语言函数-C语言局部变量和全局变量 · 马腾达的笔记本"><meta property="og:description" content="在《C语言函数的参数和返回值》中提到，形参变量只在被调用期间才分配内存单元，调用结束立即释放。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3431/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=code#notes">编程开发</a></div><div class="note-heading"><h1>C语言入门-C语言函数-C语言局部变量和全局变量</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-06">2015-10-06</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 3 分钟</div></div><div class="prose text">在《C语言函数的参数和返回值》中提到，形参变量只在被调用期间才分配内存单元，调用结束立即释放。这一点表明形参变量只有在函数内才是有效的，离开该函数就不能再使用了，称为变量的作用域。所谓作用域（Scope），就是变量的作用范围。
+
+不仅对于形参变量，C语言中所有的变量都有自己的作用域。变量定义的方式不同，其作用域也不同。
+
+C语言中的变量，按作用域范围可分为两种：局部变量和全局变量。<h2 id="sec-1">局部变量</h2>定义在函数内部的变量称为局部变量，它的作用域仅限于函数内， 离开该函数后再使用就是错误的。例如：<pre><code>int f1(int a){
+    int b,c;  //a,b,c仅在函数f1()内有效
+    return a+b+c;
+}
+int main(){
+    int m,n;  //m,n仅在函数main()内有效
+    return 0;
+}</code></pre>几点说明：
+1) main 函数中定义的变量也是局部变量，只能在 main 函数中使用；同时，main 函数中也不能使用其它函数中定义的变量。main 函数也是一个函数，与其它函数地位平等。
+
+2) 形参变量、在函数体内定义的变量都是局部变量。
+
+3)  可以在不同的函数中使用相同的变量名，它们代表不同的对象，分配不同的单元，互不干扰，也不会发生混淆。
+
+4) 在语句块中也可定义变量，它的作用域只限于当前语句块。例如：<pre><code>#include &lt;stdio.h&gt;
+
+int main(){
+    int i=2, j=3, k;
+    k=i+j;
+    {
+        int k=8;
+        printf("%d\n",k);
+    }
+    printf("%d\n",k);
+    return 0;
+}</code></pre>运行结果：
+8
+5
+
+本程序在main中定义了i、j、k三个变量，其中k未赋初值。而在复合语句内又定义了一个变量k，并赋初值为8。应该注意这两个k不是同一个变量。在复 合语句外由main定义的k起作用，而在复合语句内则由在复合语句内定义的k起作用。因此程序第3行的k为main所定义，其值应为5。第6行输出k值， 该行在复合语句内，由复合语句内定义的k起作用，其初值为8，故输出值为8，第8行输出i，k值。i是在整个程序中有效的，第6行对i赋值为3，故以输出 也为3。而第8行已在复合语句之外，输出的k应为main所定义的k，此k值由第3 行已获得为5，故输出也为5。<h2 id="sec-2">全局变量</h2>在所有函数外部定义的变量称为全局变量，它的作用域是整个源程序。例如：<pre><code>int a, b;  //外部变量
+void f1(){
+    // Code
+}
+float x,y;  //外部变量
+int fz(){
+    // Code
+}
+int main(){
+    // Code
+    return 0;
+}</code></pre>a、b、x、y 都是在函数外部定义的全局变量。x、y 定义在函数f1之后，在f1内无效。a、b定义在源程序最前面，因此在f1、f2及main内都有效。
+
+【示例】输入正方体的长宽高l、w、h。求体积及三个面x*y、x*z、y*z的面积。<pre><code>#include &lt;stdio.h&gt;
+
+int s1,s2,s3;  // 面积
+int vs( int a,int b,int c){
+    int v;  // 体积
+    v = a*b*c;
+    s1 = a*b;
+    s2 = b*c;
+    s3 = a*c;
+    return v;
+}
+
+int main(){
+    int v,l,w,h;
+    printf("Input length,width and height: ");
+    scanf("%d %d %d",&amp;l,&amp;w,&amp;h);
+    v = vs(l,w,h);
+    printf("v=%d, s1=%d, s2=%d, s3=%d\n",v,s1,s2,s3);
+    return 0;
+}</code></pre>运行结果：
+Input length,width and height: 3 4 5
+v=60, s1=12, s2=20, s3=15
+
+【示例】全局变量和局部变量同名。<pre><code>#include &lt;stdio.h&gt;
+
+int a=3, b=5;  // a,b为全局变量
+int max(int a,int b){  //a,b为局部变量
+    int c;
+    c = a&gt;b ? a : b;
+    return c;
+}
+
+int main(){
+    int a = 8;
+    printf("%d\n", max(a,b));
+    return 0;
+}</code></pre>运行结果：
+8
+
+在同一个源文件中，如果全局变量与局部变量同名，那么在局部变量的作用范围内，外部变量被“屏蔽”，也就是它不起作用。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3433/"><small>较新一篇</small><span>C语言入门-C语言函数-对C语言函数的总结</span></a><a href="../3428/"><small>较早一篇</small><span>C语言用递归求斐波那契数，让你发现递归的缺陷和效率瓶颈</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">局部变量</a><a class="toc-0" href="#sec-2">全局变量</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

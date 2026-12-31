@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>C++入门-C++输入输出-C++文件的打开与关闭 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="这里讲一下如何打开和关闭磁盘上的文件，其他外设（U盘、光盘等）上的文件与此相同。打开文件"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="C++入门-C++输入输出-C++文件的打开与关闭 · 马腾达的笔记本"><meta property="og:description" content="这里讲一下如何打开和关闭磁盘上的文件，其他外设（U盘、光盘等）上的文件与此相同。打开文件"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3810/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=code#notes">编程开发</a></div><div class="note-heading"><h1>C++入门-C++输入输出-C++文件的打开与关闭</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-07">2015-10-07</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 4 分钟</div></div><div class="prose text">这里讲一下如何打开和关闭磁盘上的文件，其他外设（U盘、光盘等）上的文件与此相同。<h2 id="sec-1">打开文件</h2>所谓打开(open)文件是一种形象的说法，如同打开房门就可以进入房间活动一样。 打开文件是指在文件读写之前做必要的准备工作，包括：<ul><li>为文件流对象和指定的磁盘文件建立关联，以便使文件流流向指定的磁盘文件。</li><li>指定文件的工作方式，如，该文件是作为输入文件还是输出文件，是ASCII文件还是二进制文件等。</li></ul>以上工作可以通过两种不同的方法实现。
+
+<strong>1) </strong><strong>调用文件流的成员函数open</strong><strong>。</strong>如
+ofstream outfile;  //定义ofstream类(输出文件流类)对象outfile
+outfile.open("f1.dat",ios::out);  //使文件流与f1.dat文件建立关联
+第2行是调用输出文件流的成员函数open打开磁盘文件f1.dat，并指定它为输出文件， 文件流对象outfile将向磁盘文件f1.dat输出数据。ios::out是I/O模式的一种，表示以输出方式打开一个文件。或者简单地说，此时 f1.dat是一个输出文件，接收从内存输出的数据。
+
+调用成员函数open的一般形式为：
+文件流对象.open(磁盘文件名, 输入输出方式);
+磁盘文件名可以包括路径，如"c:\new\\f1.dat"，如缺省路径，则默认为当前目录下的文件。
+
+<strong>2) </strong><strong>在定义文件流对象时指定参数</strong>
+在声明文件流类时定义了带参数的构造函数，其中包含了打开磁盘文件的功能。因此，可以在定义文件流对象时指定参数，调用文件流类的构造函数来实现打开文件的功能。如
+ostream outfile("f1.dat",ios::out);
+一般多用此形式，比较方便。作用与open函数相同。
+
+输入输出方式是在ios类中定义的，它们是枚举常量，有多种选择，见表13.6。<p>表13.6 文件输入输出方式设置值</p><table><tbody><tr><th>方 式</th><th>作用</th></tr><tr><td>ios::in</td><td>以输入方式打开文件</td></tr><tr><td>ios::out</td><td>以输出方式打开文件（这是默认方式），如果已有此名字的文件，则将其原有内容全部清除</td></tr><tr><td>ios::app</td><td>以输出方式打开文件，写入的数据添加在文件末尾</td></tr><tr><td>ios::ate</td><td>打开一个已有的文件，文件指针指向文件末尾</td></tr><tr><td>ios: :trunc</td><td>打开一个文件，如果文件已存在，则删除其中全部数据，如文件不存在，则建立新文件。如已指定了 ios::out 方式，而未指定ios: :app，ios::ate，ios: :in，则同时默认此方式</td></tr><tr><td>ios:: binary</td><td>以二进制方式打开一个文件，如不指定此方式则默认为ASCII方式</td></tr><tr><td>ios::nocreate</td><td>打开一个已有的文件，如文件不存在，则打开失败。nocrcate的意思是不建立新文件</td></tr><tr><td>ios:: noreplace</td><td>如果文件不存在则建立新文件，如果文件已存在则操作失败，replace 的意思是不更新原有文件</td></tr><tr><td>ios::in l ios::out</td><td>以输入和输出方式打开文件，文件可读可写</td></tr><tr><td>ios:: out | ios::binary</td><td>以二进制方式打开一个输出文件</td></tr><tr><td>ios::in l ios::binar</td><td>以二进制方式打开一个输入文件</td></tr></tbody></table>几点说明：
+1) 新版本的I/O类库中不提供ios::nocreate和ios::noreplace。
+
+2) 每一个打开的文件都有一个文件指针，该指针的初始位置由I/O方式指定，每次读写都从文件指针的当前位置开始。每读入一个字节，指针就后移一个字节。当文 件指针移到最后，就会遇到文件结束EOF（文件结束符也占一个字节，其值为-1)，此时流对象的成员函数eof的值为非0值(一般设为1)，表示文件结束 了。
+
+3) 可以用“位或”运算符“|”对输入输出方式进行组合，如表13.6中最后3行所示那样。还可以举出下面一些例子：
+ios::in | ios:: noreplace  //打开一个输入文件，若文件不存在则返回打开失败的信息
+ios::app | ios::nocreate  //打开一个输出文件，在文件尾接着写数据，若文件不存在，则返回打开失败的信息
+ios::out l ios::noreplace  //打开一个新文件作为输出文件，如果文件已存在则返回打开失败的信息
+ios::in l ios::out I ios::binary  //打开一个二进制文件，可读可写
+
+但不能组合互相排斥的方式，如 ios::nocreate l ios::noreplace。
+
+4) 如果打开操作失败，open函数的返回值为0(假)，如果是用调用构造函数的方式打开文件的，则流对象的值为0。可以据此测试打开是否成功。如
+if(outfile.open("f1.bat", ios::app) ==0)
+cout &lt;&lt;"open error";
+或
+if( !outfile.open("f1.bat", ios::app) )
+cout &lt;&lt;"open error";<h2 id="sec-2">关闭磁盘文件</h2>在对已打开的磁盘文件的读写操作完成后，应关闭该文件。关闭文件用成员函数close。如
+outfile.close( );  //将输出文件流所关联的磁盘文件关闭
+
+所谓关闭，实际上是解除该磁盘文件与文件流的关联，原来设置的工作方式也失效，这样，就不能再通过文件流对该文件进行输入或输出。此时可以将文件流与其他磁盘文件建立关联，通过文件流对新的文件进行输入或输出。如
+outfile.open("f2.dat",ios::app|ios::nocreate);
+此时文件流outfile与f2.dat建立关联，并指定了f2.dat的工作方式。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3812/"><small>较新一篇</small><span>C++入门-C++输入输出-C++对ASCII文件的读写操作</span></a><a href="../3808/"><small>较早一篇</small><span>C++入门-C++输入输出-C++文件流类与文件流对象</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">打开文件</a><a class="toc-0" href="#sec-2">关闭磁盘文件</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

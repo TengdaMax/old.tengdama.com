@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>C语言入门-C语言数组-C语言二维数组 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="上节讲解的数组可以看作是一行连续的数据，只有一个下标，称为一维数组。在实际问题中有很多量是二维的或多维的，因此C语言允许构造多维数组。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="C语言入门-C语言数组-C语言二维数组 · 马腾达的笔记本"><meta property="og:description" content="上节讲解的数组可以看作是一行连续的数据，只有一个下标，称为一维数组。在实际问题中有很多量是二维的或多维的，因此C语言允许构造多维数组。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3396/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=code#notes">编程开发</a></div><div class="note-heading"><h1>C语言入门-C语言数组-C语言二维数组</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-06">2015-10-06</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 4 分钟</div></div><div class="prose text"><p>上节讲解的数组可以看作是一行连续的数据，只有一个下标，称为一维数组。在实际问题中有很多量是二维的或多维的，因此C语言允许构造多维数组。多维数组元素有多个下标，以确定它在数组中的位置。本节只介绍二维数组，多维数组可由二维数组类推而得到。
+二维数组的定义
+二维数组定义的一般形式是：</p><p>dataType arrayName[length1][length2];</p><p>其中，dataType 为数据类型，arrayName 为数组名，length1 为第一维下标的长度，length2 为第二维下标的长度。例如：</p><p>int a[3][4];</p><p>定义了一个3行4列的数组，共有3×4=12个元素，数组名为a，即：
+a[0][0], a[0][1], a[0][2], a[0][3]
+a[1][0], a[1][1], a[1][2], a[1][3]
+a[2][0], a[2][1], a[2][2], a[2][3]</p><p>在二维数组中，要定位一个元素，必须给出一维下标和二维下标，就像在一个平面中确定一个点，要知道x坐标和y坐标。例如，a[3][4] 表示a数组第3行第4列的元素。</p><p>二维数组在概念上是二维的，但在内存中地址是连续的，也就是说存储器单元是按一维线性排列的。那么，如何在一维存储器中存放二维数组呢？有两种方式：一种是按行排列， 即放完一行之后顺次放入第二行。另一种是按列排列， 即放完一列之后再顺次放入第二列。</p><p>在C语言中，二维数组是按行排列的。也就是先存放a[0]行，再存放a[1]行，最后存放a[2]行；每行中的四个元素也是依次存放。数组a为int类型，每个元素占用4个字节，整个数组共占用4×(3×4)=48个字节。</p><p>【示例】一个学习小组有5个人，每个人有三门课的考试成绩。求全组分科的平均成绩和各科总平均成绩。
+--  张  王  李  赵  周
+Math  80  61  59  85  76
+C  75  65  63  87  77
+English  92  71  70  90  85</p><p>可设一个二维数组a[5][3]存放五个人三门课的成绩。再设一个一维数组v[3]存放所求得各分科平均成绩，设变量average 为全组各科总平均成绩。编程如下：</p><p>#include &lt;stdio.h&gt;
+int main(){
+int i, j;  //二维数组下标
+int sum=0;  //当前科目的总成绩
+int average;  //总平均分
+int v[3];  //各科平均分
+int a[5][3];  //用来保存每个同学各科成绩的二维数组
+printf("Input score:\n");
+for(i=0; i&lt;3; i++){
+for(j=0; j&lt;5; j++){
+scanf("%d", &amp;a[j][i]);  //输入每个同学的各科成绩
+sum+=a[j][i];  //计算当前科目的总成绩
+}
+v[i]=sum/5;  // 当前科目的平均分
+sum=0;
+}
+average =(v[0]+v[1]+v[2])/3;
+printf("Math: %d\nC Languag: %d\nEnglish: %d\n", v[0], v[1], v[2]);
+printf("Total:%d\n", average);
+return 0;
+}</p><p>运行结果：
+Input score:
+80
+61
+59
+85
+76
+75
+65
+63
+87
+77
+92
+71
+70
+90
+85
+Math: 72
+C Languag: 73
+English: 81
+Total:75</p><p>程序中首先用了一个双重循环。在内循环中依次读入某一门课程的各个学生的成绩，并把这些成绩累加起来，退出内循环后再把该累加成绩除以5送入v[i]之中，这就是该门课程的平均成绩。外循环共循环三次，分别求出三门课各自的平均成绩并存放在v数组之中。退出外循环之后，把v[0]、v[1]、v[2]相加除以3即得到各科总平均成绩。最后按题意输出各个成绩。
+二维数组的初始化
+二维数组的初始化可以按行分段赋值，也可按行连续赋值。</p><p>例如对数组a[5][3]，按行分段赋值可写为：</p><p>int a[5][3]={ {80,75,92}, {61,65,71}, {59,63,70}, {85,87,90}, {76,77,85} };</p><p>按行连续赋值可写为：</p><p>int a[5][3]={80, 75, 92, 61, 65, 71, 59, 63, 70, 85, 87, 90, 76, 77, 85};</p><p>这两种赋初值的结果是完全相同的。</p><p>【示例】求各科平均分和总成绩平均分。</p><p>#include &lt;stdio.h&gt;
+int main(){
+int i, j;  //二维数组下标
+int sum=0;  //当前科目的总成绩
+int average;  //总平均分
+int v[3];  //各科平均分
+int a[5][3]={ {80,75,92}, {61,65,71}, {59,63,70}, {85,87,90}, {76,77,85} };</p><p>for(i=0; i&lt;3; i++){
+for(j=0; j&lt;5; j++){
+sum+=a[j][i];  //计算当前科目的总成绩
+}
+v[i]=sum/5;  // 当前科目的平均分
+sum=0;
+}</p><p>average =(v[0]+v[1]+v[2])/3;
+printf("Math: %d\nC Languag: %d\nEnglish: %d\n", v[0], v[1], v[2]);
+printf("Total:%d\n", average);</p><p>return 0;
+}</p><p>运行结果：
+Math: 72
+C Languag: 73
+English: 81
+Total:75</p><p>对于二维数组初始化赋值还有以下说明
+1) 可以只对部分元素赋初值，未赋初值的元素自动取0值。例如：</p><p>int a[3][3]={{1},{2},{3}};</p><p>是对每一行的第一列元素赋值，未赋值的元素取0值。 赋值后各元素的值为：
+1  0  0
+2  0  0
+3  0  0</p><p>int a [3][3]={{0,1},{0,0,2},{3}};</p><p>赋值后的元素值为：
+0  1  0
+0  0  2
+3  0  0</p><p>2) 如对全部元素赋初值，则第一维的长度可以不给出。例如：</p><p>int a[3][3]={1,2,3,4,5,6,7,8,9};</p><p>可以写为：</p><p>int a[][3]={1,2,3,4,5,6,7,8,9};
+3) 数组是一种构造类型的数据。二维数组可以看作是由一维数组的嵌套而构成的。设一维数组的每个元素都又是一个数组，就组成了二维数组。当然，前提是各元素类型必须相同。根据这样的分析，一个二维数组也可以分解为多个一维数组。C语言允许这种分解。</p><p>如二维数组a[3][4]，可分解为三个一维数组，其数组名分别为：a[0]、a[1]、a[2]。</p><p>对这三个一维数组不需另作说明即可使用。这三个一维数组都有4个元素，例如：一维数组a[0]的元素为a[0][0], a[0][1], a[0][2], a[0][3]。必须强调的是，a[0], a[1], a[2]不能当作下标变量使用，它们是数组名，不是一个单纯的下标变量。</p></div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3398/"><small>较新一篇</small><span>C语言入门-C语言数组-C语言字符数组和字符串</span></a><a href="../3394/"><small>较早一篇</small><span>C语言入门-C语言数组-C语言数组的概念</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../3398/">C语言入门-C语言数组-C语言字符数组和字符串</a><a href="../3394/">C语言入门-C语言数组-C语言数组的概念</a><a href="../3400/">C语言入门-C语言数组-C语言字符串处理函数</a><a href="../3392/">C语言入门-分支结构和循环结构-输出贪吃蛇背景(地图)</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>在 Linode VPS 的 LAMP 平台上部署 SSL 加密服务 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="后台管理网站的时候希望能够加密数据，特别是密码、加密文章之类的数据需要加密传输。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="在 Linode VPS 的 LAMP 平台上部署 SSL 加密服务 · 马腾达的笔记本"><meta property="og:description" content="后台管理网站的时候希望能够加密数据，特别是密码、加密文章之类的数据需要加密传输。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/2092/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=web#notes">网站服务</a></div><div class="note-heading"><h1>在 Linode VPS 的 LAMP 平台上部署 SSL 加密服务</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-25">2015-08-25</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 7 分钟</div></div><div class="prose text">后台管理网站的时候希望能够加密数据，特别是密码、加密文章之类的数据需要加密传输。为了安全咱也赶赶新潮在 VPS 上部署了 SSL 加密服务，以后登录和管理 WordPress  以及 phpMyAdmin 的时候就可以使用 HTTPS 加密链接访问了。木有money，只好用 OpenSSL 自己签发（Self-Signed）个证书了。
+
+至于部署加密链接的好处，可以参考之前转发的一篇文章 <a href="http://cnzhx.net/blog/googling-through-encrypted-link/" rel="noopener noreferrer nofollow" target="_blank">Google 加密链接</a>，这里就不啰嗦了。下面直接记录部署过程。<h2 id="sec-1">0. 准备工作<a href="http://cnzhx.net/blog/ssl-on-lamp-on-vps/#prepare" rel="noopener noreferrer nofollow" target="_blank">¶</a></h2>在安装之前还是要声明一下我的前期工作，也就是目前这个 VPS 的状态。
+
+这个 VPS 上部署了 <a href="http://cnzhx.net/blog/vps-centos-6-lamp-phpmyadmin/" rel="noopener noreferrer nofollow" target="_blank">LAMP + phpMyAdmin</a> 来提供服务。当然 VPS 使用的是 <a href="http://cnzhx.net/blog/move-to-linode-vps/" rel="noopener noreferrer nofollow" target="_blank">Linode</a> 的，这个应该没有关系。因为是 <a href="http://cnzhx.net/blog/centos-6-3-released/" rel="noopener noreferrer nofollow" target="_blank">CentOS</a>，下面的操作记录就把参考资料中提到的其它 Linux 发行版的命令行剔除了，如有需要可参考文后提供的参考资料。<h2 id="sec-2">1. 安装 openssl</h2>对于前面描述的需要，就不值当去购买商业 SSL 证书了，GoDaddy 的 SSL 证书标准版也要 $69.99/年呢，虽然<a href="http://cnzhx.net/go/godaddy-ssl-50off" rel="noopener noreferrer nofollow" target="_blank">第一年只要 $12.99</a>（如果你不小心点了这个链接，注意看打开页面导航菜单下面的提示信息 :D）。所以下面安装的是自己用 openssl 生成的证书（自己签发，Self-Signed）。
+
+以 root 身份登录 VPS，执行下述命令行，<pre><code>yum install openssl</code></pre>也许收到的提示是 Nothing to do，那说明早就安装好了。<h2 id="sec-3">2. 使用 Apache 自己签发一个 SSL 证书<a href="http://cnzhx.net/blog/ssl-on-lamp-on-vps/#self_signed_ssl" rel="noopener noreferrer nofollow" target="_blank">¶</a></h2><ol><li>首先为 Apache 安装 mod_ssl 模块，<pre><code>yum install mod_ssl</code></pre></li><li>创建保存证书的目录，<pre><code>mkdir /etc/httpd/ssl</code></pre></li><li>为了生成 2048 bit 的 SSL 证书，我们先用下面的命令设定加密等级：<pre><code>openssl genrsa -des3 -out mydomain.key 2048</code></pre>-des3 是我们选择的加密方式。-out 指定输入的文件为 mydomain.key。输出类似于：<pre><code># openssl genrsa -des3 -out cnzhx.net.key 2048
+Generating RSA private key, 2048 bit long modulus
+..............................................................+++
+...............................................................................................................+++
+e is 65537 (0x10001)
+Enter pass phrase for cnzhx.net.key:
+Verifying - Enter pass phrase for cnzhx.net.key:</code></pre>这里我是用了自己的域名作为文件名。后面两行是提示让给这个 key 设置一个访问密码。不用太复杂，等会儿就要用到，也许也就用这一次。但是不输入密码就无法进行下去。</li><li>现在我们将密码去掉，不然每次使用密钥（key）都要输入密码也挺麻烦的：<pre><code># cp cnzhx.net.key cnzhx.net.key.pass
+# openssl rsa -in cnzhx.net.key.pass -out cnzhx.net.key</code></pre>这里需要输入刚才设置的密码来确认。现在，有密码的那个已经被我们重命名为 cnzhx.net.key.pass 了，新的这个 cnzhx.net.key 是没有密码的。</li><li>然后使用下面的指令生成<strong>证书签发请求</strong>（certificate signing request (CSR)）和证书密钥（certificate key），<pre><code>openssl req -new -nodes -key cnzhx.net.key -out cnzhx.net.csr</code></pre>运行上述命令后会被询问几个配置参数，如下所示。比如组织所在地、名称，服务器名称等。地址等可以留空。如果要留空的话可以直接输入一个 .（英文圆点）。因为这个证书将用于通用的 SSL 服务，这里使用 FQDN（fully qualified domain name，完全认证域名，比如我的 cnzhx.net ）作为 “Common Name” 条目（<strong>注意下面空行前的最后两行</strong>）。例如，（[ ] 中的内容是程序根据服务器配置自动填充的，可能有所不同，没关系）<pre><code># openssl req -new -nodes -key cnzhx.net.key -out cnzhx.net.csr
+You are about to be asked to enter information that will be incorporated
+into your certificate request.
+What you are about to enter is what is called a Distinguished Name or a DN.
+There are quite a few fields but you can leave some blank
+For some fields there will be a default value,
+If you enter '.', the field will be left blank.
+-----
+Country Name (2 letter code) [XX]:CN
+State or Province Name (full name) []:CnZhx
+Locality Name (eg, city) [Default City]:CnZhx
+Organization Name (eg, company) [Default Company Ltd]:CnZhx
+Organizational Unit Name (eg, section) []:CnZhx
+Common Name (eg, your name or your server's hostname) []:cnzhx.net
+Email Address []:support@cnzhx.net
+
+Please enter the following 'extra' attributes
+to be sent with your certificate request
+A challenge password []:
+An optional company name []:</code></pre>上面最后两个是附加信息，也可以不填，直接回车即可。
+<strong>需要特别注意的是</strong>：Common Name 这里输入的是 cnzhx.net，则这个证书只对 cnzhx.net 有效，而对 www.cnzhx.net 无效。实际上 www.cnzhx.net 应该归到 *.cnzhx.net 里面，重新针对 *.cnzhx.net 生成一个证书即可。即，Common Name 那里填入 *.cnzhx.net（支持通配符的）。如果需要的话，也可以针对所有的子域名生成一个“通配符”的：<pre><code>openssl req -new -nodes -key cnzhx.net.key -out sub.cnzhx.net.csr</code></pre>只不过，针对这个 sub.cnzhx.net.csr，请记得在 Common Name 那里输入 *.cnzhx.net（当然记得换成自己的域名）。我这里是懒得麻烦，直接用刚才那个 cnzhx.net.key 来签发自己的所有证书了。也可以针对不同的应用设置不同的 key，只是对我来说没有必要。我仅仅是为了加密传输中的数据，穿着衣服就行了，不需要太多伪装。
+不过，<strong>既然是自己签发的证书，这个其实也没所谓啦，反正是自个儿说了算，对 cnzhx.net 和所有子域名都使用同一个证书也没什么大不了的</strong>。</li><li>下面使用刚才产生的证书签发请求（CSR）来生成一个证书，还是以我的根域名 cnzhx.net 为例。我这里指令和输出为：<pre><code># openssl x509 -req -days 3650 -in cnzhx.net.csr -signkey cnzhx.net.key -out cnzhx.net.crt
+Signature ok
+subject=/C=CN/ST=CnZhx/L=CnZhx/O=CnZhx/OU=CnZhx/CN=cnzhx.net/emailAddress=support@cnzhx.net
+Getting Private key</code></pre>上面的命令中，<ol><li>x509 表示 X.509 Certificate Data Management；</li><li>使用 -days 来指定有效期，我写了 3650 天，可以随意更改，反正长些比较省事儿；</li><li>详细参数说明请参考 <a href="http://www.openssl.org/docs/apps/openssl.html" rel="noopener noreferrer nofollow" target="_blank">OpenSSL 文档</a>。</li></ol></li><li>现在我们已经得到了需要的证书 cnzhx.net.crt，cnzhx.net.csr 已经没用了，可以删除。<pre><code># rm cnzhx.net.csr -f</code></pre></li><li>将生成的 cnzhx.net.key 和 cnzhx.net.crt 移动到前面创建的 Apache 服务器的 SSL 证书目录（前面创建的保存证书的目录），然后按照下面的介绍来配置服务器使用此证书即可。对了，刚才操作生成的 3 个文件都在刚才执行命令行的当前目录下，别找不到了。</li></ol><h2 id="sec-4">3. 配置 Apache 使用自己签发的证书<a href="http://cnzhx.net/blog/ssl-on-lamp-on-vps/#configure_apache" rel="noopener noreferrer nofollow" target="_blank">¶</a></h2>Apache 目前还不支持使用基于名称的 SSL 虚拟主机配置。所以下面使用一个 IP 地址来给多个虚拟主机提供 SSL 服务。
+
+编辑虚拟主机配置文件 vhost.conf（参考<a href="http://cnzhx.net/blog/vps-centos-6-lamp-phpmyadmin/#apache" rel="noopener noreferrer nofollow" target="_blank">以前安装时的配置文件</a>）， 当然也可以另外在相同目录下创建一个 vhostssl.conf 文件来单独放 SSL 服务的配置，设置希望启用 HTTPS 加密链接的网站的虚拟主机配置文件中的 VirtualHost。使用下面的模板来为每个需要使用 SSL 服务的网站创建配置，注意根据实际情况修改参数。# 之所以注释掉下面这行，是因为<pre><code># 安装 SSL 模块的时候已经
+# 自动在 Apache 的配置中启用了这个监听端口
+#
+#&lt;IfModule mod_ssl.c&gt;
+#    Listen 443
+#&lt;/IfModule&gt;
+#&lt;IfModule mod_gnutls.c&gt;
+#    Listen 443
+#&lt;/IfModule&gt;
+
+&lt;IfModule mod_ssl.c&gt;
+    # If you add NameVirtualHost *:443 here, you will also have to change
+    # the VirtualHost statement in /etc/apache2/sites-available/default-ssl
+    # to &lt;VirtualHost *:443&gt;
+    # Server Name Indication for SSL named virtual hosts is currently not
+    # supported by MSIE on Windows XP. 
+    NameVirtualHost 12.34.56.78:443
+    # ipv6 地址需要用方括号 [ ] 括起来 
+    NameVirtualHost [2400:8900::f03c:91ff:fedf:9b24]:443
+
+&lt;VirtualHost 12.34.56.78:443 [2400:8900::f03c:91ff:fedf:9b24]:443&gt;
+     SSLEngine On
+     SSLProtocol all -SSLv2 -SSLv3
+     Header add Strict-Transport-Security “max-age=31536000″
+     SSLHonorCipherOrder On
+     SSLCompression off
+     SSLCipherSuite ALL:!ADH:!EXP:!LOW:!RC2:!3DES:!SEED:!RC4:!kEDH:!aNULL:+HIGH:+MEDIUM
+     SSLCertificateFile /etc/httpd/ssl/cnzhx.net.crt
+     SSLCertificateKeyFile /etc/httpd/ssl/cnzhx.net.key
+   ServerAdmin info@cnzhx.net
+   ServerName cnzhx.net
+   DocumentRoot /srv/www/cnzhx.net/public_html
+
+   [...... 这里省略了很多其它配置没写 ......]
+
+    ErrorLog /srv/www/cnzhx.net/logs/ssl.error.log
+    CustomLog /srv/www/cnzhx.net/logs/ssl.access.log combined
+&lt;/VirtualHost&gt;
+
+&lt;/IfModule&gt;</code></pre>我采用的是新建一个文件：/etc/httpd/conf.d/vhostssl.conf 来放置 SSL 的配置。做法很简单：<ol><li>将 vhost.conf 中的所有内容复制到新建文件 vhostssl.conf 中；</li><li>然后修改：<ol><li>注意将上面标记为红色的部分对应修改一下（原来后面的端口是 80）；</li><li>然后按照每个虚拟主机对应修改上面标记为蓝色的部分；</li><li>其它部分保持不变。</li></ol></li><li>如果有不想启用 SSL 服务的虚拟主机，在新配置文件中将其对应的所有配置删除。</li><li>如果有非正常端口访问的网站，比如我用的<a href="http://cnzhx.net/blog/vps-centos-6-lamp-phpmyadmin/#phpmyadmin" rel="noopener noreferrer nofollow" target="_blank">非正常端口访问的 phpMyAdmin</a>，这个情况就有点儿复杂了。因为 HTTP 和 HTTPS 不能使用同一个端口，所以解决方法有两种，<ol><li><strong>方法一：</strong>新开一个端口用于 HTTPS 访问 phpMyAdmin，比如 2084，那么就需要在 vhostssl.conf 中 NameVirtualHost 12.34.56.78:443 下面增加两行<pre><code>Listen 2084
+NameVirtualHost 12.34.56.78:2084</code></pre>然后再对应修改 vhostssl.conf 中 phpMyAdmin 对应的部分（使用上面的新端口，而不是 443）；</li><li><strong>方法二：</strong>禁止使用 HTTP 非加密访问 phpMyAdmin，这样就可以把原来的端口 2082 用于 HTTPS 访问 phpMyAdmin，而不需要新用一个端口，剩下的与 A 的操作类似，但是<strong>特别要注意的是，此时必须删除 vhost.conf 中关于 phpMyAdmin 的配置</strong>。</li></ol></li><li>完成，<a href="http://cnzhx.net/blog/restart-httpd/" rel="noopener noreferrer nofollow" target="_blank">先测试一下配置是否有参数错误，然后重启 Apache 服务</a>，<pre><code>service httpd configtest
+service httpd graceful</code></pre>即可使用。</li></ol>不过此时使用 HTTPS 加密连接访问网站的话会总是提示收到提示说网站使用的安全证书不是由受信任的机构发布的，很烦人的。所以干脆<a href="http://cnzhx.net/blog/self-signed-certificate-as-trusted-root-ca-in-windows/" rel="noopener noreferrer nofollow" target="_blank">将安全证书添加为“受信任的根证书”</a>吧。<h2 id="sec-5">4. 配置 WordPress<a href="http://cnzhx.net/blog/ssl-on-lamp-on-vps/#configure_wp" rel="noopener noreferrer nofollow" target="_blank">¶</a></h2>可以将 WordPress 配置为必须使用 HTTPS 加密连接来访问登陆页面和管理后台。
+
+修改 wp-config.php，在<pre><code>/* That's all, stop editing! Happy blogging. */</code></pre>之前，加上<pre><code>define('FORCE_SSL_ADMIN', true);</code></pre>可以使得后台强制加密访问；而加入一行<pre><code>define('FORCE_SSL_LOGIN', true);</code></pre>可以使登录页面强制加密访问。
+
+我是两个语句都加了。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../2094/"><small>较新一篇</small><span>Putty 中的 Ctrl+s</span></a><a href="../2090/"><small>较早一篇</small><span>在 Redhat / CentOS Linux 中安装 iptables 防火墙</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">0. 准备工作¶</a><a class="toc-0" href="#sec-2">1. 安装 openssl</a><a class="toc-0" href="#sec-3">2. 使用 Apache 自己签发一个 SSL 证书¶</a><a class="toc-0" href="#sec-4">3. 配置 Apache 使用自己签发的证书¶</a><a class="toc-0" href="#sec-5">4. 配置 WordPress¶</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

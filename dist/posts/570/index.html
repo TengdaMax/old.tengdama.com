@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>您的 PHP 似乎没有安装运行 WordPress 所必需的 MySQL 扩展 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="【已解决】运行wp-admin/install.php去安装wordpress，出错：您的 PHP 似乎没有安装运行 WordPress 所必需的…"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="您的 PHP 似乎没有安装运行 WordPress 所必需的 MySQL 扩展 · 马腾达的笔记本"><meta property="og:description" content="【已解决】运行wp-admin/install.php去安装wordpress，出错：您的 PHP 似乎没有安装运行 WordPress 所必需的…"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/570/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=web#notes">网站服务</a></div><div class="note-heading"><h1>您的 PHP 似乎没有安装运行 WordPress 所必需的 MySQL 扩展</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-11">2015-08-11</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 4 分钟</div></div><div class="prose text">【已解决】运行wp-admin/install.php去安装<a href="http://www.caopeng.org/wordpress/" rel="noopener noreferrer nofollow" target="_blank">wordpress</a>，出错：您的 PHP 似乎没有安装运行 WordPress 所必需的 MySQL 扩展。
+
+【背景】
+
+win7，64位下，安装好了httpd-2.2.19-win64，php-5.3.6-Win32-VC9-x64，MySQL Server 5.5，
+
+可以正常运行localhost和phpinfo，可以显示php信息了。
+
+想要去安装介绍，运行：
+
+http://localhost/wp-admin/install.php
+
+去安装wordpress，结果出错：
+
+您的 PHP 似乎没有安装运行 WordPress 所必需的 MySQL 扩展。
+
+【解决过程】
+
+1.参考这里：http://zhidao.baidu.com/question/159724446.html，去确认了，我已经开启了mysql和mysqli：
+
+extension=php_mysql.dll
+extension=php_mysqli.dll
+
+2.根据这里：百度快照，却把PHP的安装路径：
+
+D:\tmp\WordPress\DevRoot\php-5.3.6-Win32-VC9-x64
+
+和其下的ext路径：
+
+D:\tmp\WordPress\DevRoot\php-5.3.6-Win32-VC9-x64\ext
+
+都添加到Path环境变量中去了。
+
+结果问题依旧。
+
+3.添加了环境变量后，重启了apache，也还是没用。
+
+4.网上此人：
+
+http://hi.baidu.com/zsjmyy002/blog/item/7bd7caff82e81ec2f3d38524.html
+
+是通过安装php5-mysql来解决此问题的。
+
+看起来，像是对应着windows此处中php安装目录下ext下的php_mysql.dll或php_mysqli.dll，上面也已经说了，都已经开启了。所以应该可以正常运行才对。
+
+5.参考这里：http://zhidao.baidu.com/question/180575133.html，去把php_mysql.dll拷贝到system32下面，也没解决。
+
+倒是看到1楼回复，<table><tbody><tr><td>今天在机器上搭建apache+php+mysql测试环境后安装wordpress出现“您的 PHP 似乎没有安装运行 WordPress 必须的 MySQL 拓展。”的提示。但明明extension=php_mysql.dll已经开启，环境变量也全部设置好了，怎么会出现这个问题呢。百思不得其解，搜索也 找不到答案。后来来无疑中发现在PHP配置文件php.ini中的extension_dir参数，其说明为"; Directory in which the loadable extensions (modules) reside."，大意就是模块的位置,默认是extension_dir="./"改为extension_dir="ext/"后wordpress 正常安装.</td></tr></tbody></table>去把php.ini中的扩展所在文件夹：<table><tbody><tr><td>; On windows:
+; extension_dir = "ext"</td></tr></tbody></table>打开了，改为：<table><tbody><tr><td>; On windows:
+<strong>extension_dir = "ext"</strong></td></tr></tbody></table>即告诉PHP其扩展dll所在位置，然后就解决问题了。
+
+运行：
+
+http://localhost/wp-admin/install.php
+
+就出现安装界面了。
+
+终于大功告成了。
+
+【总结】
+
+如果运行wp-admin/install.php去安装wordpress，出现错误“您的 PHP 似乎没有安装运行 WordPress 所必需的 MySQL 扩展。”的话，那么说明是mysql没有找到，所以解决问题时候，也是从mysql相关方面去入手。自己检查以下几个方面：
+
+1..确保php.ini（大概960行）中打开了dll扩展：
+
+extension=php_mysql.dll
+extension=php_mysqli.dll
+
+2.确保php.ini（大概808行）中设置了扩展dll的所在位置：
+
+<strong>extension_dir = "ext"</strong>
+
+[3.] 关于把php安装路径和安装路径下的ext路径都加到Path环境变量中，我测试了一下，实际是不需要的。
+
+【后记 2011-12-08】
+
+再次运行：
+
+http://localhost/
+
+结果又出现上述提示，而且还是之前那种乱码形式的：<div>不过很无语的是，随便运行了一下：</div><div>http://localhost/phpinfo.php</div><div>http://localhost/index.php</div><div>等，突然不知道怎么的，乱码又消失了，又显示正常的了：</div><div>您的 PHP 似乎没有安装运行 WordPress 所必需的 MySQL 扩展。</div><div>先不管他，先去解决这次的问题再说。</div>1. 尝试的去添加了对应的php的路径和php其下ext的路径到path环境变量中，也还是不行。
+
+2.把httpd.conf中的原先的
+
+/httpd-2.2-x64/
+
+改为当前的值：
+
+D:/tmp/WordPress/DevRoot/httpd-2.2.19-win64/httpd-2.2-x64/
+
+同时，又把之前改的
+
+Allow from all
+
+改回原来的
+
+Deny from all
+
+因为其很明显，是默认的设置，然后其后有专门针对htdocs和cgy-bin去设置为
+
+Allow from all
+
+然后重启apache，还是无效。
+
+3.后来发现，apache Monitor的restart，好像有时候不能立刻生效，还是先去stop，然后再start，上述配置，才能生效。
+
+此处就是，对于apache服务，先stop再start，上述配置就生效了，就可以访问网站了。
+
+【总结】
+
+1.出现上述问题“您的 PHP 似乎没有安装运行 WordPress 所必需的 MySQL 扩展。”
+
+的原因，此处的确是由于缺少了环境变量而找不到php的mysql扩展（php_mysql.dll和php_mysqli.dll），所以：
+
+<strong>实际上是需要添加php和php的ext到path环境变量中的</strong>
+
+此处即对应把：
+
+D:\tmp\WordPress\DevRoot\php-5.3.6-Win32-VC9-x64;D:\tmp\WordPress\DevRoot\php-5.3.6-Win32-VC9-x64\ext;
+
+添加到系统的Path环境变量中。
+
+2.另外，关于没有forbidden，没有权限访问的错误：
+
+<strong>是需要保证在apache的httpd.conf中设置正确，保证有对应的权限才可以的，主要是关于htdocs和cgi-bin的权限。</strong>
+
+具体是如下配置：
+
+（1）保持默认的关于权限的配置：<table><tbody><tr><td>#
+# Each directory to which Apache has access can be configured with respect
+# to which services and features are allowed and/or disabled in that
+# directory (and its subdirectories).
+#
+# First, we configure the "default" to be a very restrictive set of
+# features.
+#
+&lt;Directory /&gt;
+Options FollowSymLinks
+AllowOverride None
+Order deny,allow
+<strong>Deny from all
+</strong>&lt;/Directory&gt;</td></tr></tbody></table>（2）然后对于之前默认的路径
+
+<em><strong>/httpd-2.2-x64</strong></em>
+
+改为自己的路径，比如我此处的
+
+<em><strong>D:/tmp/WordPress/DevRoot/httpd-2.2.19-win64/httpd-2.2-x64</strong></em>
+
+这样，改好后相关内容为：
+
+（2.1）<strong>ServerRoot</strong> "D:/tmp/WordPress/DevRoot/httpd-2.2.19-win64/httpd-2.2-x64"
+
+（2.2）<strong>DocumentRoot</strong> "D:/tmp/WordPress/DevRoot/httpd-2.2.19-win64/httpd-2.2-x64/htdocs"
+
+（2.3）#&lt;Directory "/httpd-2.2-x64/htdocs"&gt;
+&lt;Directory "D:/tmp/WordPress/DevRoot/httpd-2.2.19-win64/httpd-2.2-x64/<strong>htdocs</strong>"&gt;
+
+（2.4） #ScriptAlias /cgi-bin/ "/httpd-2.2-x64/cgi-bin/"
+ScriptAlias /cgi-bin/ "D:/tmp/WordPress/DevRoot/httpd-2.2.19-win64/httpd-2.2-x64/<strong>cgi-bin</strong>/"
+
+（2.5）#&lt;Directory "/httpd-2.2-x64/cgi-bin"&gt;
+&lt;Directory "D:/tmp/WordPress/DevRoot/httpd-2.2.19-win64/httpd-2.2-x64/<strong>cgi-bin</strong>"&gt;
+
+3.对于想要重启apache使得配置生效时候的注意事项：
+
+在访问http://localhost/的时候，出现前述一些问题后，然后去改了对应的配置，然后再去restart了apache的服务，然后在IE中，点击<strong>刷新</strong>，或者直接在地址栏中<strong>重新Enter输入</strong><strong>http://localhost/</strong>，结果对应的配置都还是无法生效。
+
+此问题，估计是IE缓存的问题。
+
+此时，需要在apache的monitor中先去stop，等个几秒待Monitor显示红色，再start的方式去重启apache，此时 Monitor显示为绿色了，表示服务已经正常启动了，这样，再次访问http://localhost/，对应的配置才能生效的，才能解决之前的问题。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../572/"><small>较新一篇</small><span>存储引擎</span></a><a href="../566/"><small>较早一篇</small><span>MediaWiki</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../581/">WAMP中httpd.exe报0xc000007b应用程序错误</a><a href="../559/">PHP目录中php.ini-development与php.ini-production区别</a><a href="../557/">php.ini文件php.ini-development和php.ini-production区别</a><a href="../605/">apache配置php中没有php5apache2_4.dll</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>每天一个linux命令（59）：rcp命令 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="rcp代表“remote file copy”（远程文件拷贝）。该命令用于在计算机之间拷贝文件。rcp命令有两种格式。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="每天一个linux命令（59）：rcp命令 · 马腾达的笔记本"><meta property="og:description" content="rcp代表“remote file copy”（远程文件拷贝）。该命令用于在计算机之间拷贝文件。rcp命令有两种格式。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/2292/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=system#notes">Linux 运维</a></div><div class="note-heading"><h1>每天一个linux命令（59）：rcp命令</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-26">2015-08-26</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 5 分钟</div></div><div class="prose text">rcp代表“remote file copy”（远程文件拷贝）。该命令用于在计算机之间拷贝文件。rcp命令有两种格式。第一种格式用于文件到文件的拷贝；第二种格式用于把文件或目录拷贝到另一个目录中。
+
+<b>1．</b><b>命令格式：</b>
+
+rcp [参数] [源文件] [目标文件]
+
+<b>2．</b><b>命令功能：</b>
+
+rcp命令用在远端复制文件或目录，如同时指定两个以上的文件或目录，且最后的目的地是一个已经存在的目录，则它会把前面指定的所有文件或目录复制到该目录中。
+
+<b>3．</b><b>命令参数：</b>
+
+各选项含义：
+
+-r 递归地把源目录中的所有内容拷贝到目的目录中。要使用这个选项，目的必须是一个目录。
+
+-p 试图保留源文件的修改时间和模式，忽略umask。
+
+-k 请求rcp获得在指定区域内的远程主机的Kerberos 许可，而不是获得由krb_relmofhost⑶确定的远程主机区域内的远程主机的Kerberos许可。
+
+-x 为 传送的所有数据打开DES加密。这会影响响应时间和CPU利用率，但是可以提高安全性。如果在文件名中指定的路径不是完整的路径名，那么这个路径被解释为 相对远程机上同名用户的主目录。如果没有给出远程用户名，就使用当前用户名。如果远程机上的路径包含特殊shell字符，需要用反斜线（\\）、双引号 （”）或单引号（’）括起来，使所有的shell元字符都能被远程地解释。需要说明的是，rcp不提示输入口令，它通过rsh命令来执行拷贝。
+
+directory 每个文件或目录参数既可以是远程文件名也可以是本地文件名。远程文件名具有如下形式：rname@rhost：path，其中rname是远程用户名，rhost是远程计算机名，path是这个文件的路径。
+
+<b>4．</b><b>使用实例：</b>
+
+<b>要使用 rcp，需要具备以下条件：</b>
+
+如果系统中有 /etc/hosts 文件，系统管理员应确保该文件包含要与之进行通信的远程主机的项。
+
+/etc/hosts 文件中有一行文字，其中包含每个远程系统的以下信息：
+
+internet_address   official_name   alias
+
+例如：
+
+9.186.10.***  webserver1.com.58.webserver
+
+.rhosts 文件
+
+.rhosts 文件位于远程系统的主目录下，其中包含本地系统的名称和本地登录名。
+
+例如，远程系统的 .rhosts 文件中的项可能是：
+
+webserver1 root
+
+其中，webserver1 是本地系统的名称，root 是本地登录名。这样，webserver1 上的 root 即可在包含 .rhosts 文件的远程系统中来回复制文件。
+
+<b>配置过程</b><b>:</b>
+
+只对root用户生效<ol><li>在双方root用户根目录下建立.rhosts文件,并将双方的hostname加进去.在此之前应在双方的 /etc/hosts文件中加入对方的IP和hostname</li><li>把rsh服务启动起来,redhat默认是不启动的。</li></ol>方法：用执行ntsysv命令,在rsh选项前用空格键选中,确定退出。然后执行：
+
+service xinetd restart即可。<ol start="3"><li>到/etc/pam.d/目录下,把rsh文件中的auth required /lib/security/pam_securetty.so</li></ol>一行用“#”注释掉即可。（只有注释掉这一行，才能用root用户登录）
+
+<b>命令使用</b><b>:</b>
+
+将文件复制到远程系统
+
+要将本地系统中的文件复制到远程系统，请使用以下命令：
+
+rcplocal_fileremote_hostname:remote_fileEnter
+
+注意，如果当前目录下没有 local_file，则除本地文件名外，还需要提供相对路径（自当前目录开始）或绝对路径名（自 / 开始）。
+
+仅当希望将 remote_hostname 上的 remote_file 放到其他目录（远程主目录除外）下时，才需要为其指定完整的（绝对）路径。
+
+<b>使用实例</b><b>1:</b>将当前目录下的 test1 复制到名为 webserver1的远程系统
+
+<b>命令</b>：
+
+rcp test1 webserver1:/home/root/test3
+
+<b>说明：</b>
+
+在这种情况下，test1 被复制到远程子目录 test3下，名称仍为 test1 。如果仅提供了远程主机名，rcp 将把 test1 复制到远程主目录下，名称仍为 test1 。
+
+还可以在目的目录中包含文件名。例如，将文件复制到名为 webserver1的系统中：
+
+rcp test1 webserver1:/home/root/test3
+
+在这种情况下，将 test1 复制到远程目录root 下并将其命名为 test3。
+
+<b>使用实例</b><b>2：</b><b>从远程系统复制文件</b><b>：</b><b>要将远程系统中的文件复制到本地目录下</b>
+
+<b>命令：</b>
+
+rcp remote_hostname:remote_file local_fileEnter
+
+<b>使用实例</b><b>:3:</b><b>将远程系统 </b><b>webserver1</b><b>中的 </b><b>test2 </b><b>复制到当前目录：</b>
+
+<b>命令：</b>
+
+rcp webserver1:/home/root/test2 .Enter
+
+<b>说明：</b>
+
+点 (.) 是“当前目录”的简写形式。在这种情况下，远程目录中的 test2 被复制到当前目录下，名称仍为 test2 。
+
+如果希望用新名称复制文件，请提供目标文件名。
+
+如果希望将 test2 复制到本地系统中的其他目录下，请使用以下绝对或相对路径名：
+
+rcp webserver1:/home/root/test2 otherdir/ Enter
+
+或者，如果希望用其他文件名将文件复制到其他目录下：
+
+rcp webserver1:/home/root/test2 otherdir/otherfile Enter
+
+<b>使用实例</b><b>4：</b><b>将目录复制到远程系统</b><b>：</b><b>要将本地目录及其文件和子目录复制到远程系统，请同时使用 rcp 和 -r（递归）选项。</b>
+
+<b>命令</b><b>：</b>
+
+rcp –r local_dir remote_hostname:remote_dir Enter
+
+<b>说明：</b>
+
+如 果当前目录下没有 local_dir，则除本地目录名外，还需要提供相对路径名（自当前目录开始）或绝对路径名（自 / 顶级目录开始）。另外，如果主 目录下没有 remote_dir，则 remote_dir 将需要一个相对路径（自主目录开始）或绝对路径（自 / 开始）。
+
+<b>使用实例5:</b>
+
+要将名为 work 的子目录完整地复制到 webserver1远程计算机中的主目录下名为 products 的目录，请键入以下内容：
+
+rcp –r work webserver1:/home/root/products Enter
+
+此命令在 webserver1:/home/root/products 下创建名为 work 的目录及其全部内容（假定 /home/root/products 已存在于 webserver1中）。
+
+本示例假定用户处于包含 work 的本地目录下。否则，必须提供该目录的相对或绝对路径，如 /home/root/work。
+
+<b>使用实例</b><b>6</b><b>：</b><b>从远程系统复制目录</b><b>：</b>
+
+要将远程目录及其所有文件和子目录复制到本地目录，请在以下语法中使用 rcp 和 -r（递归）选项。
+
+<b>命令：</b>
+
+rcp –r remote_hostname:remote_dir local_dir Enter
+
+要将名为 work 的远程目录复制到当前目录，请键入以下内容：
+
+rcp –r webserver1:/home/root/work .Enter
+
+点 (.) 表示当前目录。将在此目录下创建 work 目录。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../2294/"><small>较新一篇</small><span>每天一个linux命令（60）：scp命令</span></a><a href="../2290/"><small>较早一篇</small><span>每天一个linux命令（58）：telnet命令</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../2294/">每天一个linux命令（60）：scp命令</a><a href="../2290/">每天一个linux命令（58）：telnet命令</a><a href="../2296/">每天一个linux命令（61）：wget命令</a><a href="../2288/">每天一个linux命令（57）：ss命令</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

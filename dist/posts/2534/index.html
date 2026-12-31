@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Linux环境变量 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="在Linux中，环境变量是一个很重要的概念。环境变量可以由系统、用户、Shell以及其他程序来设定。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="Linux环境变量 · 马腾达的笔记本"><meta property="og:description" content="在Linux中，环境变量是一个很重要的概念。环境变量可以由系统、用户、Shell以及其他程序来设定。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/2534/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=system#notes">Linux 运维</a></div><div class="note-heading"><h1>Linux环境变量</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-26">2015-08-26</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 4 分钟</div></div><div class="prose text">在Linux中，环境变量是一个很重要的概念。环境变量可以由系统、用户、Shell以及其他程序来设定。
+
+变量就是一个可以被赋值的字符串，赋值范围包括数字、文本、文件名、设备以及其他类型的数据。
+
+下面的例子，我们将为变量 TEST 赋值，然后使用 <strong>echo</strong> 命令输出：<pre><code>$TEST="Linux Programming"
+$echo $TEST
+Linux Programming</code></pre>注意：变量赋值时前面不能加 $ 符号，变量输出时必须要加 $ 前缀。退出 Shell 时，变量将消失。
+
+登录系统后，Shell会有一个初始化的过程，用来设置环境变量。这个阶段，Shell会读取 /etc/profile 和 .profile 两个文件，过程如下：<ul><li>Shell首先检查 /etc/profile 文件是否存在，如果存在，就读取内容，否则就跳过，但是不会报错。</li><li>然后检查你的主目录（登录目录）中是否存在 .profile 文件，如果存在，就读取内容，否则就跳过，也不会报错。</li></ul>读取完上面两个文件，Shell就会出现 $ 命令提示符：<pre><code>$</code></pre>出现这个提示符，就可以输入命令并调用相应的程序了。
+
+注意：上面是Bourne Shell的初始化过程，bash 和 ksh 在初始化过程中还会检查其他文件。<h2 id="sec-1">.profile文件</h2>/etc/profile文件包含了通用的Shell初始化信息，由Linux管理员维护，一般用户无权修改。
+
+但是你可以修改主目录下的 .profile 文件，增加一些“私人定制”初始化信息，包括：<ul><li>设置默认终端类型和外观样式；</li><li>设置 Shell 命令查找路径，即PATH变量；</li><li>设置命令提示符。</li></ul>找到主目录下的 .profile 文件，使用 vi 编辑器打开并查看内容。<h2 id="sec-2">设置终端类型</h2>一般情况下，我们使用的终端是由 login 或 getty 程序设置的，可能会不符合我们的习惯。
+
+对于没有使用过的终端，可能会比较生疏，不习惯命令的输出样式，交互起来略显吃力。所以，一般用户会将终端设置成下面的类型：<pre><code>$TERM=vt100
+$</code></pre>vt100 是 virtual terminate 100 的缩写。虚拟终端是一种假的终端，真正有自己的显示器和键盘的终端，会通过特殊电缆（如串口）连到计算机主机。vt100 是被绝大多数Linux系统所支持的一种虚拟终端规范，常用的还有ansi、xterm等。<h2 id="sec-3">设置PATH变量</h2>在命令提示符下输入一个命令时，Shell 会根据 PATH 变量来查找该命令对应的程序，PATH变量指明了这些程序所在的路径。
+
+一般情况下PATH变量的设置如下：<pre><code>$PATH=/bin:/usr/bin
+$</code></pre>多个路径使用冒号(:)分隔。如果用户输入的命令在PATH设置的路径下没有找到，就会报错，例如：<pre><code>$hello
+hello: not found
+$</code></pre><h2 id="sec-4">PS1和PS2变量</h2>PS1变量用来保存命令提示符，可以随意修改，如果你不习惯使用 $ 作为提示符，也可以改成其他字符。PS1变量被修改后，提示符会立即改变。
+
+例如，把命令提示符设置成'=&gt;'：<pre><code>$PS1='=&gt;'
+=&gt;
+=&gt;
+=&gt;</code></pre>也可以将提示信息设置成当前目录，例如：<pre><code>=&gt;PS1="[\u@\h \w]\$"
+[root@ip-72-167-112-17 /var/www/tutorialspoint/Linux]$
+[root@ip-72-167-112-17 /var/www/tutorialspoint/Linux]$</code></pre>命令提示信息包含了用户名、主机名和当前目录。
+
+下表中的转义字符可以被用作PS1的参数，丰富命令提示符信息。<table><tbody><tr><th>转义字符</th><th>描述</th></tr><tr><td>\t</td><td>当前时间，格式为 HH:MM:SS</td></tr><tr><td>\d</td><td>当前日期，格式为Weekday Month Date</td></tr><tr><td>\n</td><td>换行</td></tr><tr><td>\W</td><td>当前所在目录</td></tr><tr><td>\w</td><td>当前所在目录的完整路径</td></tr><tr><td>\u</td><td>用户名</td></tr><tr><td>\h</td><td>主机名（IP地址）</td></tr><tr><td>#</td><td>输入的命令的个数，每输入一个新的命令就会加1</td></tr><tr><td>\$</td><td>如果是超级用户 root，提示符为#，否则为$。</td></tr></tbody></table>你可以在每次登录的时候修改提示符，也可以在 .profile 文件中增加 PS1 变量，这样每次登录时会自动修改提示符。
+
+如果用户输入的命令不完整，Shell还会使用第二提示符来等待用户完成命令的输入。默认的第二命令提示符是 &gt;，保存在 PS2 变量，可以随意修改。
+
+下面的例子使用默认的第二命令提示符：<pre><code>$ echo "this is a
+&gt; test"
+this is a
+test
+$</code></pre>下面的例子通过PS2变量改变提示符：<pre><code>$ PS2="secondary prompt-&gt;"
+$ echo "this is a
+secondary prompt-&gt;test"
+this is a
+test
+$</code></pre><h2 id="sec-5">常用环境变量</h2>下表列出了部分重要的环境变量，这些变量可以通过上面提到的方式修改。<table><tbody><tr><th>变量</th><th>描述</th></tr><tr><td>DISPLAY</td><td>用来设置将图形显示到何处。</td></tr><tr><td>HOME</td><td>当前用户的主目录。</td></tr><tr><td>IFS</td><td>内部域分隔符。</td></tr><tr><td>LANG</td><td>LANG可以让系统支持多语言。例如，将LANG设为pt_BR，则可以支持(巴西)葡萄牙语。</td></tr><tr><td>PATH</td><td>指定Shell命令的路径。</td></tr><tr><td>PWD</td><td>当前所在目录，即 cd 到的目录。</td></tr><tr><td>RANDOM</td><td>生成一个介于 0 和 32767 之间的随机数。</td></tr><tr><td>TERM</td><td>设置终端类型。</td></tr><tr><td>TZ</td><td>时区。可以是AST(大西洋标准时间)或GMT(格林尼治标准时间)等。</td></tr><tr><td>UID</td><td>以数字形式表示的当前用户ID，shell启动时会被初始化。</td></tr></tbody></table>下面的例子中使用了部分环境变量：<pre><code>$ echo $HOME
+/root
+]$ echo $DISPLAY
+
+$ echo $TERM
+xterm
+$ echo $PATH
+/usr/local/bin:/bin:/usr/bin:/home/amrood/bin:/usr/local/bin
+$</code></pre></div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../2536/"><small>较新一篇</small><span>Linux打印文件和发送邮件</span></a><a href="../2532/"><small>较早一篇</small><span>Linux文件权限和访问模式</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">.profile文件</a><a class="toc-0" href="#sec-2">设置终端类型</a><a class="toc-0" href="#sec-3">设置PATH变量</a><a class="toc-0" href="#sec-4">PS1和PS2变量</a><a class="toc-0" href="#sec-5">常用环境变量</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

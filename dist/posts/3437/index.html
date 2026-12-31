@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>C语言入门-预处理命令-C语言宏定义 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="宏定义是预处理命令的一种，它允许用一个标识符来表示一个字符串。先看一个例子：#include &lt;stdio.h&gt;"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="C语言入门-预处理命令-C语言宏定义 · 马腾达的笔记本"><meta property="og:description" content="宏定义是预处理命令的一种，它允许用一个标识符来表示一个字符串。先看一个例子：#include &lt;stdio.h&gt;"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3437/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=code#notes">编程开发</a></div><div class="note-heading"><h1>C语言入门-预处理命令-C语言宏定义</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-06">2015-10-06</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 4 分钟</div></div><div class="prose text">宏定义是预处理命令的一种，它允许用一个标识符来表示一个字符串。先看一个例子：<pre><code>#include &lt;stdio.h&gt;
+
+#define N 100
+
+int main(){
+    int sum = 20 + N;
+    printf("%d\n", sum);
+    return 0;
+}</code></pre>运行结果：
+120
+
+从运行结果可以看出，语句<code>int sum = 20 + N;</code>中的<code>N</code>被<code>100</code>代替了。
+
+<code>#define N 100</code>就是宏定义，<code>N</code>为宏名，<code>100</code>是宏的内容。在编译预处理时，对程序中所有出现的“宏名”，都用宏定义中的字符串去代换，这称为“宏代换”或“宏展开”。
+
+宏定义是由源程序中的宏定义命令<code>#define</code>完成的，宏代换是由预处理程序完成的。
+
+宏定义的一般形式为：
+#define  宏名  字符串
+<code>#</code>表示这是一条预处理命令，所有的预处理命令都以#开头。<code>define</code>是预处理命令。<code>宏名</code>是标识符的一种，命名规则和标识符相同。<code>字符串</code>可以是常数、表达式等。<blockquote>这里所说的字符串是一般意义上的字符序列，不要和C语言中的字符串等同，它不需要双引号。</blockquote>程序中反复使用的表达式就可以使用宏定义，例如：<pre><code>#define M (n*n+3*n)</code></pre>它的作用是指定标识符<code>M</code>来代替表达式<code>(y*y+3*y)</code>。在编写源程序时，所有的(y*y+3*y)都可由M代替，而对源程序编译时，将先由预处理程序进行宏代换，即用(y*y+3*y)表达式去替换所有的宏名M，然后再进行编译。
+
+将上面的例子补充完整：<pre><code>#include &lt;stdio.h&gt;
+
+#define M (n*n+3*n)
+
+int main(){
+    int sum, n;
+    printf("Input a number: ");
+    scanf("%d", &amp;n);
+    sum = 3*M+4*M+5*M;
+    printf("sum=%d\n", n);
+    return 0;
+}</code></pre>运行结果：
+Input a number: 100↙
+sum=100
+
+上面的程序中首先进行宏定义，定义M来替代表达式(n*n+3*n)，在<code>sum=3*M+4*M+5*M</code>中作了宏调用。在预处理时经宏展开后该语句变为：<pre><code>sum=3*(n*n+3*n)+4*(n*n+3*n)+5*(n*n+3*n);</code></pre>需要注意的是，在宏定义中表达式<code>(n*n+3*n)</code>两边的括号不能少，否则会发生错误。如当作以下定义后：<pre><code>#difine M n*n+3*n</code></pre>在宏展开时将得到下述语句：<pre><code>s=3*n*n+3*n+4*n*n+3*n+5*n*n+3*n;</code></pre>这相当于：
+
+3n<sup>2</sup>+3n+4n<sup>2</sup>+3n+5n<sup>2</sup>+3n
+
+这显然是不正确的。所以进行宏定义时要注意，应该保证在宏代换之后不发生错误。<h4 id="sec-1">对宏定义的几点说明</h4>1) 宏定义是用宏名来表示一个字符串，在宏展开时又以该字符串取代宏名，这只是一种简单的替换。字符串中可以含任何字符，可以是常数，也可以是表达式，预处理程序对它不作任何检查，如有错误，只能在编译已被宏展开后的源程序时发现。
+
+2) 宏定义不是说明或语句，在行末不必加分号，如加上分号则连分号也一起替换。
+
+3) 宏定义必须写在函数之外，其作用域为宏定义命令起到源程序结束。如要终止其作用域可使用<code>#undef</code>命令。例如：<pre><code>#define PI 3.14159
+
+int main(){
+    // Code
+    return 0;
+}
+
+#undef PI
+
+void func(){
+    // Code
+}</code></pre>表示PI只在main函数中有效，在func中无效。
+
+4) 宏名在源程序中若用引号括起来，则预处理程序不对其作宏代换，例如：<pre><code>#include &lt;stdio.h&gt;
+#define OK 100
+int main(){
+    printf("OK\n");
+    return 0;
+}</code></pre>运行结果：
+OK
+
+该例中定义宏名OK表示100，但在 printf 语句中 OK 被引号括起来，因此不作宏代换，而作为字符串处理。
+
+5) 宏定义允许嵌套，在宏定义的字符串中可以使用已经定义的宏名，在宏展开时由预处理程序层层代换。例如：<pre><code>#define PI 3.1415926
+#define S PI*y*y    /* PI是已定义的宏名*/</code></pre>对语句：<pre><code>printf("%f", S);</code></pre>在宏代换后变为：<pre><code>printf("%f", 3.1415926*y*y);</code></pre>6) 习惯上宏名用大写字母表示，以便于与变量区别。但也允许用小写字母。
+
+7) 可用宏定义表示数据类型，使书写方便。例如：<pre><code>#define UINT unsigned int</code></pre>在程序中可用UINT作变量说明：<pre><code>UINT a, b;</code></pre>应注意用宏定义表示数据类型和用typedef定义数据说明符的区别。宏定义只是简单的字符串代换，是在预处理完成的，而typedef是在编译时处理的，它不是作简单的代换，而是对类型说明符重新命名。被命名的标识符具有类型定义说明的功能。
+
+请看下面的例子：<pre><code>#define PIN1 int *
+typedef (int *) PIN2;</code></pre>从形式上看这两者相似， 但在实际使用中却不相同。
+
+下面用PIN1，PIN2说明变量时就可以看出它们的区别：<pre><code>PIN1 a,b;</code></pre>在宏代换后变成：<pre><code>int *a,b;</code></pre>表示a是指向整型的指针变量，而b是整型变量。然而：<pre><code>PIN2 a,b;</code></pre>表示a、b都是指向整型的指针变量。因为PIN2是一个类型说明符。由这个例子可见，宏定义虽然也可表示数据类型， 但毕竟是作字符代换。在使用时要分外小心，以避出错。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3440/"><small>较新一篇</small><span>C语言入门-预处理命令-C语言带参数宏定义</span></a><a href="../3435/"><small>较早一篇</small><span>C语言入门-预处理命令-C语言预处理概述以及文件包含命令</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../3435/">C语言入门-预处理命令-C语言预处理概述以及文件包含命令</a><a href="../3440/">C语言入门-预处理命令-C语言带参数宏定义</a><a href="../3433/">C语言入门-C语言函数-对C语言函数的总结</a><a href="../3442/">C语言入门-预处理命令-C语言带参宏定义和函数的区别</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

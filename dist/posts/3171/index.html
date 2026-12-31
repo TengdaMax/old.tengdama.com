@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>VI中的多行删除与复制 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="VI中的多行删除与复制  法一："><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="VI中的多行删除与复制 · 马腾达的笔记本"><meta property="og:description" content="VI中的多行删除与复制  法一："><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3171/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=tools#notes">工具与杂记</a></div><div class="note-heading"><h1>VI中的多行删除与复制</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-06">2015-10-06</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 3 分钟</div></div><div class="prose text"><p>VI中的多行删除与复制
+法一：
+单行删除，：1（待删除行）d
+多行删除 ，：1,10d
+法二：
+光标所在行，dd
+光标所在行以下的N行，Ndd
+方法1：
+光标放到第6行，
+输入：2yy
+光标放到第9行，
+输入：p
+此方法适合复制少量行文本的情况，复制第6行（包括）下面的2行数据，放到第9行下面。
+方法2：
+命令行模式下输入
+6,9 co 12
+复制第6行到第9行之间的内容到第12行后面。
+方法3：
+有时候不想费劲看多少行或复制大量行时，可以使用标签来替代
+光标移到起始行，输入ma
+光标移到结束行，输入mb
+光标移到粘贴行，输入mc
+然后 :'a,'b co 'c 把 co 改成 m 就成剪切了
+要删除多行的话，可以用 ：5, 9 de</p><p>VIM常用命令
+常用命令</p><p>1) 光标命令
+k,j,h,l---上下左右光标移动命令，虽然可以在Linux中使用键盘右边的四个光标键， 但是记住这四个命令还有非常有用的，也就是右手在键盘上放置的位置部分
+nG ----n为行数，该命令立即使光标跳到指定行。
+Ctrl+G-----光标所在位置的行数和列数报告
+w,b------使光标向前或向后跳过一个单词
+2) 编辑命令
+i,a,r -------在光标的前,后,上方插入字符命令(i=insert,a=append,r=replace)
+cw,dw------ 改变(置换)/删除光标所在处的单词的命令 (c=change,d=delete)
+x,d$,dd -----删除一个字符，光标所在处到行尾的所有字符，和整行的命令
+3) 查找命令
+/string, ?string-----从光标所在处向后/向前查找相应的字符串的命令
+4)拷贝复制命令
+yy,p -----拷贝一行到剪贴板/取出剪贴板中内容的命令</p><p>常见问题及应用技巧
+1) 在一个新文件中读/etc/passwd中的内容，取出用户名部分
+vi file
+:r /etc/passwd 在打开的文件file中光标所在处读入/etc/passwd
+:%s/:.*//g 删除/etc/passwd中用户名后面的从冒号开始直到行尾的所有部分
+:3r /etc/passwd 这是在指定的行号后面读入文件内容
+另外一种方法删掉文件中所有的空行及以#开始的注释行
+#cat squid.conf.default | grep -v '^$' | grep -v '^#'</p><p>2) 在打开一个文件编辑后才知道登录的用户对该文件没有写权，不能存盘
+vi file
+:w /tmp/1 既然没法存盘，不想放弃所做的所有修改，先临时存到/tmp/1
+:20,59w /tmp/1 或者仅仅把第20到59行之间的内容存盘成文件/tmp/1
+3) 用VI编辑一个文件，但需要删除大段大段的内容
+vi file
+Ctrl+G 把光标移到需要删除的行的处按ctrl+G显示行号，再到结尾处再按Ctrl+G.
+:23,1045d 假定两次行号为23和1045，则把这几间的内容全删除</p><p>也可以在开始和结束两行中用ma,mb命令标记后用:'a,'bd删除.
+4) 在整个文件或某几行中在行首或行尾加一些字符串
+vi file
+:3,$s/^/some string / 在文件的第一行至最后一行的行首前插入some string
+:%s/$/ some string/g 在整个文件每一行的行尾添加 some string</p><p>:%s/string1/string2/g 在整个文件中替换string1成string2
+:3,7s/string1/string2/ 仅替换文件中的第三到七行中的string1成string2</p><p>Note: s为substitute,%表示所有行,g表示global</p><p>5) 同时编辑两个文件,在两个文件中拷贝剪贴文本
+vi file1 file2
+yy 同时打开两个文件,在文件1的光标所在处拷贝所在行
+:n 切换到文件2 (n=next)
+p 在文件2的光标所在处粘贴所拷贝的行
+:N 切换回文件1
+6) 替换文件中的路径</p><p>:%s#/usr/bin#/bin#g 把文件中所有路径/usr/bin换成/bin
+或者用
+:%s//usr/bin//bin/g 在'/'前用符号指出'/'是真的单个字符'/'
+7) 用 vi 多行注释
+如果要给多行程序作注释，一个笨办法就是 插入 # ，然后用 j 跳到下一行用 . 命令，重复上个命令。如果要注释几百行，这样的方法恐怕太愚蠢了。一个聪明的办法是：
+:.,+499 s/^/#/g
+若需全文的行首插入可用以下命令
+:%s/^/#/g</p></div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3173/"><small>较新一篇</small><span>vi-vim-删除以及其它命令</span></a><a href="../3169/"><small>较早一篇</small><span>配置VIM语法高亮及自动缩进</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../3173/">vi-vim-删除以及其它命令</a><a href="../3169/">配置VIM语法高亮及自动缩进</a><a href="../3175/">vim-手记-语法高亮</a><a href="../3167/">vi中的替换</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

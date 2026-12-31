@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>dynamic_cast, RTTI， 整理 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="主要是参考下图，了解内存布局，然后写个实例程序就差不多明白了，但是需要熟悉指针转换。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="dynamic_cast, RTTI， 整理 · 马腾达的笔记本"><meta property="og:description" content="主要是参考下图，了解内存布局，然后写个实例程序就差不多明白了，但是需要熟悉指针转换。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3751/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=code#notes">编程开发</a></div><div class="note-heading"><h1>dynamic_cast, RTTI， 整理</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-07">2015-10-07</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 2 分钟</div></div><div class="prose text">主要是参考下图，了解内存布局，然后写个实例程序就差不多明白了，但是需要熟悉指针转换。
+
+1) 只有多态类才有RTTI信息，dynamic_cast正是运用RTTI进行转换，属于运行时类型检查。
+
+2) dynamic_cast判断两个指针是否能转换时，用RTTI可以知道当前实际对象，然后遍历自己所有的父类，看是否有与目标类型一致的，如果有就可以进行转换。
+
+3) dynamic_cast是安全的，可以通过检查返回值或异常捕捉来判断是否转成功。其中检查返回值用于指针转换，异常捕捉用于引用转换。
+
+4) 补充一点，与static_cast不同，即使两个类没有直接继承关系，但是只要在一个类层次结构中，就有可能指向同一个对象，也就可以进行dynamic_cast。以下图为例，C继承自A，B。A, B指针就可以进行dynamic_cast，并可能成功。
+
+C * pc = new C;
+A* pa = pc;
+B* pb = pc;
+
+pb = dynamic_cast&lt;B*&gt;(pa); // 可以成功进行转换，因为二者指向的都是C对象。
+
+<span class="absent">原图未存档</span>
+
+下面的例子主要是关于RTTI的，打印出一个对象和她所有父类的运行时信息，这里的运行时信息主要是类的名字。<pre><code>#include "iostream"
+#include "string" 
+#include &lt;typeinfo&gt;
+using namespace std;
+
+
+class Zero
+{
+public:
+    virtual void f111() { }
+};
+
+class Base : public Zero
+{
+public:
+    virtual void f() { }
+};
+
+class Deri1234567890ve : public Base
+{
+};
+
+typedef unsigned long DWORD;
+
+struct PMD
+{
+    int mdisp;  //member displacement
+    int pdisp;  //vbtable displacement
+    int vdisp;  //displacement inside vbtable
+};
+
+struct RTTIBaseClassDescriptor
+{
+    struct TypeDescriptor* pTypeDescriptor; //type descriptor of the class
+    DWORD numContainedBases; //number of nested classes following in the Base Class Array
+    struct PMD where;        //pointer-to-member displacement info
+    DWORD attributes;        //flags, usually 0
+};
+
+
+struct TypeDescriptor
+{
+    DWORD ptrToVTable;
+    DWORD spare;
+    char name[ ];
+};
+
+struct RTTIClassHierarchyDescriptor
+{
+    DWORD signature;      //always zero?
+    DWORD attributes;     //bit 0 set = multiple inheritance, bit 1 set = virtual inheritance
+    DWORD numBaseClasses; //number of classes in pBaseClassArray
+    struct RTTIBaseClassArray* pBaseClassArray;
+};
+
+struct RTTICompleteObjectLocator
+
+{
+
+    DWORD signature; //always zero ?
+
+    DWORD offset;    //offset of this vtable in the complete class
+
+    DWORD cdOffset;  //constructor displacement offset
+
+    struct TypeDescriptor* pTypeDescriptor; //TypeDescriptor of the complete class
+
+    //int * ptr;
+    struct RTTIClassHierarchyDescriptor* pClassDescriptor; //describes inheritance hierarchy
+
+};
+
+
+
+
+int main()
+{
+    /*Base *pderive = new Deri1234567890ve();
+    int **ptr = (int **)(&amp;pderive);
+    int *ptable = (int *)(*(int *)(*ptr)); 
+    int * rtti = ptable -1;
+
+    RTTICompleteObjectLocator * RIIT_locator =   (RTTICompleteObjectLocator *)( *(int*)rtti);
+    cout&lt;&lt;RIIT_locator-&gt;pTypeDescriptor-&gt;name&lt;&lt;endl;*/
+
+
+    Base *pderive = new Deri1234567890ve();
+    int *ptable = (int*)*(int*)pderive;
+    int * rtti = ptable -1;
+
+    // 显示当前类的名字“。。Deri1234567890ve。。”
+    RTTICompleteObjectLocator * RIIT_locator =   (RTTICompleteObjectLocator *)( *(int*)rtti);
+    cout&lt;&lt;RIIT_locator-&gt;pTypeDescriptor-&gt;name&lt;&lt;endl;
+
+    // 显示自己和所有父类的名字
+    int * p1 = (int*)(RIIT_locator-&gt;pClassDescriptor-&gt;pBaseClassArray);
+    int * p2 = (int*)*(p1+2);
+    TypeDescriptor* pDesc = (TypeDescriptor*)(*p2);
+    cout&lt;&lt;"One of Base Classes: "&lt;&lt;pDesc-&gt;name&lt;&lt;endl;
+
+    p1 = (int*)(RIIT_locator-&gt;pClassDescriptor-&gt;pBaseClassArray);
+    p2 = (int*)*(p1 + 1);
+    pDesc = (TypeDescriptor*)(*p2);
+    cout&lt;&lt;"One of Base Classes: "&lt;&lt;pDesc-&gt;name&lt;&lt;endl;
+
+    p1 = (int*)(RIIT_locator-&gt;pClassDescriptor-&gt;pBaseClassArray);
+    p2 = (int*)*(p1);
+    pDesc = (TypeDescriptor*)(*p2);
+    cout&lt;&lt;"One of Base Classes: "&lt;&lt;pDesc-&gt;name&lt;&lt;endl;
+}</code></pre></div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3753/"><small>较新一篇</small><span>VC++逆向：类、方法和 RTTI(全英文)</span></a><a href="../3749/"><small>较早一篇</small><span>C++ dynamic_cast实现原理</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../3753/">VC++逆向：类、方法和 RTTI(全英文)</a><a href="../3749/">C++ dynamic_cast实现原理</a><a href="../3755/">C++入门-运算符重载-C++运算符重载的概念和语法</a><a href="../3746/">C++中RTTI机制剖析</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

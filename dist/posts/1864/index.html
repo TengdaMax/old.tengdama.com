@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>CentOS 6.4安装配置LNMP服务器(Nginx+PHP+MySQL) · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="1、配置防火墙，开启80端口、3306端口"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="CentOS 6.4安装配置LNMP服务器(Nginx+PHP+MySQL) · 马腾达的笔记本"><meta property="og:description" content="1、配置防火墙，开启80端口、3306端口"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/1864/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=web#notes">网站服务</a></div><div class="note-heading"><h1>CentOS 6.4安装配置LNMP服务器(Nginx+PHP+MySQL)</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-24">2015-08-24</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 5 分钟</div></div><div class="prose text"><p><strong>准备篇
+</strong></p><p>1、配置防火墙，开启80端口、3306端口
+vi /etc/sysconfig/iptables
+-A INPUT -m state --state NEW -m tcp -p tcp --dport 80 -j ACCEPT #允许80端口通过防火墙
+-A INPUT -m state --state NEW -m tcp -p tcp --dport 3306 -j ACCEPT #允许3306端口通过防火墙</p><p>备注：很多网友把这两条规则添加到防火墙配置的最后一行，导致防火墙启动失败，</p><p>正确的应该是添加到默认的22端口这条规则的下面</p><p>如下所示：
+################################ 添加好之后防火墙规则如下所示################################
+# Firewall configuration written by system-config-firewall
+# Manual customization of this file is not recommended.
+*filter
+:INPUT ACCEPT [0:0]
+:FORWARD ACCEPT [0:0]
+:OUTPUT ACCEPT [0:0]
+-A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
+-A INPUT -p icmp -j ACCEPT
+-A INPUT -i lo -j ACCEPT
+-A INPUT -m state --state NEW -m tcp -p tcp --dport 22 -j ACCEPT
+-A INPUT -m state --state NEW -m tcp -p tcp --dport 80 -j ACCEPT
+-A INPUT -m state --state NEW -m tcp -p tcp --dport 3306 -j ACCEPT
+-A INPUT -j REJECT --reject-with icmp-host-prohibited
+-A FORWARD -j REJECT --reject-with icmp-host-prohibited
+COMMIT
+#######################################################################################
+/etc/init.d/iptables restart #最后重启防火墙使配置生效</p><p>2、关闭SELINUX
+vi /etc/selinux/config
+#SELINUX=enforcing #注释掉
+#SELINUXTYPE=targeted #注释掉
+SELINUX=disabled #增加
+:wq #保存退出
+shutdown -r now #重启系统</p><p>3、安装第三方yum源</p><p>yum install wget #安装下载工具</p><p>wget <a href="http://www.atomicorp.com/installers/atomic.sh" rel="noopener noreferrer nofollow" target="_blank">http://www.atomicorp.com/installers/atomic.sh</a>  #下载</p><p>sh ./atomic.sh #安装</p><p>yum check-update #更新yum源</p><p><strong>安装篇</strong></p><p>一、安装nginx</p><p>yum remove httpd* php* #删除系统自带的软件包</p><p>yum install nginx #安装nginx 根据提示输入y进行安装</p><p>chkconfig nginx on #设置nginx开机启动</p><p>service nginx start #启动nginx</p><p>二、安装MySQL</p><p>1、安装MySQL</p><p>yum install mysql mysql-server #输入Y即可自动安装,直到安装完成</p><p>/etc/init.d/mysqld start #启动MySQL</p><p>chkconfig mysqld on #设为开机启动</p><p>cp /usr/share/mysql/my-medium.cnf /etc/my.cnf #拷贝配置文件（注意：如果/etc目录下面默认有一个my.cnf，直接覆盖即可）</p><p>2、为root账户设置密码</p><p>mysql_secure_installation</p><p>#回车，根据提示输入Y，输入2次密码，回车，根据提示一路输入Y，最后出现：Thanks for using MySQL!</p><p>MySql密码设置完成，重新启动 MySQL：</p><p>/etc/init.d/mysqld restart #重启</p><p>/etc/init.d/mysqld stop #停止</p><p>/etc/init.d/mysqld start #启动</p><p>三、安装PHP5</p><p>1、安装PHP5</p><p>yum install php php-fpm #根据提示输入Y直到安装完成</p><p>2、安装PHP组件，使 PHP5 支持 MySQL</p><p>yum install php-mysql php-gd libjpeg* php-imap php-ldap php-odbc php-pear php-xml php-xmlrpc php-mbstring php-mcrypt php-bcmath php-mhash libmcrypt</p><p>#这里选择以上安装包进行安装，根据提示输入Y回车</p><p>chkconfig php-fpm on #设置php-fpm开机启动</p><p>/etc/init.d/php-fpm start #启动php-fpm</p><p><strong>配置篇</strong></p><p>一、配置nginx支持php
+cp /etc/nginx/nginx.conf /etc/nginx/nginx.confbak#备份原有配置文件
+vi /etc/nginx/nginx.conf #编辑
+user nginx nginx; #修改nginx运行账号为：nginx组的nginx用户
+:wq #保存退出
+cp /etc/nginx/conf.d/default.conf /etc/nginx/conf.d/default.confbak #备份原有配置文件
+vi /etc/nginx/conf.d/default.conf #编辑</p><p>index index.php index.html index.htm; #增加index.php</p><p># pass the PHP scripts to FastCGI server listening on 127.0.0.1:9000
+#
+location ~ \.php$ {
+root html;
+fastcgi_pass 127.0.0.1:9000;
+fastcgi_index index.php;
+fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+include fastcgi_params;
+}
+#取消FastCGI server部分location的注释,并要注意fastcgi_param行的参数,改为$document_root$fastcgi_script_name,或者使用绝对路径
+service nginx restart #重启nginx</p><p>二、php配置
+vi /etc/php.ini #编辑
+date.timezone = PRC #在946行 把前面的分号去掉，改为date.timezone = PRC
+disable_functions =</p><p>passthru,exec,system,chroot,scandir,chgrp,chown,shell_exec,proc_open,proc_get_status,ini_alter,ini_alter,ini_restore,dl,ope</p><p>nlog,syslog,readlink,symlink,popepassthru,stream_socket_server,escapeshellcmd,dll,popen,disk_free_space,checkdnsrr,checkdns</p><p>rr,getservbyname,getservbyport,disk_total_space,posix_ctermid,posix_get_last_error,posix_getcwd,</p><p>posix_getegid,posix_geteuid,posix_getgid,</p><p>posix_getgrgid,posix_getgrnam,posix_getgroups,posix_getlogin,posix_getpgid,posix_getpgrp,posix_getpid,</p><p>posix_getppid,posix_getpwnam,posix_getpwuid, posix_getrlimit, posix_getsid,posix_getuid,posix_isatty,</p><p>posix_kill,posix_mkfifo,posix_setegid,posix_seteuid,posix_setgid,</p><p>posix_setpgid,posix_setsid,posix_setuid,posix_strerror,posix_times,posix_ttyname,posix_uname
+#在386行 列出PHP可以禁用的函数，如果某些程序需要用到这个函数，可以删除，取消禁用。
+expose_php = Off #在432行 禁止显示php版本的信息
+magic_quotes_gpc = On #在745行 打开magic_quotes_gpc来防止SQL注入
+short_open_tag = ON #在229行支持php短标签
+open_basedir = .:/tmp/ #在380行 设置表示允许访问当前目录(即PHP脚本文件所在之目录)和/tmp/目录,可以防止php木马跨站,如果改了之后安装程序有问题(例如：织梦内容管理系统)，可以注销此行，或者直接写上程序的目录/data/www.osyunwei.com/:/tmp/
+:wq! #保存退出</p><p>三、配置php-fpm
+cp /etc/php-fpm.d/www.conf /etc/php-fpm.d/www.confbak #备份原有配置文件
+vi /etc/php-fpm.d/www.conf #编辑
+user = nginx #修改用户为nginx
+group = nginx #修改组为nginx
+:wq #保存退出</p><p><strong>测试篇</strong></p><p>cd /usr/share/nginx/html</p><p>vi index.php #添加以下代码
+&lt;?php
+phpinfo();
+?&gt;</p><p>:wq! #保存退出</p><p>chown nginx.nginx /usr/share/nginx/html -R #设置权限</p><p>service nginx restart #重启nginx</p><p>service php-fpm restart #重启php-fpm</p><p>在客户端浏览器输入服务器IP地址，可以看到相关的配置信息！</p><p>说明lnmp配置成功！</p><p><strong>至此，CnetOS 6.4安装配置LNMP（Nginx+PHP+MySQL）教程完成。</strong></p><p><strong>注：我做完了之后php-fpm重启报错，虽然访问没问题，但是我还是查了一下</strong></p><p><strong>Starting php-fpm: [12-Sep-2013 08:22:36] NOTICE: PHP message: PHP Warning:  PHP Startup: Unable to load dynamic library '/usr/lib64/php/modules/module.so' - /usr/lib64/php/modules/module.so: cannot open shared object file: No such file or directory in Unknown on line 0</strong></p><p>把</p><p>[root@www html]# vi /etc/php.d/mcrypt.ini
+extension=module.so</p><p>改成</p><p>; Enable mcrypt extension module
+extension=mcrypt.so</p><p>就不报错了</p><p>如果系统里没有mcrypt.so,那就去下载一个</p><h4 id="sec-1">for CentOS 6.x x86:</h4><pre><code># wget http://packages.sw.be/rpmforge-release/rpmforge-release-0.5.2-2.el6.rf.i686.rpm
+# rpm -ivh rpmforge-release-0.5.2-2.el6.rf.i686.rpm
+# wget http://dl.fedoraproject.org/pub/epel/6/i386/epel-release-6-8.noarch.rpm
+# rpm -ivh epel-release-6-8.noarch.rpm</code></pre><p>然后就用yum安装</p><pre><code>yum install php-mcrypt</code></pre><p>还有一个报错</p><p>Starting php-fpm: [12-Sep-2013 08:23:23] NOTICE: PHP message: PHP Warning:  Directive 'magic_quotes_gpc' is deprecated in PHP 5.3 and greater in Unknown on line 0</p><p>去<a href="http://www.ihacklog.com/l.php?url=php.net/manual/en/info.configuration.php" rel="noopener noreferrer nofollow" target="_blank">官方</a>看了下，用红色的block特别注明了，php5.3已经不推荐使用这个东东了，在 PHP6 中已经将其废弃：</p><blockquote>magic_quotes_gpc boolean
+Warning
+This feature has been DEPRECATED as of PHP 5.3.0 and REMOVED as of PHP 6.0.0. Relying on this feature is highly discouraged.</blockquote><p>magic_quotes_gpc=on 的配置下，插入数据时，Magic quotes 会自动将数据转义。 可以从一定程度上，让初学者带离脚本的安全风险。例如在没有任何保护措施的代码下，开启了 Magic quotes 后会少很多的风险，例如注入问题。以前看一些安全方面的文章，入侵者总是喜欢选择magic_quotes_gpc=off的站下手，如果看到其 magic_quotes_gpc=on ，估计就不会弄这个站了。
+那么官方为什么要废除这个东东呢？搜索了一下，看到一个写得相当详细和全面的帖子，下面将其中提到的几个原因帖出：
+<strong>为什么不使用 Magic quotes</strong></p><p><strong>可移植性</strong>
+无论此功能是否开启，它都会影响脚本的可移植性，因为它影响我们后续过滤数据的操作。</p><p><strong>性能问题</strong>
+在获取所有的外部数据之前都会被转义，这无疑会增加运行时的花销（而且并不是所有的数据都需要转义）。</p><p><strong>造成困惑</strong>
+正如上述所言，并非所有的数据都需要被转义。有可能出现的一种情况，就是当你为了获取未被转义的数据，而“疯狂的”使用 stripslashes 函数。</p><p>所以，</p><p>把这个注释或者改成off</p><p>[root@www html]# vi /etc/php.ini</p><p>;magic_quotes_gpc = On</p><p>[root@www html]# service php-fpm restart
+Stopping php-fpm:                                          [  OK  ]
+Starting php-fpm:                                          [  OK  ]
+[root@www html]#</p><p>至此，lnmp全部搭完</p><p>本文出自 “<a href="http://5323197.blog.51cto.com/" rel="noopener noreferrer nofollow" target="_blank">菜鸟玩运维</a>” 博客，请务必保留此出处<a href="http://5323197.blog.51cto.com/5313197/1295151" rel="noopener noreferrer nofollow" target="_blank">http://5323197.blog.51cto.com/5313197/1295151</a></p></div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../1866/"><small>较新一篇</small><span>centos6.x下yum安装nginx、php-fpm</span></a><a href="../1855/"><small>较早一篇</small><span>VPS搬家攻略：更换VPS需注意的事项与要点</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../1866/">centos6.x下yum安装nginx、php-fpm</a><a href="../1874/">Linode VPS 上 CentOS 6 安装 LAMP + phpMyAdmin 记录</a><a href="../1876/">CentOS 7 / RHEL 7 上安装 LAMP + phpMyAdmin</a><a href="../1847/">lighttpd和nginx对比</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

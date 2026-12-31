@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>linux下挂载（mount）光盘镜像文件、移动硬盘、U盘、Windows和NFS网络共享 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="1.-t vfstype指定文件系统的类型，通常不必指定。mount会自动选择正确的类型。常用类型有："><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="linux下挂载（mount）光盘镜像文件、移动硬盘、U盘、Windows和NFS网络共享 · 马腾达的笔记本"><meta property="og:description" content="1.-t vfstype指定文件系统的类型，通常不必指定。mount会自动选择正确的类型。常用类型有："><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/1646/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=windows#notes">Windows</a></div><div class="note-heading"><h1>linux下挂载（mount）光盘镜像文件、移动硬盘、U盘、Windows和NFS网络共享</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-16">2015-08-16</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 5 分钟</div></div><div class="prose text"><h2 id="sec-1">挂接命令(mount)</h2><h2 id="sec-2">命令格式：</h2><strong>mount [-t vfstype] [-o options] device dir</strong>
+
+其中：
+
+1.-t vfstype指定文件系统的类型，通常不必指定。mount会自动选择正确的类型。常用类型有：
+
+光盘或光盘镜像：iso9660
+
+DOS fat16文件系统：msdos
+
+Windows 9x fat32文件系统：vfat
+
+Windows NT ntfs文件系统：ntfs
+
+Mount Windows文件网络共享：smbfs
+
+UNIX(LINUX)文件网络共享：nfs
+
+2.-o options主要用来描述设备或档案的挂接方式。常用的参数有：
+
+loop：用来把一个文件当成硬盘分区挂接上系统
+
+ro：采用只读方式挂接设备
+
+rw：采用读写方式挂接设备
+
+iocharset：指定访问文件系统所用字符集
+
+3.device要挂接(mount)的设备。
+
+4.dir设备在系统上的挂接点(mount point)。<h2 id="sec-3">挂接光盘镜像文件</h2>在Windows下许多人都习惯把软件和资料做成光盘镜像文件通过虚拟光驱来使用。linux系统下制作和使用光盘镜像比Windows系统更方便，不必借用任何第三方软件包。
+
+1、从光盘制作光盘镜像文件。将光盘放入光驱，执行下面的命令。
+
+#<strong>cp /dev/cdrom /home/sunky/mydisk.iso</strong>或
+
+#<strong>dd if=/dev/cdrom f=/home/sunky/mydisk.iso</strong>
+
+注：执行上面的任何一条命令都可将当前光驱里的光盘制作成光盘镜像文件/home/sunky/mydisk.iso
+
+2、将文件和目录制作成光盘镜像文件，执行下面的命令。
+
+#<strong>mkisofs -r -J -V mydisk -o /home/sunky/mydisk.iso /home/sunky/ mydir</strong>
+
+注：这条命令将/home/sunky/mydir目录下所有的目录和文件制作成光盘镜像文件<strong>/home/sunky/mydisk.iso</strong>，光盘卷标为：mydisk
+
+3、光盘镜像文件的挂接(mount)
+
+#<strong>mkdir /mnt/vcdrom</strong>
+
+注：建立一个目录用来作挂接点(mount point)
+
+#<strong>mount -o loop -t iso9660 /home/sunky/mydisk.iso /mnt/vcdrom</strong>
+
+注：使用/mnt/vcdrom就可以访问盘镜像文件mydisk.iso里的所有文件了。<h2 id="sec-4">挂接移动硬盘</h2>对linux系统而言，USB接口的移动硬盘是当作SCSI设备对待的。插入移动硬盘之前，应先用fdisk–l或more /proc/partitions查看系统的硬盘和硬盘分区情况。
+
+<strong>[root at pldyrouter /]# fdisk -l</strong>
+
+在这里可以清楚地看到系统有一块SCSI硬盘/dev/sda和它的四个磁盘分区/dev/sda1 -- /dev/sda4, /dev/sda5是分区/dev/sda4的逻辑分区。接好移动硬盘后，再用fdisk–l或more /proc/partitions查看系统的硬盘和硬盘分区情况
+
+<strong>[root at pldyrouter /]# fdisk -l</strong>
+
+大家应该可以发现多了一个SCSI硬盘/dev/sdc和它的两个磁盘分区/dev/sdc1?、/dev/sdc2,其中/dev/sdc5是/dev/sdc2分区的逻辑分区。我们可以使用下面的命令挂接/dev/sdc1和/dev/sdc5。
+
+<strong>#mkdir -p /mnt/usbhd1</strong>
+
+<strong>#mkdir -p /mnt/usbhd2</strong>
+
+注：建立目录用来作挂接点(mount point)
+
+<strong>#mount -t ntfs /dev/sdc1 /mnt/usbhd1</strong>
+
+<strong>#mount -t vfat /dev/sdc5 /mnt/usbhd2</strong>
+
+注：对ntfs格式的磁盘分区应使用-t ntfs参数，对fat32格式的磁盘分区应使用-t vfat参数。若汉字文件名显示为乱码或不显示，可以使用下面的命令格式。
+
+<strong>#mount -t ntfs -o iocharset=cp936 /dev/sdc1 /mnt/usbhd1</strong>
+
+<strong>#mount -t vfat -o iocharset=cp936 /dev/sdc5 /mnt/usbhd2</strong>
+
+linux系统下使用fdisk分区命令和mkfs文件系统创建命令可以将移动硬盘的分区制作成linux系统所特有的ext2、ext3格式。这样，在linux下使用就更方便了。使用下面的命令直接挂接即可。
+
+<strong>#mount /dev/sdc1 /mnt/usbhd1</strong><h2 id="sec-5">挂接U盘</h2>和USB接口的移动硬盘一样对linux系统而言U盘也是当作SCSI设备对待的。使用方法和移动硬盘完全一样。插入U盘之前，应先用fdisk–l或more /proc/partitions查看系统的硬盘和硬盘分区情况。
+
+<strong>[root at pldyrouter root]# fdisk -l</strong>
+
+插入U盘后，再用fdisk–l或more /proc/partitions查看系统的硬盘和硬盘分区情况。
+
+<strong>[root at pldyrouter root]# fdisk -l</strong>
+
+系统多了一个SCSI硬盘/dev/sdd和一个磁盘分区/dev/sdd1,/dev/sdd1就是我们要挂接的U盘。
+
+<strong>#mkdir -p /mnt/usb</strong>
+
+注：建立一个目录用来作挂接点(mount point)
+
+<strong>#mount -t vfat /dev/sdd1 /mnt/usb</strong>
+
+注：现在可以通过/mnt/usb来访问U盘了,若汉字文件名显示为乱码或不显示，可以使用下面的命令。
+
+<strong>#mount -t vfat -o iocharset=cp936 /dev/sdd1 /mnt/usb</strong><h2 id="sec-6">挂接Windows文件共享</h2>Windows网络共享的核心是SMB/CIFS，在linux下要挂接(mount)windows的磁盘共享，就必须安装和使用samba软件包。现在流行的linux发行版绝大多数已经包含了samba软件包，如果安装linux系统时未安装samba请首先安装samba。当然也可以到
+
+www.samba.org网站下载......新的版本是3.0.10版。
+
+当windows系统共享设置好以后，就可以在linux客户端挂接(mount)了，具体操作如下：
+
+<strong># mkdir</strong><strong>–p /mnt/samba</strong>
+
+注：建立一个目录用来作挂接点(mount point)
+
+<strong># mount -t smbfs -o username=administrator,password=[口令已隐藏] //10.140.133.23/c$ /mnt/samba</strong>
+
+注：administrator和pldy123是ip地址为10.140.133.23 windows计算机的一个用户名和密码，c$是这台计算机的一个磁盘共享
+
+如此就可以在linux系统上通过/mnt/samba来访问windows系统磁盘上的文件了。以上操作在redhat as <a href="http://blog.itpub.net/16566331/..:;" rel="noopener noreferrer nofollow" target="_blank"><u><strong>server</strong></u></a> 3、redflag server 4.1、suse server 9以及windows NT 4.0、windows 2000、windows xp、windows 2003环境下测试通过。<h2 id="sec-7">挂接UNIX系统NFS文件共享</h2>类似于windows的网络共享，UNIX(Linux)系统也有自己的网络共享，那就是NFS(网络文件系统)，下面我们就以SUN Solaris2.8和REDHAT as server 3为例简单介绍一下在linux下如何mount nfs网络共享。
+
+在linux客户端挂接(mount)NFS磁盘共享之前，必须先配置好NFS服务端。
+
+1、Solaris系统NFS服务端配置方法如下：
+
+(1)修改/etc/dfs/dfstab,增加共享目录
+
+<strong>share -F nfs -o rw /export/home/sunky</strong>
+
+(2)启动nfs服务
+
+<strong># /etc/init.d/nfs.server start</strong>
+
+(3)NFS服务启动以后，也可以使用下面的命令增加新的共享
+
+<strong># share /export/home/sunky1</strong>
+
+<strong># share /export/home/sunky2</strong>
+
+注：/export/home/sunky和/export/home/sunky1是准备共享的目录
+
+2、linux系统NFS服务端配置方法如下：
+
+(1)修改/etc/exports,增加共享目录
+
+<strong>/export/home/sunky 10.140.133.23(rw)</strong>
+
+<strong>/export/home/sunky1 *(rw)</strong>
+
+<strong>/export/home/sunky2 linux-client(rw)</strong>
+
+注：/export/home/目录下的sunky、sunky1、sunky2是准备共享的目录，10.140.133.23、*、linux- client是被允许挂接此共享linux客户机的IP地址或主机名。如果要使用主机名linux-client必须在服务端主机/etc/hosts文件里增加linux-client主机ip定义。格式如下：10.140.133.23 linux-client
+
+(2)启动与停止NFS服务
+
+<strong>/etc/rc.d/init.d/portmap start (</strong><strong>在REDHAT中PORTMAP是默认启动的)</strong>
+
+<strong>/etc/rc.d/init.d/nfs start</strong><strong>启动NFS服务</strong>
+
+<strong>/etc/rc.d/init.d/nfs stop</strong><strong>停止NFS服务</strong>
+
+注：若修改/etc/export文件增加新的共享，应先停止NFS服务，再启动NFS服务方能使新增加的共享起作用。使用命令exportfs -rv也可以达到同样的效果。
+
+3、linux客户端挂接(mount)其他linux系统或UNIX系统的NFS共享
+
+<strong># mkdir</strong><strong>–p /mnt/nfs</strong>
+
+注：建立一个目录用来作挂接点(mount point)
+
+<strong>#mount -t nfs -o rw 10.140.133.9:/export/home/sunky /mnt/nfs</strong>
+
+注：这里我们假设10.140.133.9是NFS服务端的主机IP地址，当然这里也可以使用主机名，但必须在本机/etc/hosts文件里增加服务端ip定义。/export/home/sunky为服务端共享的目录。
+
+如此就可以在linux客户端通过/mnt/nfs来访问其它linux系统或UNIX系统以NFS方式共享出来的文件了。以上操作在redhat as server 3、redflag server4.1、suse server 9以及Solaris 7、Solaris 8、Solaris 9 for x86&amp;sparc环境下测试通过。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../1648/"><small>较新一篇</small><span>环境变量文件介绍</span></a><a href="../1644/"><small>较早一篇</small><span>linux下挂载光盘</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">挂接命令(mount)</a><a class="toc-0" href="#sec-2">命令格式：</a><a class="toc-0" href="#sec-3">挂接光盘镜像文件</a><a class="toc-0" href="#sec-4">挂接移动硬盘</a><a class="toc-0" href="#sec-5">挂接U盘</a><a class="toc-0" href="#sec-6">挂接Windows文件共享</a><a class="toc-0" href="#sec-7">挂接UNIX系统NFS文件共享</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

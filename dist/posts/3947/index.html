@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>OpenSSL Outlook smime x509 证书 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="以下适合个人使用openssl genrsa -out ca.pem 1024"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="OpenSSL Outlook smime x509 证书 · 马腾达的笔记本"><meta property="og:description" content="以下适合个人使用openssl genrsa -out ca.pem 1024"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3947/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=network#notes">网络技术</a></div><div class="note-heading"><h1>OpenSSL Outlook smime x509 证书</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-21">2015-10-21</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 3 分钟</div></div><div class="prose text"><div><div><div><h2 id="sec-1">7.6. Outlook smime x509 证书</h2></div></div></div><div><div><div><div><h3 id="sec-2">7.6.1. 快速创建自签名证书</h3></div></div></div>以下适合个人使用<pre><code>openssl genrsa -out ca.pem 1024
+openssl req -new -out neo.csr -key ca.pem
+openssl x509 -req -in neo.csr -out neo.cer -signkey ca.pem -days 365
+openssl pkcs12 -export -clcerts -in neo.cer -inkey ca.pem -out neo.p12</code></pre>安装cer与p12两个证书，然后打开outlook测试<div><p><strong>Example 7.3. 快速创建自签名证书</strong></p><div><pre><code>				
+[root@localhost smime]# openssl genrsa -out ca/ca.pem 1024
+Generating RSA private key, 1024 bit long modulus
+...............++++++
+...................++++++
+e is 65537 (0x10001)
+
+[root@localhost smime]# openssl req -new -out ca/ca.csr -key ca/ca.pem
+You are about to be asked to enter information that will be incorporated
+into your certificate request.
+What you are about to enter is what is called a Distinguished Name or a DN.
+There are quite a few fields but you can leave some blank
+For some fields there will be a default value,
+If you enter '.', the field will be left blank.
+-----
+Country Name (2 letter code) [XX]:CN
+State or Province Name (full name) []:GD
+Locality Name (eg, city) [Default City]:SZ
+Organization Name (eg, company) [Default Company Ltd]:XXX Ltd
+Organizational Unit Name (eg, section) []:
+Common Name (eg, your name or your server's hostname) []:neo
+Email Address []:〔邮箱已隐藏〕
+
+Please enter the following 'extra' attributes
+to be sent with your certificate request
+A challenge password []:
+An optional company name []:
+
+[root@localhost smime]# openssl x509 -req -in ca/ca.csr -out ca/ca-cert.cer -signkey ca/ca.pem -days 365
+Signature ok
+subject=/C=CN/ST=GD/L=SZ/O=XXX Ltd/CN=neo/emailAddress=〔邮箱已隐藏〕
+Getting Private key
+
+[root@localhost smime]# openssl pkcs12 -export -clcerts -in ca/ca-cert.cer -inkey ca/ca.pem -out ca/ca.p12
+Enter Export Password:
+Verifying - Enter Export Password:
+				</code></pre>更便捷的方法<pre><code>openssl genrsa -out ca.pem 1024
+openssl req -new -out neo.csr -key ca.pem -subj  "/C=CN/ST=GD/L=SZ/O=Internet Widgits Pty Ltd/OU=IT/CN=neo/emailAddress=〔邮箱已隐藏〕"
+openssl x509 -req -in neo.csr -out neo.cer -signkey ca.pem -days 365
+openssl pkcs12 -export -in neo.cer -inkey ca.pem -out neo.p12 -name "neo"</code></pre></div></div></div><div><div><div><div><h3 id="sec-3">7.6.2. 企业或集团方案</h3></div></div></div><div><div><div><div><h4 id="sec-4">7.6.2.1. 证书环境</h4></div></div></div><pre><code>% mkdir keys
+% cd keys/</code></pre>建立空文件 index.txt 用来保存以后的证书信息，这是OpenSSL的证书数据库：<pre><code>touch  index.txt</code></pre>建立一个文件 serial 在文件中输入一个数字，做为以后颁发证书的序列号，颁发证书序列号就从你输入的数字开始递增：<pre><code>echo 01 &gt; serial</code></pre></div><div><div><div><div><h4 id="sec-5">7.6.2.2. 颁发CA证书</h4></div></div></div>首先创建CA根证书私钥文件，使用RSA格式，1024位：<pre><code>% openssl genrsa -des3 -out ca.key 1024</code></pre><div><p><strong>Example 7.4. 创建CA根证书</strong></p><pre><code>% openssl genrsa -des3 -out ca.key 1024
+Generating RSA private key, 1024 bit long modulus
+...........................++++++
+...........................................++++++
+e is 65537 (0x10001)
+Enter pass phrase for ca.key:
+Verifying - Enter pass phrase for ca.key:</code></pre></div><br>私钥在建立时需要输入一个密码用来保护私钥文件，私钥文件使用3DES加密; 也可以不进行加密，这样不安全，因为一旦ca证书遗失，别人就可以随意颁发用户证书：<pre><code>openssl genrsa -out ca.key 1024</code></pre>利用建立RSA私钥，为CA自己建立一个自签名的证书文件：<pre><code>openssl req -new -x509 -days 365 -key ca.key -out ca.crt</code></pre>生成证书的过程中需要输入证书的信息，<div><p><strong>Example 7.5. 创建自签名的证书</strong></p><pre><code>% openssl req -new -x509 -days 365 -key ca.key -out ca.crt
+Enter pass phrase for ca.key:
+You are about to be asked to enter information that will be incorporated
+into your certificate request.
+What you are about to enter is what is called a Distinguished Name or a DN.
+There are quite a few fields but you can leave some blank
+For some fields there will be a default value,
+If you enter '.', the field will be left blank.
+-----
+Country Name (2 letter code) [AU]:CN
+State or Province Name (full name) [Some-State]:GD
+Locality Name (eg, city) []:Shenzhen
+Organization Name (eg, company) [Internet Widgits Pty Ltd]:Your Company Ltd
+Organizational Unit Name (eg, section) []:IT
+Common Name (e.g. server FQDN or YOUR name) []:Neo Chan
+Email Address []:〔邮箱已隐藏〕</code></pre></div></div><div><div><div><div><h4 id="sec-6">7.6.2.3. 颁发客户证书</h4></div></div></div>生成客户证书的私钥文件，与生成CA根证书文件的方法一样，<pre><code>openssl genrsa -des3 -out client.key 1024</code></pre>OpenSSL生成客户端证书的时候，不能直接生成证书，而是必须通过证书请求文件来生成，因此现在我们来建立客户端的证书请求文件，生成的过程中一样要输入客户端的信息：<pre><code>openssl req -new -key client.key -out client.csr</code></pre>有了证书请求文件之后，就可以使用CA的根证书、根私钥来对请求文件进行签名，生成客户端证书 client.pem 了：<pre><code>openssl x509 -req -in client.csr -out client.crt -signkey client.key -CA ca.crt -CAkey ca.key -days 365 -CAserial serial</code></pre><pre><code>openssl pkcs12 -export -clcerts -in client.crt -inkey client.key -out client.p12</code></pre><div><table><tbody><tr><td rowspan="2"></td><th>Note</th></tr><tr><td>到这里为止，根CA为客户端签发证书的过程就结束了。</td></tr></tbody></table></div></div><div><div><div><div><h4 id="sec-7">7.6.2.4. 吊销已签发的证书</h4></div></div></div>使用ca中的 -revoke 命令：<pre><code>openssl ca -revoke client.pem -keyfile ca.key -cert ca.crt</code></pre>证书被吊销之后，还需要发布新的CRL文件：<pre><code>openssl ca -gencrl  -out ca.crl -keyfile ca.key -cert ca.crt</code></pre></div></div></div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3949/"><small>较新一篇</small><span>OpenSSL 证书转换</span></a><a href="../3944/"><small>较早一篇</small><span>OpenSSL s_server / s_client</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">7.6. Outlook smime x509 证书</a><a class="toc-1" href="#sec-2">7.6.1. 快速创建自签名证书</a><a class="toc-1" href="#sec-3">7.6.2. 企业或集团方案</a><a class="toc-1" href="#sec-4">7.6.2.1. 证书环境</a><a class="toc-1" href="#sec-5">7.6.2.2. 颁发CA证书</a><a class="toc-1" href="#sec-6">7.6.2.3. 颁发客户证书</a><a class="toc-1" href="#sec-7">7.6.2.4. 吊销已签发的证书</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

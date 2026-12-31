@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Apache之HTTP网站智能监控脚本 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="在某些64位的Linux系统中，Apache进程可能存在内存泄露、CPU死锁等情况，导致httpd或php5-cgi进程占用100%的 CPU，并且…"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="Apache之HTTP网站智能监控脚本 · 马腾达的笔记本"><meta property="og:description" content="在某些64位的Linux系统中，Apache进程可能存在内存泄露、CPU死锁等情况，导致httpd或php5-cgi进程占用100%的 CPU，并且…"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/1987/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=web#notes">网站服务</a></div><div class="note-heading"><h1>Apache之HTTP网站智能监控脚本</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-24">2015-08-24</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 2 分钟</div></div><div class="prose text">原文地址:http://www.bootf.com/192.html
+
+在某些64位的Linux系统中，Apache进程可能存在内存泄露、CPU死锁等情况，导致httpd或php5-cgi进程占用100%的 CPU，并且无法自动释放。这个脚本将直接监控Apache/网站/HTTP服务的可用性，并且根据情况自动采取不同的操作，如强行自动重启 Apache、在重启Apache依然无法解决的情况下自动重启服务器等等。
+
+完整脚本如下。如需复制，请使用右侧浮动工具栏的“复制”按钮。<pre><code>#!/bin/bash
+
+# 本脚本由VPS管理百科编写
+# 访问：http://WWW.BOOTF.COM 获取技术支持
+
+URL="http://127.0.0.1/"
+curlit()
+{
+curl --connect-timeout 15 --max-time 20 --head --silent "$URL" | grep '200'
+}
+
+doit()
+{
+if ! curlit; then
+sleep 20
+top -n 1 -b &gt;&gt; /var/log/apachemonitor.log
+/usr/bin/killall -9 apache2 &amp;&amp; /usr/bin/killall -9 php5-cgi &amp;&amp; /usr/bin/killall -9 httpd &amp;&amp; /usr/bin/killall -9 http &amp;&amp; /usr/bin/killall -9 apache &amp;&amp; /usr/bin/killall -9 php-cgi &gt; /dev/null
+sleep 2
+/etc/init.d/apache2 start &gt; /dev/null
+/etc/init.d/httpd start &gt; /dev/null
+echo $(date) "Apache Restart" &gt;&gt; /var/log/apachemonitor.log
+sleep 30
+if ! curlit; then
+echo $(date) "Failed! Now Reboot Computer!" &gt;&gt; /var/log/apachemonitor.log
+reboot
+fi
+sleep 180
+fi
+}
+
+sleep 300
+while true; do
+doit &gt; /dev/null
+sleep 10
+done</code></pre><strong>功能解释：</strong>
+
+脚本将在启动后等待5分钟（防止脚本已经启动了，但Apache还没启动完毕，造成误判），然后每隔10秒，对本地http://127.0.0.1进行测试，如果正常返回200代码，则不进行任何操作；如果超过15秒仍然没有响应，或相应错误代码，则：<blockquote>1、将top命令所得结果保存至 /var/log/apachemonitor.log 文件，用于分析故障原因；
+
+2、无条件kill掉所有的apache/apache2/httpd/http/php-cgi/php5-cgi进程，不管是否存在；
+
+3、启动Apache（为了兼容性考虑，同时尝试启动/etc/init.d/下的httpd与apache2）
+
+4、记录Apache Restart 与当前时间至 /var/log/apachemonitor.log 日志中；
+
+5、等待30S，如果网站正常访问了，则不进行任何操作，开始下个循环检测；如果访问仍然不正常，则将“Failed”写入日志，并执行reboot重启Linux。</blockquote><strong>使用方法：</strong>
+
+将此脚本加入到rc.local自动启动即可。
+
+本脚本使用了curl来获取网站状态，因此需要预先在Linux中安装好curl（一般都有）。
+
+<strong>优缺点：</strong>
+
+如果Apache本身出严重错误了，可能导致服务器不停重启（当然你可以把重启的那行删掉）
+
+采用curl直接获取HTTP状态码，而不是监控内部进程，因此准确权威，能反映网站的实际状态。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../1989/"><small>较新一篇</small><span>Linux下Apache自动监测重启脚本</span></a><a href="../1985/"><small>较早一篇</small><span>Apache MPM Prefork模式参数调优方法</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../1989/">Linux下Apache自动监测重启脚本</a><a href="../1985/">Apache MPM Prefork模式参数调优方法</a><a href="../1999/">Debian下ispCP安装详细教程 – ISPCP开源虚拟主机管理系统</a><a href="../2001/">在Linux下快速安装xampp环境套件教程</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

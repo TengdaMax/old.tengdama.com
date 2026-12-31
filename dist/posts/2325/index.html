@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>使用 GnuPG 实现文件加密和数字签名 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="使用上面的命令可以生成地球上惟一的一对钥匙对（注：命令行前的钱币符号是提示符，不用输入），运行后会询问你几个问题，首选是选择钥匙对的算法："><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="使用 GnuPG 实现文件加密和数字签名 · 马腾达的笔记本"><meta property="og:description" content="使用上面的命令可以生成地球上惟一的一对钥匙对（注：命令行前的钱币符号是提示符，不用输入），运行后会询问你几个问题，首选是选择钥匙对的算法："><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/2325/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=system#notes">Linux 运维</a></div><div class="note-heading"><h1>使用 GnuPG 实现文件加密和数字签名</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-26">2015-08-26</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 10 分钟</div></div><div class="prose text"><h3 id="sec-1">1、生成钥匙对</h3><div><table><tbody><tr><td><pre><code>$ gpg --gen-key</code></pre></td></tr></tbody></table></div>使用上面的命令可以生成地球上惟一的一对钥匙对（注：命令行前的钱币符号是提示符，不用输入），运行后会询问你几个问题，首选是选择钥匙对的算法：
+
+Please select what kind of key you want:
+(1) RSA and RSA (default)
+(2) DSA and Elgamal
+(3) DSA (sign only)
+(4) RSA (sign only)
+Your selection?
+
+默认选择 RSA 就可以了，输入1并回车。然后选择钥匙的长度：
+
+RSA keys may be between 1024 and 4096 bits long.
+What keysize do you want? (2048)
+
+默认是 2048 位，直接回车。然后选择钥匙的有效期限：
+
+Please specify how long the key should be valid.
+0 = key does not expire
+&lt;n&gt; = key expires in n days
+&lt;n&gt;w = key expires in n weeks
+&lt;n&gt;m = key expires in n months
+&lt;n&gt;y = key expires in n years
+Key is valid for? (0)
+
+默认是永远有效的，如果你打算过一段时间就换一把新钥匙，可以在此输入期限，比如输入30表示有效期为30天，数字后面可以加上单位，比如30m表示30个月，30y表示30年。如果你不知道这步有什么作用，则直接回车。然后询问你确定吗？果断输入y并回车。
+
+接下来是填写一些个人信息：
+
+Real name: ivarptr
+Email address: 〔邮箱已隐藏〕
+Comment: ivarptr on Twitter
+
+第1行输入你的名字或者平常喜欢用的网名，比如我的是 ivarptr。
+第2行输入你的email地址，比如我上面输入的是 〔邮箱已隐藏〕。
+第3行输入一行备注，备注的作用是进一步标识自己的身份，比如你在姓名一行输入“小明”，为了让你的朋友更确切地知道是哪个小明，你可以输入“你隔壁家的小明”。
+
+这三行信息用于产生一个标识（uid），用来标识这个钥匙对，在下面的命令行里，就可以用名字或者email地址来指定这个钥匙对。
+
+虽然理论上这些信息是可以随意输入，而且也不会有人阻止你这么做，不过当别人拿到你的公钥时可能会搞不清谁对应谁，所以尽量使用别人分辨得清的名字（建议使用你常用的网名）和email地址。信息输入完之后再输入o并回车确定。
+
+因为 GnuPG 的钥匙（包括公钥和私钥）是保存在本机上的，如果有人或者黑客进入你的计算机把你的私钥盗走了，那么你的身份就有可能被冒充的危险。所以接下来你需要输入一个密码用于保护你的私钥。这个密码最好选择一个稍微复杂一些的。
+
+接下来就是等待程序生成钥匙对了，这个过程根可能需要几秒到几分钟时间，期间你可以去忙其他的事情。<h3 id="sec-2">2、查看本机钥匙信息</h3>上一步完成后，可以使用如下命令查看本机上的公钥：<div><table><tbody><tr><td><pre><code>$ gpg --list-keys</code></pre></td></tr></tbody></table></div>输出的结果跟下面的类似：
+
+/home/ivarptr/.gnupg/pubring.gpg
+——————————–
+pub 2048R/72E75B05 2013-04-17 [expires: 2015-04-17]
+uid ivarptr (ivarptr on Twitter) &lt;〔邮箱已隐藏〕&gt;
+sub 2048R/74F0F5F9 2013-04-17 [expires: 2015-04-17]
+
+从中我们可以看到刚才生成的钥匙对的公钥部分，其中：<ul><li>72E75B05 是这个公钥的id，这个id跟uid都是用于标识这个公钥的，因为uid是用户随便输入的所以会有重复的情况，因此在某些需要明确指定公钥的命令，需要用 id而不能用uid表示这个公钥。另外在使用这个id表示一个钥匙时，记得在前面加上”0x”，是零和字母XYZ的X，比如”0x72E75B05″</li><li>2013-04-17 是生成这个公钥的时间，后面括号内的是有效期。</li></ul>在实际应用中，因为要发送加密信息给你的朋友就需要对方的公钥，所以在本机上可能会有多个朋友的公钥，但私钥往往只有一个，也就是自己的私钥。使用下面命令可以查看本机上的私钥。
+
+$ gpg –list-secret-keys<h3 id="sec-3">3、导出公钥</h3>为了将自己的公钥扔给他人，你需要把公钥导出成为一个文件：<div><table><tbody><tr><td><pre><code>$ gpg -a --output key.public --export UID</code></pre></td></tr></tbody></table></div>注：你要把其中的 UID 替换成你的名字或者email地址。
+
+其中参数<ul><li>-a 表示输出文本文件格式。默认输出是二进制格式，因为二进制格式不太方便在网络（比如论坛或者博客）上展示，所以推荐文本格式。</li><li>–output 指定输出文件的名字，你可以更改为其他名字。</li><li>–export 表示执行输出公钥操作，后面的 UID 为你要输出的公钥的标识。</li></ul>运行之后会在当前文件夹得到一个 key.public 文件，你可以使用文本编辑器或者 cat 命令查看里面的内容：<div><table><tbody><tr><td><pre><code>$ cat key.public</code></pre></td></tr></tbody></table></div>内容大致如下：<div><table><tbody><tr><td><pre><code>-----BEGIN PGP PUBLIC KEY BLOCK-----
+Version: GnuPG v2.0.19 (GNU/Linux)
+ 
+…………
+…………
+-----END PGP PUBLIC KEY BLOCK-----</code></pre></td></tr></tbody></table></div>公钥导出之后，你可以通过各种方式把它发送给你的朋友，比如email或者聊天工具。而比较方便的是把公钥发布到公钥服务器。<h3 id="sec-4">4、把公钥发布到公钥服务器</h3>公钥服务器用于储存和发布用户的公钥以便相互交流，这些服务都是免费的，GnuPG 默认的公钥服务器是 keys.gnupg.net，你可以在<a href="http://en.wikipedia.org/wiki/Key_server_%28cryptographic%29" rel="noopener noreferrer nofollow" target="_blank">这里</a>找到更多的服务器，一般来说不用指定公钥服务器，随便发布到一个软件默认的就可以了，因为公钥服务器之间会自动同步。你也可以使用浏览器打开它们的网站，然后把你的公钥复制粘贴上去。当然最直接的是通过命令行：<div><table><tbody><tr><td><pre><code>$ gpg --keyserver keys.gnupg.net --send-key ID</code></pre></td></tr></tbody></table></div>注：你要把其中的 ID 替换成你公钥的id。
+
+其中参数：<ul><li>–keyserver 用于指定公钥服务器，没有特殊需求的话是可以省略这个参数的，不过有些 GnuPG 版本可能需要指定这个参数才能正常工作。</li><li>–send-key 用于指定待发布的公钥的id。</li></ul>好了，至此你已经学会生成钥匙对以及发布公钥了。<h2 id="sec-5">六、使用命令行加密文件</h2>下面我们来做个试验，尝试导入作者的公钥，然后使用该公钥加密一个文件。通过这个试验就可以学会怎样获取他人的公钥并用之加密信息。<h3 id="sec-6">1、在公钥服务器搜索作者的公钥并导入到本机</h3>使用如下的命令可以搜索到我的公钥：<div><table><tbody><tr><td><pre><code>$ gpg --keyserver keys.gnupg.net --search-key ivarptr</code></pre></td></tr></tbody></table></div>参数 –search-key 用于指定搜索关键字，可以是uid的名字或者email地址部分。结果大致如下：
+
+gpg: searching for “ivarptr” from hkp server keys.gnupg.net
+(1) ivarptr (ivarptr on Twitter) &lt;〔邮箱已隐藏〕&gt;
+2048 bit RSA key 72E75B05, created: 2013-04-17
+Keys 1-1 of 1 for “ivarptr”. Enter number(s), N)ext, or Q)uit &gt;
+
+如果有重名的情况，这里会列出多条记录。你可以输入n并回车把搜索结果浏览个遍。当你看到id和uid都跟你要找的那个吻合时，输入搜索结果前面显 示的数字就可以把相应的公钥下载到本机。如上面的搜索结果，按数字1并回车就可以把我的公钥导入到本机。输入q并回车可退出搜索。
+
+注：服务 keys.gnupg.net 背后是一组服务器，它们之间的信息同步需要一定的时间，如果你刚刚提交了自己的公钥，可能不会立即搜索就有结果，只要过一段时间（最长可能要几小时或者几天）就好了。
+
+如果你确切知道要导入的公钥的id，也可以跳过搜索这步而直接使用如下的命令导入：<div><table><tbody><tr><td><pre><code>$ gpg --keyserver keys.gnupg.net --recv-key 0x72E75B05</code></pre></td></tr></tbody></table></div>其中 0x72E75B05 是我公钥的id，如果把它替换成你朋友的公钥id则为导入你朋友的公钥。
+
+导入公钥还有另一种方法：如果我把公钥文件直接发送了给你，你也可以跳过公钥服务器。下面假设我的公钥文件 key.public 已发送给你，你运行如下命令就可以导入我的公钥了：<div><table><tbody><tr><td><pre><code>$ gpg --import key.public</code></pre></td></tr></tbody></table></div><h3 id="sec-7">2、核对公钥的指纹值并签收公钥</h3>把对方的公钥导入到本机后，就已经可以用它来加密信息或者用于校验我的数字签名。不过这样每次操作时都会提示公钥不可信，因为虽然你导入了我的公钥，但存在导入冒充者的公钥的可能性。所以你需要进一步跟我核对公钥是否正确，然后签收（sign key）它。
+
+因为公钥有可能出现冒牌货，所以每个公钥里都加入了指纹值，使用下面命令可以查看指纹值：<div><table><tbody><tr><td><pre><code>$ gpg --fingerprint</code></pre></td></tr></tbody></table></div>列出的结果应该有一组如下所示：
+
+pub 2048R/72E75B05 2013-04-17 [expires: 2015-04-17]
+Key fingerprint = 0D24 0A94 A86C 7B83 3F7C 200E 1CAF 0CB0 72E7 5B05
+uid ivarptr (ivarptr on Twitter) &lt;〔邮箱已隐藏〕&gt;
+sub 2048R/74F0F5F9 2013-04-17 [expires: 2015-04-17]
+
+其中 “0D24 0A94 A86C 7B83 3F7C 200E 1CAF 0CB0 72E7 5B05” 就是这个公钥的指纹值。你应该通过打电话或者聊天工具等方式询问对方并核对指纹值是否一致，如果吻合的话就说明你取得的是真货了。
+
+注：因为我不可能公布我的电话 :D 所以如果你看到取回来的公钥指纹值跟我博客这篇文章的一致，就可以当作是真货了。当然如果是实际的朋友，一定要亲口核对的。
+
+确定取得的公钥是真货之后，使用如下命令对这个公钥进行签收（sign key）：<div><table><tbody><tr><td><pre><code>$ gpg --sign-key ivarptr</code></pre></td></tr></tbody></table></div>运行上面的命令之后它提示你再确认一次指纹值，输入y并按回车确定。
+
+提示，如果发现获取回来的是冒牌货，可以使用如下的命令删除它：<div><table><tbody><tr><td><pre><code>$ gpg --delete-keys ivarptr</code></pre></td></tr></tbody></table></div><h3 id="sec-8">3、加密一个文件</h3>使用文本编辑器（比如记事本或者 vim、echo）创建一个名为 message.txt 的文件，里面写上任意一行文字，然后使用如下的命令加密它：<div><table><tbody><tr><td><pre><code>$ gpg -a --output message-ciper.txt -r 〔邮箱已隐藏〕 -e message.txt</code></pre></td></tr></tbody></table></div>其中参数：<ul><li>-a 表示输出文本文件格式。</li><li>–output 指定输出（即加密后）的文件名。</li><li>-r 指定信息的接收者（recipient）公钥的uid，可以是名字也可以是email地址。</li><li>-e 表示这次要执行的是加密（encrypt）操作。</li></ul>执行完毕之后会在当前文件夹产生文件 message-ciper.txt，这个就是被加密之后的文件。
+
+注：如果你要加密的是一个二进制文件，则可以省略 -a 参数，这样产生的加密文件的体积会小一些。<blockquote><strong><em>小练习：</em></strong>现在你可以用 email 把加密后的文件寄给我，或者把里面的内容复制然后粘贴到我博客的评论里，接下来我会解密然后回复你。如果你希望我也以加密的形式回复你，记得同时告诉我你的公钥 id。</blockquote><h3 id="sec-9">4、解密一个文件</h3>现在假设我已经收到你寄过来的加密文件 message-ciper.txt，使用如下的命令解密：<div><table><tbody><tr><td><pre><code>$ gpg --output message-plain.txt -d message-ciper.txt</code></pre></td></tr></tbody></table></div>其中参数：<ul><li>–output 指定输出（即解密后）的文件名。</li><li>-d 表示这次要执行的是解密（decrypt）操作。</li></ul>GnuPG 程序会自动使用我的私钥来解密信息，最后得到一个跟原始内容一样的文本文件 message-plain.txt。
+
+至此，你已经学会使用 GnuPG 加密解密文件了。
+
+提示1：导入公钥、核对公钥的指纹值、签名公钥这些操作你只需做一次，以后就可以重复多次使用该公钥加密信息并发送给对方。
+
+提示2：如果你想自己体会整个加密和解密过程，可以用自己的公钥加密信息，然后用自己的私钥解密，只需把上面第3步的命令当中的接收者uid（〔邮箱已隐藏〕）更改为自己的uid即可。<h2 id="sec-10">七、使用命令行对文件进行数字签名</h2>下面我会签名一个文件，你可以尝试检验一下这个签名。<h3 id="sec-11">1、数字签名一个文件的方法A</h3>现在我有一个文本文件 message.txt，使用如下命令即可对它进行数字签名：<div><table><tbody><tr><td><pre><code>$ gpg -a -b message.txt</code></pre></td></tr></tbody></table></div>其中参数<ul><li>-a 表示输出文本文件格式。</li><li>-b 表示以生成独立的签名文件的方式进行签名。</li></ul>命令执行完毕之后，会在当前文件夹里产生一个 message.txt.asc 的文件，这个文件即签名。现在我应该把原信息文件 message.txt 连同签名文件 message.txt.asc 一起寄给你，然后你使用如下命令检验：<div><table><tbody><tr><td><pre><code>$ gpg --verify message.txt.asc</code></pre></td></tr></tbody></table></div>如无意外，应该会看到如下两行：
+gpg: Signature made Thu 18 Apr 2013 12:35:00 AM CST using RSA key ID 72E75B05
+gpg: Good signature from “ivarptr (ivarptr on Twitter) &lt;〔邮箱已隐藏〕&gt;”
+
+其中最重要的是 “Good signature” 字样，表示通过检验，否则表示没通过检验（即意味着原信息的内容被篡改或者原信息不是我发出的）。
+
+提示：如果你有多个私钥，在签名时需要加上参数 -u 指定私钥的 uid。<h3 id="sec-12">2、数字签名一个文件的方法B</h3>如果不想生成一个独立的签名文件，则还可以用如下的命令进行签名：<div><table><tbody><tr><td><pre><code>$ gpg -a --clearsign message.txt</code></pre></td></tr></tbody></table></div>跟方法A不同的地方是用参数 –clearsign 替代了参数 -b。参数 clearsign 表示将签名和原信息合并在一起，并生成一个新文件。
+
+命令运行后同样会生成一个文件 message.txt.asc，内容如下：<pre><code>-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA1
+
+hello world, my key id is 72E75B05, finger is 0D24 0A94......5B05, check it
+out.
+-----BEGIN PGP SIGNATURE-----
+Version: GnuPG v2.0.19 (GNU/Linux)
+
+iQEcBAEBAgAGBQJRbuXuAAoJEByvDLBy51sFaY8IAKKnXX2JGI51mzYSakqvhNnr
+iV2JLvokMkvyDuJQGeNDMim5W7P0/df+G4oO45B9b0iFx6DSQwZGeBjEGCXvCURa
+uU2fdEqjaSarlrs0d4R1ihol8rCxkZwBYBBPjcvDkVwoVJJYS0zc3OYzMvWhb8mk
+Q72wQ0obX5LedUVrauG9OLkvq9aBKONr6Xlkldd133v3gb/Wzjf71CLYcRoJDpze
+2XBSkrGS0UxRp3WixJJK8xyfDfI9VHBaXEndCkgQ+Mpfq9nV5XAm3MKcPjlENq4g
+xGywHRpnwpW8N22VE6ZFEUFlXrh5C8hZfGaG/EcT21PeAbZYH8RcnYTbJ+s2nZ4=
+=lhd6
+-----END PGP SIGNATURE-----</code></pre>你可以复制这段文字然后保存到一个文件里，如 abc.txt，然后使用如下命令进行检验：<div><table><tbody><tr><td><pre><code>$ gpg --verify abc.txt</code></pre></td></tr></tbody></table></div>使用如下命令可以把原始信息提取出来：<div><table><tbody><tr><td><pre><code>$ gpg --output message-original.txt -d abc.txt</code></pre></td></tr></tbody></table></div><h2></h2><h2 id="sec-13">八、GnuPG 的更多指南</h2>至此已经讲完 GnuPG 的基本操作了，如果你还想更深入了解它，这里有几篇官方的文档，推荐阅读一下：<ul><li>迷你Howto教程：<a href="http://www.dewinter.com/gnupg_howto/english/GPGMiniHowto.html" rel="noopener noreferrer nofollow" target="_blank">http://www.dewinter.com/gnupg_howto/english/GPGMiniHowto.html</a></li><li>迷你Howto教程（中文版）： <a href="http://www.gnupg.org/howtos/zh/index.html" rel="noopener noreferrer nofollow" target="_blank">http://www.gnupg.org/howtos/zh/index.html</a></li><li>The GNU Privacy Handbook <a href="http://www.gnupg.org/gph/en/manual.html" rel="noopener noreferrer nofollow" target="_blank">http://www.gnupg.org/gph/en/manual.html</a></li></ul>另外 wiki 对 OpenPGP 的讲解也很有值得阅读：<ul><li>Pretty Good Privacy <a href="http://en.wikipedia.org/wiki/Pretty_Good_Privacy" rel="noopener noreferrer nofollow" target="_blank">http://en.wikipedia.org/wiki/Pretty_Good_Privacy</a></li></ul>还有一些本文未提到但会用得上的命令：<ul><li>Quick’n easy gpg cheatsheet <a href="http://irtfweb.ifa.hawaii.edu/~lockhart/gpg/" rel="noopener noreferrer nofollow" target="_blank">http://irtfweb.ifa.hawaii.edu/~lockhart/gpg/</a></li></ul></div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../2327/"><small>较新一篇</small><span>数字证书及CA的介绍</span></a><a href="../2323/"><small>较早一篇</small><span>如何判断网站使用的服务器</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-1" href="#sec-1">1、生成钥匙对</a><a class="toc-1" href="#sec-2">2、查看本机钥匙信息</a><a class="toc-1" href="#sec-3">3、导出公钥</a><a class="toc-1" href="#sec-4">4、把公钥发布到公钥服务器</a><a class="toc-0" href="#sec-5">六、使用命令行加密文件</a><a class="toc-1" href="#sec-6">1、在公钥服务器搜索作者的公钥并导入到本机</a><a class="toc-1" href="#sec-7">2、核对公钥的指纹值并签收公钥</a><a class="toc-1" href="#sec-8">3、加密一个文件</a><a class="toc-1" href="#sec-9">4、解密一个文件</a><a class="toc-0" href="#sec-10">七、使用命令行对文件进行数字签名</a><a class="toc-1" href="#sec-11">1、数字签名一个文件的方法A</a><a class="toc-1" href="#sec-12">2、数字签名一个文件的方法B</a><a class="toc-0" href="#sec-13">八、GnuPG 的更多指南</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

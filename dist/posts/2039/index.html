@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>安装Gentoo-完成Gentoo的安装 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="在你忘记之前，输入以下命令设定超级用户密码：代码 1: 设定超级用户密码"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="安装Gentoo-完成Gentoo的安装 · 马腾达的笔记本"><meta property="og:description" content="在你忘记之前，输入以下命令设定超级用户密码：代码 1: 设定超级用户密码"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/2039/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=system#notes">Linux 运维</a></div><div class="note-heading"><h1>安装Gentoo-完成Gentoo的安装</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-25">2015-08-25</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 4 分钟</div></div><div class="prose text"><p>11.a. 用户管理</p><p>设定超级用户的密码</p>在你忘记之前，输入以下命令设定超级用户密码：<table><tbody><tr><td>代码 1: 设定超级用户密码</td></tr><tr><td><pre><code># passwd</code></pre></td></tr></tbody></table>如果你需要超级用户能够通过串行终端登录，添加<code>tts/0</code>到文件/etc/securetty：<table><tbody><tr><td>代码 2: 添加tts/0到/etc/securetty</td></tr><tr><td><pre><code># echo "tts/0" &gt;&gt; /etc/securetty</code></pre></td></tr></tbody></table><p>给日常使用添加一个普通用户</p>在一个Unix/Linux系统上以超级用户身份工作是<em>危险的</em>和应该尽量避免的。因此，<em>强烈</em>推荐给日常使用添加一个用户。
+
+比如，创建一个属于<code>wheel</code>组（可以通过命令<code>su</code>切换到超级用户）、<code>users</code>组（所有用户的默认组）和<code>audio</code>组（可以使用音频设备）的名为<code>john</code>的用户：<table><tbody><tr><td>代码 3: 给日常使用创建一个用户</td></tr><tr><td><pre><code># useradd john -m -G users,wheel,audio -s /bin/bash
+# passwd john
+Password: （给john设定密码）
+Re-enter password: （重新输入密码以确认）</code></pre></td></tr></tbody></table>如果一个用户需要以超级用户身份做某项工作，他们可以通过使用<code>su -</code>来暂时获得超级用户权限。另一个方法是使用<code>sudo</code>软件包，如果配置准确，也是很安全的一种方法。<p>11.b. 重启和享受你的新系统</p><p>重启</p>祝贺你！你的Gentoo系统已经可以使用。退出chroot的环境，并卸载所有已挂载的分区。然后输入一条你期盼已久的神奇的命令：<code>reboot</code>。<table><tbody><tr><td>代码 4: 重启系统</td></tr><tr><td><pre><code># exit
+# cd /
+# umount /mnt/gentoo/boot /mnt/gentoo/proc /mnt/gentoo
+# reboot</code></pre></td></tr></tbody></table>当然，不要忘了卸载启动光盘，否则开机启动仍然进入启动CD，而不是你新的Gentoo系统。
+
+OldWorld <b>PPC</b>用户会在MacOS中启动，因为他们的启动程序还没有安装。这些用户应该阅读<a href="http://man.ddvip.com/linux/gentoo/install_man/hb_part1_chap11.html#doc_chap2_sect2" rel="noopener noreferrer nofollow" target="_blank"><u>可选：配置BootX</u></a>。<b>MIPS</b>用户将需要在他们的MIPS PROM上再做一些工作才能使Gentoo正常运作。这些用户应该阅读<a href="http://man.ddvip.com/linux/gentoo/install_man/hb_part1_chap11.html#doc_chap2_sect3" rel="noopener noreferrer nofollow" target="_blank"><u>可选：使Gentoo/MIPS运作</u></a>。
+
+GRP用户可以从<a href="http://man.ddvip.com/linux/gentoo/install_man/hb_part1_chap11.html#doc_chap2_sect4" rel="noopener noreferrer nofollow" target="_blank"><u>可选：安装GRP软件包</u></a>继续，其余的可以在<a href="http://man.ddvip.com/linux/gentoo/install_man/hb_part1_chap12.html" rel="noopener noreferrer nofollow" target="_blank"><u>下一步做什么？</u></a>完成。<p>可选：配置BootX</p><table><tbody><tr><td><b>重要：</b> 这个子章节<em>只</em>适用于要使用BootX作为启动程序的<b>PPC</b>用户。其他的用户都应该跳过这一子章节。</td></tr></tbody></table>现在你的机器是在MacOS上启动，打开BootX控制面板。选择<code>Options</code>，去掉<code>Used specified RAM disk</code>选项的选择。当你回到BootX的主界面时，你现在会发现设定你机器的根磁盘和分区的选项。在这些填入正确的值。
+
+BootX可以配置使得在启动时开始运行Linux。如果你这样做，你将会先看到你的机器启动进入MacOS，然后在启动过程中，BootX将会启动和开始运行Linux。查看<a href="http://penguinppc.org/projects/bootx/" rel="noopener noreferrer nofollow" target="_blank"><u>BootX主页</u></a>以获得更多相关信息。
+
+如果你是一个GRP用户，你可以从<a href="http://man.ddvip.com/linux/gentoo/install_man/hb_part1_chap11.html#doc_chap2_sect4" rel="noopener noreferrer nofollow" target="_blank"><u>可选：安装GRP软件包</u></a>继续，否则从<a href="http://man.ddvip.com/linux/gentoo/install_man/hb_part1_chap12.html" rel="noopener noreferrer nofollow" target="_blank"><u>下一步做什么？</u></a>继续。<p>可选：使Gentoo/MIPS运作</p><table><tbody><tr><td><b>重要：</b> 这个子章节<em>只</em>适用于<b>MIPS</b>用户！其他的读者应该跳过这个子章节。</td></tr></tbody></table>重启后，进入<em>System Maintenance Menu</em>并选择<em>Enter Comand Monitor</em>（<code>5</code>）。如果你要测试你新装的Gentoo安装，你可以就运行<code>boot -f &lt;kernel name&gt;</code>。要使得系统永久从Gentoo启动，你需要在MIPS PROM中设定一些变量：<table><tbody><tr><td>代码 5: 配置PROM启动Gentoo</td></tr><tr><td><pre><code>1) Start System
+2) Install System Software
+3) Run Diagnostics
+4) Recover System
+5) Enter Command Monitor
+
+Option? 5
+Command Monitor.  Type "exit" to return to the menu.
+
+(&lt;root device&gt; = Gentoo's root partition, e.g. /dev/sda3)
+&gt;&gt; setenv OSLoadPartition &lt;root device&gt;
+
+(输入ls列出已有的内核)
+&gt;&gt; setenv OSLoader &lt;kernel name&gt;
+&gt;&gt; setenv OSLoadFilename &lt;kernel name&gt;
+
+(声明你要传递给内核的参数)
+&gt;&gt; setenv OSLoadOptions &lt;kernel parameters&gt;
+
+(提供Volume头文件的位置)
+&gt;&gt; setenv SystemPartition scsi(0)disk(1)rdisk(0)partition(8)
+
+(自动启动Gentoo)
+&gt;&gt; setenv AutoLoad Yes
+
+(设定时区)
+&gt;&gt; setenv TimeZone EST5EDT
+
+(使用串行终端，有图形适配器的用户应该用“g”来代替“d1”（one）)
+&gt;&gt; setenv console d1</code></pre></td></tr></tbody></table>现在你可以享受你的Gentoo了！<p>可选：安装GRP软件包</p><table><tbody><tr><td><b>重要：</b> 这部分只适用于GRP用户。其他的用户应该跳过这一部分，从<a href="http://man.ddvip.com/linux/gentoo/install_man/hb_part1_chap12.html" rel="noopener noreferrer nofollow" target="_blank"><u>下一步做什么？</u></a>继续。</td></tr></tbody></table>系统启动后，以你新建的用户登录（比如，<code>john</code>）并使用<code>su -</code>获得超级用户权限：<table><tbody><tr><td>代码 6: 获得超级用户权限</td></tr><tr><td><pre><code>$ su -
+Password: （输入超级用户密码）</code></pre></td></tr></tbody></table>现在我们需要改变Portage的配置，让它去从第二张CD（Gentoo软件包CD）选找预编译的工具。首先挂载这个CD：<table><tbody><tr><td>代码 7: 挂载软件包CD</td></tr><tr><td><pre><code>（把Gentoo软件包CD插入CD驱动器）
+# mount /mnt/cdrom</code></pre></td></tr></tbody></table>现在配置Portage使用/mnt/cdrom来寻找预编译包：<table><tbody><tr><td>代码 8: 配置Portage来使用/mnt/cdrom</td></tr><tr><td><pre><code># ls /mnt/cdrom
+
+（如果有一个/mnt/cdrom/packages文件夹：）
+# export PKGDIR="/mnt/cdrom/packages"
+
+（否则：）
+# export PKGDIR="/mnt/cdrom"</code></pre></td></tr></tbody></table>现在安装你所需要的软件包。软件包包含了一些预编译的包，如KDE：<table><tbody><tr><td>代码 9: 安装KDE</td></tr><tr><td><pre><code># USE="bindist" emerge --usepkg kde</code></pre></td></tr></tbody></table>安装XFree（不管是直接安装还是依赖性安装）<code>USE="bindist"</code>是必须的。这可以防止下载微软的核心字体（这些是不可以在我们的LiveCD中发行的）。
+
+确认你现在要安装二进制文件。当你做完一次<code>emerge sync</code>更新Portage（这个你以后会学到）后，预编译的包可能和更新后的Portage里的ebuilds不符。你可以使用<code>emerge --usepkgonly</code>代替<code>emerge --usepkg</code>来避开这个。
+
+祝贺你，你的系统已经完全装备好了。从<a href="http://man.ddvip.com/linux/gentoo/install_man/hb_part1_chap12.html" rel="noopener noreferrer nofollow" target="_blank"><u>下一步做什么？</u></a>继续学习更多Gentoo相关知识。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../2041/"><small>较新一篇</small><span>安装Gentoo-下一步该做什么？</span></a><a href="../2037/"><small>较早一篇</small><span>安装Gentoo-安装必须的系统工具</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../2041/">安装Gentoo-下一步该做什么？</a><a href="../2037/">安装Gentoo-安装必须的系统工具</a><a href="../2043/">在Gentoo中工作-USE参数</a><a href="../2035/">安装Gentoo-配置启动工具</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

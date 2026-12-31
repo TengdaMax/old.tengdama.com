@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>C语言入门-C语言指针-C语言指针变量 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="变量的指针就是变量的地址。存放变量地址的变量是指针变量。即在C语言中，允许用一个变量来存放指针，这种变量称为指针变量。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="C语言入门-C语言指针-C语言指针变量 · 马腾达的笔记本"><meta property="og:description" content="变量的指针就是变量的地址。存放变量地址的变量是指针变量。即在C语言中，允许用一个变量来存放指针，这种变量称为指针变量。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3450/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=code#notes">编程开发</a></div><div class="note-heading"><h1>C语言入门-C语言指针-C语言指针变量</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-06">2015-10-06</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 5 分钟</div></div><div class="prose text">变量的指针就是变量的地址。存放变量地址的变量是指针变量。即在C语言中，允许用一个变量来存放指针，这种变量称为指针变量。因此，一个指针变量的值就是某个变量的地址或称为某变量的指针。
+
+为了表示指针变量和它所指向的变量之间的关系，在程序中用<code>*</code>符号表示“指向”，例如，i_pointer代表指针变量，而*i_pointer是i_pointer所指向的变量。因此，下面两个语句作用相同：<pre><code>i=3;
+*i_pointer=3;</code></pre>第2个语句的含义是将3赋给指针变量i_pointer所指向的变量。<h2 id="sec-1">定义指针变量</h2>定义指针变量的一般形式为：
+
+类型说明符 *变量名;
+
+其中，<code>*</code>表示这是一个指针变量，<code>变量名</code>是一个合法的标识符，<code>类型说明符</code>表示该指针变量所指向的变量的数据类型。例如：<pre><code>int *p1;</code></pre>表示p1是一个指针变量，它的值是某个整型变量的地址。或者说p1指向一个整型变量。至于p1究竟指向哪一个整型变量，应由向p1赋予的地址来决定。再如：<pre><code>int *p2;  //p2是指向整型变量的指针变量
+float *p3;  //p3是指向浮点变量的指针变量
+char *p4;  //p4是指向字符变量的指针变量</code></pre>应该注意的是，一个指针变量只能指向同类型的变量，如 p3 只能指向浮点变量，不能时而指向一个浮点变量，时而又指向一个字符变量。<h2 id="sec-2">指针变量的引用</h2>指针变量同普通变量一样，使用之前不仅要定义说明，而且必须赋予具体的值（初始化）。未初始化的指针变量的值是垃圾值，没有意义，不能使用，例如：<pre><code>#include &lt;stdio.h&gt;
+int main(){
+    int *p;
+    printf("%X\n", p);  //十六进制输出
+    return 0;
+}</code></pre>运行结果：
+7EFDE000<blockquote>以上输出是在64位操作系统上的结果，如果你的操作系统是32位，那么输出只有4位，如23EB、983A等，为什么呢？</blockquote>指针变量的赋值只能赋予地址，决不能赋予任何其它数据，否则将引起错误。在C语言中，变量的地址是由编译器分配的，对用户完全透明，用户不能控制变量的具体地址。
+
+两个有关的运算符：<ul><li>&amp;：取地址运算符；</li><li>*：指针运算符（或称“间接访问” 运算符）。</li></ul>C语言中提供了地址运算符<code>&amp;</code>来获取变量的地址。其一般形式为：
+
+&amp;变量名;
+
+如<code>&amp;a</code>表示变量a的地址，<code>&amp;b</code>表示变量b的地址。变量本身必须预先定义。
+
+设有指向整型变量的指针变量p，如要把整型变量 a 的地址赋予p可以有以下两种方式。
+
+1) 指针变量初始化的方法：<pre><code>int a=10;
+int *p=&amp;a;</code></pre>2) 赋值语句的方法：<pre><code>int a=10;
+int *p;
+p=&amp;a;</code></pre>不允许把一个数字直接赋予指针变量，故下面的赋值是错误的：<pre><code>int *p;
+p=1000;</code></pre>被赋值的指针变量前不能再加<code>*</code>说明符，如写为<code>*p=&amp;a</code>也是错误的。假设：<pre><code>int i=200, x;
+int *ip;</code></pre>我们定义了两个整型变量i、x，还定义了一个指向整型数的指针变量ip。i、x中可存放整数，而ip中只能存放整型变量的地址。我们可以把 i 的地址赋给 ip：<pre><code>ip=&amp;i;</code></pre>此时指针变量 ip 指向整型变量 i，假设变量 i 的地址为1800，这个赋值可形象理解为下图所示的联系：
+<span class="absent">原图未存档</span>
+
+以后我们便可以通过指针变量 ip 间接访问变量 i，例如：<pre><code>x = *ip;</code></pre>运算符<code>*</code>访问以 ip 为地址的存储区域，而 ip 中存放的是变量 i 的地址，因此，*ip 访问的是地址为 1800 的存储区域（因为是整数，实际上是从1800开始的两个字节），它就是 i 所占用的存储区域，所以上面的赋值表达式等价于：<pre><code>x = i;</code></pre>另外，指针变量和一般变量一样，存放在它们之中的值是可以改变的，也就是说可以改变它们的指向。例如：<pre><code>int i, j, *p1, *p2;
+i = 'a';
+j = 'b';
+p1 = &amp;i;
+p2 = &amp;j;</code></pre>可建立如下图所示的联系：
+<span class="absent">原图未存档</span>
+
+这时赋值表达式：<pre><code>p2=p1;</code></pre>就使p2与p1指向同一对象i，此时*p2就等价于i，而不是j，图所示：
+<span class="absent">原图未存档</span>
+
+如果执行如下表达式：<pre><code>*p2=*p1;</code></pre>则表示把p1指向的内容赋给p2所指的区域，此时就变成下图所示：
+<span class="absent">原图未存档</span>
+
+通过指针访问它所指向的变量是以间接访问的形式进行的，所以比直接访问一个变量要费时间，而且不直观，因为通过指针要访问哪一个变量，取决于指针的值（即指向），例如<code>*p2=*p1;</code>实际上就是<code>j=i;</code>，前者不仅速度慢而且目的不明。但由于指针是变量，我们可以通过改变它们的指向，以间接访问不同的变量，这给程序员带来灵活性，也使程序代码编写得更为简洁和有效。
+
+指针变量可出现在表达式中，设：<pre><code>int x, y, *px = &amp;x;</code></pre>指针变量px指向整数x，则*px可出现在x能出现的任何地方。例如：<pre><code>y=*px+5;  //表示把x的内容加5并赋给y
+y=++*px;  //px的内容加上1之后赋给y，++*px相当于++(*px)
+y=*px++;  //相当于y=*px; px++</code></pre>指针使用举例：<pre><code>#include &lt;stdio.h&gt;
+int main(){
+    int a=100, b=10;
+    int *pointer_1, *pointer_2;
+    pointer_1 = &amp;a;
+    pointer_2 = &amp;b;
+    printf("%d, %d\n", a, b);
+    printf("%d, %d\n", *pointer_1, *pointer_2);
+
+    return 0;
+}</code></pre>运行结果：
+100, 10
+100, 10
+
+对程序的说明：<ol><li>在开头处虽然定义了两个指针变量pointer_1和pointer_2，但它们并未指向任何一个整型变量。只是提供两个指针变量，规定它们可以指向整型变量。程序第5、6行的作用就是使pointer_1指向a，pointer_2指向b。</li><li>第8行的*pointer_1和*pointer_2就是变量a和b。最后两个printf函数作用是相同的。</li><li>程序中有两处出现*pointer_1和*pointer_2，请区分它们的不同含义。</li><li>程序第5、6行的<code>pointer_1=&amp;a</code>和<code>pointer_2=&amp;b</code>不能写成<code>*pointer_1=&amp;a</code>和<code>*pointer_2=&amp;b</code>。</li></ol>请对下面关于“&amp;”和“*”的问题进行考虑：<ol><li>如果已经执行了“pointer_1=&amp;a；”语句，则&amp;*pointer_1是什么含义？</li><li>*&amp;a含义是什么？</li><li>(pointer_1)++和pointer_1++的区别？</li></ol>【示例】输入a和b两个整数，按先大后小的顺序输出。<pre><code>#include &lt;stdio.h&gt;
+int main(){
+    int *max, *min,*tmp, a, b;
+    scanf("%d, %d",&amp;a, &amp;b);
+    max = &amp;a;
+    min = &amp;b;
+    if(*max &lt; *min){
+        // 交换指针变量的值，tmp 为临时变量
+        tmp = max;
+        max = min;
+        min = tmp;
+    }
+    printf("a=%d, b=%d\n", a, b);
+    printf("max=%d, min=%d\n", *max, *min);
+
+    return 0;
+}</code></pre>运行结果：
+10, 20↙
+a=10, b=20
+max=20, min=10</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3453/"><small>较新一篇</small><span>C语言入门-C语言指针-C语言指针变量作为函数参数</span></a><a href="../3448/"><small>较早一篇</small><span>C语言入门-C语言指针-C语言指针的概念</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">定义指针变量</a><a class="toc-0" href="#sec-2">指针变量的引用</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

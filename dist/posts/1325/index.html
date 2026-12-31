@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Linux常用网络操作方法 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="Linux 提供了一组强有力的网络命令来为用户服务，这些工具能够帮助用户登录到远程计算机上、传输文件和执行远程命令等。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="Linux常用网络操作方法 · 马腾达的笔记本"><meta property="og:description" content="Linux 提供了一组强有力的网络命令来为用户服务，这些工具能够帮助用户登录到远程计算机上、传输文件和执行远程命令等。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/1325/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=network#notes">网络技术</a></div><div class="note-heading"><h1>Linux常用网络操作方法</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-15">2015-08-15</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 6 分钟</div></div><div class="prose text">Linux 提供了一组强有力的网络命令来为用户服务，这些工具能够帮助用户登录到远程计算机上、传输文件和执行远程命令等。本节介绍下列几个常用的有关网络操作的命令：
+
+ftp 传输文件
+
+telnet 登录到远程计算机上
+
+r - 使用各种远程命令。<h3 id="sec-1">ftp 远程文件传输</h3>ftp 命令是标准的文件传输协议的用户接口，ftp 是在TCP/IP 网络上的计算机之间传输文件的简单有效的方法。它允许用户传输ASCII 文件和二进制文件。在ftp 会话过程中，用户可以通过使用ftp 客户程序连接到另一台计算机上。从此，用户可以在目录中上下移动、列出目录内容、把文件从远程机拷贝到本地机上、把文件从本地机传输到远程系统中。需要注 意的是，如果用户没有那个文件的存取权限，就不能从远程系统中获得文件或向远程系统传输文件为。了使用ftp 来传输文件，用户必须知道远程计算机上的合法用户名和口令，这个用户名/口令的组合用来确认ftp 会话，并用来确定用户对要传输的文件可以进行什么样的访问。
+
+ftp 命令的一般格式如下：
+
+$ ftp 主机名/IP
+
+如果没有指定主机名， ftp 将给出提示符，等待用户输入命令：
+
+$ ftp
+
+ftp &gt;
+
+此时在 ftp&gt;提示符后面输入open 命令加主机名或IP 地址，将试图连接指定的主机。不管使用哪一种方法，如果连接成功，需要在远程机上登录，用户如果在远程机上有帐号，就可以通过ftp 使用这一帐号并需要提供口令。在远程机上的用户帐号的读写权限决定该用户在远程机上能下载什么文件和将上载文件放到哪个目录中。
+
+一旦用户使用 ftp 在远程站点上登录成功，将得到“ftp&gt;” 提示符。现在可以自由使用ftp 提供的命令，可以用 help 命令取得可供使用的命令清单，也可以在 help 命令后面指定具体的命令名称，获得这条命令的说明。
+
+最常用的命令有：
+
+ls 列出远程机的当前目录
+
+cd 在远程机上改变工作目录
+
+lcd 在本地机上改变工作目录
+
+ascii 设置文件传输方式为 ASCII 模式，默认情况下 ，ftp 按ASCII模式传输文件， 用户也可以指定其他模式，ascii 和brinary 命令的功能是设置传输的模式，用ASCII 模式传输文件对纯文本是非常好的 ，但为避免对二进制文件的破坏，用户可以以二进制模式传输文件。
+
+binary 设置文件传输方式为二进制模式
+
+close 终止当前的 ftp 会话
+
+hash 每次传输完数据缓冲区中的数据后就显示一个#号
+
+get mget 从远程机传送指定文件到本地机 get 命令的一般格式为
+
+get 文件名
+
+mget 命令一次获取多个远程文件mget 命令的一般格式为
+
+mget 文件名列表
+
+使用用空格分隔的或带通配符的文件名列表来指定要获取的文件，对其中的每个文件都要求用户确认是否传送。
+
+put （mput） 从本地机传送指定文件到远程机， put 命令的一般格式为：
+
+put 文件名
+
+mput 命令一次发送多个本地文件mput 命令的一般格式为：
+
+mput 文件名列表
+
+使用用空格分隔的或带通配符的文件名列表来指定要发送的文件，对其中的每个文件都要求用户确认是否发送。
+
+open 连接远程 ftp 站点
+
+quit 断开与远程机的连接并退出 ftp
+
+? 显示本地帮助信息
+
+! 转到 Shell 中
+
+示例：
+使用 ftp 传输文件过程如下
+
+[root@localhost root]# ftp 192.168.1.66
+Connected to 192.168.1.66 (192.168.1.66).
+220 localhost.localdomain FTP server (Version wu-2.6.2-5) ready.
+Name (192.168.1.66:root): test
+331 Password required for test.
+Password:
+230 User oracle logged in. Access restrictions apply
+Remote system type is UNIX.
+Using binary mode to transfer files.
+ftp&gt; ls
+227 Entering Passive Mode (192.168.1.66,228,168)
+150 Opening ASCII mode data connection for directory listing.
+total 312
+-rw-r--r-- 1 root root 1215 Feb 4 13:49 button1.jpg
+-rw-r--r-- 1 root root 1133 Feb 4 13:49 button2.jpg
+-rw-r--r-- 1 root root 1435 Feb 4 13:46 index.html
+226 Transfer complete.
+ftp&gt; lcd
+Local directory now /root
+ftp&gt; lcd tmp
+Local directory now /root/tmp
+ftp&gt; bin
+200 Type set to I.
+ftp&gt; mget *.jpg
+mget button1.jpg? y
+227 Entering Passive Mode (10,153,89,66,187,198)
+150 Opening BINARY mode data connection for button1.jpg (1215 bytes).
+226 Transfer complete.
+1215 bytes received in 0.0119 secs (1e+02 Kbytes/sec)
+mget button2.jpg? y
+227 Entering Passive Mode (10,153,89,66,243,218)
+150 Opening BINARY mode data connection for button2.jpg (1133 bytes).
+226 Transfer complete.
+1133 bytes received in 0.00223 secs (5e+02 Kbytes/sec)
+ftp&gt; quit
+221-You have transferred 2348 bytes in 2 files.
+221-Total traffic for this session was 3315 bytes in 3 transfers.
+221-Thank you for using the FTP service on localhost.localdomain.
+221 Goodbye.<h3 id="sec-2">telnet</h3>用户使用 telnet 命令进行远程登录该。命令允许用户使用telnet 协议在远程计算机之间进行通信，用户可以通过网络在远程计算机上登录，就像登录到本地机上执行命令一样。为了通过telnet 登录到远程计算机上，必须知道远程机上的合法用户名和口令。虽然有些系统确实为远程用户提供登录功能，但出于对安全的考虑，要限制来宾的操作权限，因此， 这种情况下能使用的功能是很少的，当允许远程用户登录时，系统通常把这些用户放在一个受限制的shell 中，以防系统被怀有恶意的或不小心的用户破坏。用户还可以使用telnet从远程站点登录到自己的计算机上，检查电子邮件、编辑文件和运行程序，就像在本 地登录一样。但是，用户只能使用基于终端的环境而不是X Wndows环境，telnet 只为普通终端提供终端仿真，而不支持 X Wndow等图形环境。
+
+telnet 命令的一般形式为：
+
+telnet 主机名/IP
+
+其中“主机名/IP” 是要连接的远程机的主机名或IP 地址。如果这一命令执行成功，将从远程机上得到login： 提示符。
+
+使用 telnet 命令登录的过程如下：
+
+$ telnet 主机名/IP
+
+一旦 telnet 成功地连接到远程系统上，就显示登录信息并提示用户输人用户名和口令。如果用户名和口令输入正确，就能成功登录并在远程系统上工作。
+
+在 telnet 提示符后面可以输入很多命令，用来控制telnet 会话过程，在telnet联机帮助手册中对这些命令有详细的说明。
+
+示例：
+
+# telnet 192.168.1.66
+Trying 192.168.1.66...
+Connected to 192.168.1.66.
+Escape character is '^]'.
+Red Hat Linux release 7.3 (Valhalla)
+Kernel 2.4.18-3 on an i686
+login: test
+Password:
+Last login: Mon Feb 9 15:03:56 from 10.153.21.166
+[test@localhost test]$<h3 id="sec-3">r-系列命令</h3>除 ftp 和telnet 以外，还可以使用r-系列命令访问远程计算机和在网络上交换文件。使用r-系列命令需要特别注意因为如果用户不小心，就会造成严重的安全漏洞。用户发出一 个r-系列命令后，远程系统检查名为/etc/hosts.equiv的文件，以查看用户的主机是否列在这个文件中，如果它没有找到用户的主机，就检查远 程机上同名用户的主目录中名为，rhosts 的文件，看是否包括该
+用户的主机。如果该用户的主机包括在这两个文件中的任何一个之中，该用户执行r-系列命令就不用提供口令。
+
+rlogin 命令
+
+rlogin 是“remote login” （远程登录）的缩写。该命令与telnet 命令很相似，允许用户启动远程系统上的交互命令会话。rlogin 的一般格式是：
+
+rlogin [ -8EKLdx ] [ -e char ] [-k realm ] [ - l username ] host
+
+一般最常用的格式是：
+
+rlogin host
+
+rsh 命令
+
+rsh 是“remote shell”（ 远程 shell） 的缩写。该命令在指定的远程主机上启动一个shell 并执行用户在rsh 命令行中指定的命令。如果用户没有给出要执行的命令，rsh 就用rlogin 命令使用户登录到远程机上。rsh 命令的一般格式是：
+
+rsh [-Kdnx] [-k realm] [-l username] host [command]
+
+一般常用的格式是：
+
+rsh host [command ]
+
+command 可以是从shell 提示符下键人的任何Linux 命令。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../1327/"><small>较新一篇</small><span>Linux下软件包的安装及卸载</span></a><a href="../1323/"><small>较早一篇</small><span>Linux常用网络配置文件介绍</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">ftp 远程文件传输</a><a class="toc-0" href="#sec-2">telnet</a><a class="toc-0" href="#sec-3">r-系列命令</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

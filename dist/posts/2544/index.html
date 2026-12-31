@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Linux文件系统 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="文件系统就是分区或磁盘上的所有文件的逻辑集合。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="Linux文件系统 · 马腾达的笔记本"><meta property="og:description" content="文件系统就是分区或磁盘上的所有文件的逻辑集合。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/2544/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=system#notes">Linux 运维</a></div><div class="note-heading"><h1>Linux文件系统</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-26">2015-08-26</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 6 分钟</div></div><div class="prose text">文件系统就是分区或磁盘上的所有文件的逻辑集合。
+
+文件系统不仅包含着文件中的数据而且还有文件系统的结构，所有Linux 用户和程序看到的文件、目录、软连接及文件保护信息等都存储在其中。
+
+不同Linux发行版本之间的文件系统差别很少，主要表现在系统管理的特色工具以及软件包管理方式的不同，文件目录结构基本上都是一样的。
+
+文件系统有多种类型，如：<ul><li>ext2 ： 早期linux中常用的文件系统；</li><li>ext3 ： ext2的升级版，带日志功能；</li><li>RAMFS ： 内存文件系统，速度很快；</li><li>iso9660：光盘或光盘镜像；</li><li>NFS ： 网络文件系统，由SUN发明，主要用于远程文件共享；</li><li>MS-DOS ： MS-DOS文件系统；</li><li>FAT ： Windows XP 操作系统采用的文件系统；</li><li>NTFS ： Windows NT/XP 操作系统采用的文件系统。</li></ul><h2 id="sec-1">分区与目录</h2>文件系统位于磁盘分区中；一个硬盘可以有多个分区，也可以只有一个分区；一个分区只能包含一个文件系统。
+
+Linux文件系统与Windows有较大的差别。Windows的文件结构是多个并列的树状结构，最顶部的是不同的磁盘（分区），如 C、D、E、F等。
+
+Linux的文件结构是单个的树状结构，根目录是“/”，其他目录都要位于根目录下。
+
+每次安装系统的时候我们都会进行分区，Linux下磁盘分区和目录的关系如下：<ul><li>任何一个分区都必须对应到某个目录上，才能进行读写操作，称为“挂载”。</li><li>被挂载的目录可以是根目录，也可以是其他二级、三级目录，任何目录都可以是挂载点。</li><li>目录是逻辑上的区分。分区是物理上的区分。</li><li>根目录是所有Linux的文件和目录所在的地方，需要挂载上一个磁盘分区。</li></ul>为什么要分区，如何分区？<ul><li>可以把不同资料，分别放入不同分区中管理，降低风险。</li><li>大硬盘搜索范围大，效率低。</li><li>/home、/var、/usr/local 经常是单独分区，因为经常会操作，容易产生碎片。</li></ul>为了便于定位和查找，Linux中的每个目录一般都存放特定类型的文件，下表列出了各种Linux发行版本的常见目录：<table><tbody><tr><th>目录</th><th>说明</th></tr><tr><td>/</td><td>根目录，只能包含目录，不能包含具体文件。</td></tr><tr><td>/bin</td><td>存放可执行文件。很多命令就对应/bin目录下的某个程序，例如 ls、cp、mkdir。/bin目录对所有用户有效。</td></tr><tr><td>/dev</td><td>硬件驱动程序。例如声卡、磁盘驱动等，还有如 /dev/null、/dev/console、/dev/zero、/dev/full 等文件。</td></tr><tr><td>/etc</td><td>主要包含系统配置文件和用户、用户组配置文件。</td></tr><tr><td>/lib</td><td>主要包含共享库文件，类似于Windows下的DLL；有时也会包含内核相关文件。</td></tr><tr><td>/boot</td><td>系统启动文件，例如Linux内核、引导程序等。</td></tr><tr><td>/home</td><td>用户工作目录（主目录），每个用户都会分配一个目录。</td></tr><tr><td>/mnt</td><td>临时挂载文件系统。这个目录一般是用于存放挂载储存设备的挂载目录的，例如挂载CD-ROM的cdrom目录。</td></tr><tr><td>/proc</td><td>操作系统运行时，进程（正在运行中的程序）信息及内核信息（比如cpu、硬盘分区、内存信息等）存放在这里。/proc目录伪装的文件系统proc的挂载目录，proc并不是真正的文件系统。</td></tr><tr><td>/tmp</td><td>临时文件目录，系统重启后不会被保存。</td></tr><tr><td>/usr</td><td>/user目下的文件比较混杂，包含了管理命令、共享文件、库文件等，可以被很多用户使用。</td></tr><tr><td>/var</td><td>主要包含一些可变长度的文件，会经常对数据进行读写，例如日志文件和打印队列里的文件。</td></tr><tr><td>/sbin</td><td>和 /bin 类似，主要包含可执行文件，不过一般是系统管理所需要的，不是所有用户都需要。</td></tr></tbody></table><h2 id="sec-2">常用文件管理命令</h2>你可以通过下面的命令来管理文件：<table><tbody><tr><th>Command</th><th>Description</th></tr><tr><td>cat filename</td><td>查看文件内容。</td></tr><tr><td>cd dirname</td><td>改变所在目录。</td></tr><tr><td>cp file1 file2</td><td>复制文件或目录。</td></tr><tr><td>file filename</td><td>查看文件类型(binary, text, etc)。</td></tr><tr><td>find filename dir</td><td>搜索文件或目录。</td></tr><tr><td>head filename</td><td>显示文件的开头，与tail命令相对。</td></tr><tr><td>less filename</td><td>查看文件的全部内容，可以分页显示，比more命令要强大。</td></tr><tr><td>ls dirname</td><td>遍历目录下的文件或目录。</td></tr><tr><td>mkdir dirname</td><td>创建目录。</td></tr><tr><td>more filename</td><td>查看文件的全部内容，可以分页显示。</td></tr><tr><td>mv file1 file2</td><td>移动文件或重命名。</td></tr><tr><td>pwd</td><td>显示用户当前所在目录。</td></tr><tr><td>rm filename</td><td>删除文件。</td></tr><tr><td>rmdir dirname</td><td>删除目录。</td></tr><tr><td>tail filename</td><td>显示文件的结尾，与head命令相对。</td></tr><tr><td>touch filename</td><td>文件不存在时创建一个空文件，存在时修改文件时间戳。</td></tr><tr><td>whereis filename</td><td>查看文件所在位置。</td></tr><tr><td>which filename</td><td>如果文件在环境变量PATH中有定义，那么显示文件位置。</td></tr></tbody></table><h4 id="sec-3">df命令</h4>管理磁盘分区时经常会使用 <strong>df</strong> (disk free) 命令，df -k 命令可以用来查看磁盘空间的使用情况（以千字节计），例如：<pre><code>$df -k
+Filesystem      1K-blocks      Used   Available Use% Mounted on
+/dev/vzfs        10485760   7836644     2649116  75% /
+/devices                0         0           0   0% /devices
+$</code></pre>每一列的含义如下：<div><table><tbody><tr><th>列</th><th>说明</th></tr><tr><td>Filesystem</td><td>代表文件系统对应的设备文件的路径名（一般是硬盘上的分区）。</td></tr><tr><td>kbytes</td><td>分区包含的数据块（1024字节）的数目。</td></tr><tr><td>used</td><td>已用空间。</td></tr><tr><td>avail</td><td>可用空间。</td></tr><tr><td>capacity</td><td>已用空间的百分比。</td></tr><tr><td>Mounted on</td><td>文件系统挂载点。</td></tr></tbody></table></div>某些目录（例如 /devices）的 kbytes、used、avail 列为0，use列为0%，这些都是特殊（或虚拟）文件系统，即使位于根目录下，也不占用硬盘空间。
+
+你可以结合 -h (human readable) 选项将输出信息格式化，让人更易阅读。<h4 id="sec-4">du 命令</h4>du (disk usage) 命令可以用来查看特定目录的空间使用情况。
+
+du 命令会显示每个目录所占用数据块。根据系统的不同，一个数据块可能是 512 字节或 1024 字节。举例如下：<pre><code>$du /etc
+10     /etc/cron.d
+126    /etc/default
+6      /etc/dfs
+...
+$</code></pre>结合 -h 选项可以让信息显示的更加清晰：<pre><code>$du -h /etc
+5k    /etc/cron.d
+63k   /etc/default
+3k    /etc/dfs
+...
+$</code></pre><h2 id="sec-5">挂载文件系统</h2>挂载是指将一个硬件设备（例如硬盘、U盘、光盘等）对应到一个已存在的目录上。 若要访问设备中的文件，必须将文件挂载到一个已存在的目录上， 然后通过访问这个目录来访问存储设备。
+
+这样就为用户提供了统一的接口，屏蔽了硬件设备的细节。Linux将所有的硬件设备看做文件，对硬件设备的操作等同于对文件的操作。
+
+注意：挂载目录可以不为空，但挂载后这个目录下以前的内容将不可用。
+
+需要知道的是，光盘、软盘、其他操作系统使用的文件系统的格式与linux使用的文件系统格式是不一样的，挂载需要确认Linux是否支持所要挂载的文件系统格式。
+
+查看当前系统所挂载的硬件设备可以使用 mount 命令：<pre><code>$ mount
+/dev/vzfs on / type reiserfs (rw,usrquota,grpquota)
+proc on /proc type proc (rw,nodiratime)
+devpts on /dev/pts type devpts (rw)
+$</code></pre>一般约定，/mnt 为临时挂载目录，例如挂载CD-ROM、远程网络设备、软盘等。
+
+也可以通过mount命令来挂载文件系统，语法为：<pre><code>mount -t file_system_type device_to_mount directory_to_mount_to</code></pre>例如：<pre><code>$ mount -t iso9660 /dev/cdrom /mnt/cdrom</code></pre>将 CD-ROM 挂载到 /mnt/cdrom 目录。
+
+注意：file_system_type用来指定文件系统类型，通常可以不指定，Linux会自动正确选择文件系统类型。
+
+挂载文件系统后，就可以通过 cd、cat 等命令来操作对应文件。
+
+可以通过 umount 命令来卸载文件系统。例如，卸载 cdrom：<pre><code>$ umount /dev/cdrom</code></pre>不过，大部分现代的Linux系统都有自动挂载卸载功能，unmount 命令较少用到。<h2 id="sec-6">用户和群组配额</h2>用户和群组配额可以让管理员为每个用户或群组分配固定的磁盘空间。
+
+管理员有两种方式来分配磁盘空间：<ul><li>软限制：如果用户超过指定的空间，会有一个宽限期，等待用户释放空间。</li><li>硬限制：没有宽限期，超出指定空间立即禁止操作。</li></ul>下面的命令可以用来管理配额：<table><tbody><tr><th>命令</th><th>说明</th></tr><tr><td>quota</td><td>显示磁盘使用情况以及每个用户组的配额。</td></tr><tr><td>edquota</td><td>编辑用户和群组的配额。</td></tr><tr><td>quotacheck</td><td>查看文件系统的磁盘使用情况，创建、检查并修复配额文件。</td></tr><tr><td>setquota</td><td>设置配额。</td></tr><tr><td>quotaon</td><td>开启用户或群组的配额功能。</td></tr><tr><td>quotaoff</td><td>关闭用户或群组的配额功能。</td></tr><tr><td>repquota</td><td>打印指定文件系统的配额。</td></tr></tbody></table></div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../2546/"><small>较新一篇</small><span>Linux文件存储结构，包括目录项、inode、数据块</span></a><a href="../2542/"><small>较早一篇</small><span>Linux网络通信工具</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">分区与目录</a><a class="toc-0" href="#sec-2">常用文件管理命令</a><a class="toc-1" href="#sec-3">df命令</a><a class="toc-1" href="#sec-4">du 命令</a><a class="toc-0" href="#sec-5">挂载文件系统</a><a class="toc-0" href="#sec-6">用户和群组配额</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

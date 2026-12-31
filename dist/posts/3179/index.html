@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>vim 配置文件-高亮+自动缩进+行号+折叠+优化 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="将一下代码copy到 用户目录下 新建文件为 .vimrc"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="vim 配置文件-高亮+自动缩进+行号+折叠+优化 · 马腾达的笔记本"><meta property="og:description" content="将一下代码copy到 用户目录下 新建文件为 .vimrc"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3179/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=tools#notes">工具与杂记</a></div><div class="note-heading"><h1>vim 配置文件-高亮+自动缩进+行号+折叠+优化</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-06">2015-10-06</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 5 分钟</div></div><div class="prose text"><p>vim设置/取消行号
+http://www.verydemo.com/demo_c167_i2627.html
+************************************************************
+将一下代码copy到 用户目录下 新建文件为  .vimrc
+保存即可生效； 如果想所有用户生效 请修改 /etc/vimrc (建议先cp一份)
+"=========================================================================
+" DesCRiption: 适合自己使用的vimrc文件，for Linux/Windows, GUI/Console
+"
+" Last Change: 2010年08月02日 15时13分
+"
+" Version: 1.80
+"
+"=========================================================================</p><p>set nocompatible " 关闭 vi 兼容模式
+syntax on " 自动语法高亮
+colorscheme molokai " 设定配色方案
+set number " 显示行号
+set cursorline " 突出显示当前行
+set ruler " 打开状态栏标尺
+set shiftwidth=4 " 设定 &lt;&lt; 和 &gt;&gt; 命令移动时的宽度为 4
+set softtabstop=4 " 使得按退格键时可以一次删掉 4 个空格
+set tabstop=4 " 设定 tab 长度为 4
+set nobackup " 覆盖文件时不备份
+set autochdir " 自动切换当前目录为当前文件所在的目录
+filetype plugin indent on " 开启插件
+set backupcopy=yes " 设置备份时的行为为覆盖
+set ignorecase smartcase " 搜索时忽略大小写，但在有一个或以上大写字母时仍保持对大小写敏感
+set nowrapscan " 禁止在搜索到文件两端时重新搜索
+set incsearch " 输入搜索内容时就显示搜索结果
+set hlsearch " 搜索时高亮显示被找到的文本
+set noerrorbells " 关闭错误信息响铃
+set novisualbell " 关闭使用可视响铃代替呼叫
+set t_vb= " 置空错误铃声的终端代码
+" set showmatch " 插入括号时，短暂地跳转到匹配的对应括号
+" set matchtime=2 " 短暂跳转到匹配括号的时间
+set magic " 设置魔术
+set hidden " 允许在有未保存的修改时切换缓冲区，此时的修改由 vim 负责保存
+set guioptions-=T " 隐藏工具栏
+set guioptions-=m " 隐藏菜单栏
+set smartindent " 开启新行时使用智能自动缩进
+set backspace=indent,eol,start
+" 不设定在插入状态无法用退格键和 Delete 键删除回车符
+set cmdheight=1 " 设定命令行的行数为 1
+set laststatus=2 " 显示状态栏 (默认值为 1, 无法显示状态栏)
+set statusline=\ %&lt;%F[%1*%M%*%n%R%H]%=\ %y\ %0(%{&amp;fileformat}\ %{&amp;encoding}\ %c:%l/%L%)\
+" 设置在状态行显示的信息
+set foldenable " 开始折叠
+set foldmethod=syntax " 设置语法折叠
+set foldcolumn=0 " 设置折叠区域的宽度
+setlocal foldlevel=1 " 设置折叠层数为
+" set foldclose=all " 设置为自动关闭折叠
+" nnoremap &lt;space&gt; @=((foldclosed(line('.')) &lt; 0) ? 'zc' : 'zo')&lt;CR&gt;
+" 用空格键来开关折叠</p><p>" return OS type, eg: windows, or linux, mac, et.st..
+function! MySys()
+if has("win16") || has("win32") || has("win64") || has("win95")
+return "windows"
+elseif has("unix")
+return "linux"
+endif
+endfunction</p><p>" 用户目录变量$VIMFILES
+if MySys() == "windows"
+let $VIMFILES = $VIM.'/vimfiles'
+elseif MySys() == "linux"
+let $VIMFILES = $HOME.'/.vim'
+endif</p><p>" 设定doc文档目录
+let helptags=$VIMFILES.'/doc'</p><p>" 设置字体 以及中文支持
+if has("win32")
+set guifont=Inconsolata:h12:cANSI
+endif</p><p>" 配置多语言环境
+if has("multi_byte")
+" UTF-8 编码
+set encoding=utf-8
+set termencoding=utf-8
+set formatoptions+=mM
+set fencs=utf-8,gbk</p><p>if v:lang =~? '^\(zh\)\|\(ja\)\|\(ko\)'
+set ambiwidth=double
+endif</p><p>if has("win32")
+source $VIMRUNTIME/delmenu.vim
+source $VIMRUNTIME/menu.vim
+language messages zh_CN.utf-8
+endif
+else
+echoerr "Sorry, this version of (g)vim was not compiled with +multi_byte"
+endif</p><p>" Buffers操作快捷方式!
+nnoremap &lt;C-RETURN&gt; :bnext&lt;CR&gt;
+nnoremap &lt;C-S-RETURN&gt; :bprevious&lt;CR&gt;</p><p>" Tab操作快捷方式!
+nnoremap &lt;C-TAB&gt; :tabnext&lt;CR&gt;
+nnoremap &lt;C-S-TAB&gt; :tabprev&lt;CR&gt;</p><p>"关于tab的快捷键
+" map tn :tabnext&lt;cr&gt;
+" map tp :tabprevious&lt;cr&gt;
+" map td :tabnew .&lt;cr&gt;
+" map te :tabedit
+" map tc :tabclose&lt;cr&gt;</p><p>"窗口分割时,进行切换的按键热键需要连接两次,比如从下方窗口移动
+"光标到上方窗口,需要&lt;c-w&gt;&lt;c-w&gt;k,非常麻烦,现在重映射为&lt;c-k&gt;,切换的
+"时候会变得非常方便.
+nnoremap &lt;C-h&gt; &lt;C-w&gt;h
+nnoremap &lt;C-j&gt; &lt;C-w&gt;j
+nnoremap &lt;C-k&gt; &lt;C-w&gt;k
+nnoremap &lt;C-l&gt; &lt;C-w&gt;l</p><p>"一些不错的映射转换语法（如果在一个文件中混合了不同语言时有用）
+nnoremap &lt;leader&gt;1 :set filetype=xhtml&lt;CR&gt;
+nnoremap &lt;leader&gt;2 :set filetype=css&lt;CR&gt;
+nnoremap &lt;leader&gt;3 :set filetype=javascript&lt;CR&gt;
+nnoremap &lt;leader&gt;4 :set filetype=php&lt;CR&gt;</p><p>" set fileformats=unix,dos,mac
+" nmap &lt;leader&gt;fd :se fileformat=dos&lt;CR&gt;
+" nmap &lt;leader&gt;fu :se fileformat=unix&lt;CR&gt;</p><p>" use Ctrl+[l|n|p|cc] to list|next|previous|jump to count the result
+" map &lt;C-x&gt;l &lt;ESC&gt;:cl&lt;CR&gt;
+" map &lt;C-x&gt;n &lt;ESC&gt;:cn&lt;CR&gt;
+" map &lt;C-x&gt;p &lt;ESC&gt;:cp&lt;CR&gt;
+" map &lt;C-x&gt;c &lt;ESC&gt;:cc&lt;CR&gt;</p><p>" 让 Tohtml 产生有 CSS 语法的 html
+" syntax/2html.vim，可以用:runtime! syntax/2html.vim
+let html_use_css=1</p><p>" Python 文件的一般设置，比如不要 tab 等
+autocmd FileType python set tabstop=4 shiftwidth=4 expandtab
+autocmd FileType python map &lt;F12&gt; :!python %&lt;CR&gt;</p><p>" 选中状态下 Ctrl+c 复制
+vmap &lt;C-c&gt; "+y</p><p>" 打开javascript折叠
+let b:javascript_fold=1
+" 打开javascript对dom、html和css的支持
+let javascript_enable_domhtmlcss=1
+" 设置字典 ~/.vim/dict/文件的路径
+autocmd filetype javascript set dictionary=$VIMFILES/dict/javascript.dict
+autocmd filetype css set dictionary=$VIMFILES/dict/css.dict
+autocmd filetype php set dictionary=$VIMFILES/dict/php.dict</p><p>"-----------------------------------------------------------------
+" plugin - bufexplorer.vim Buffers切换
+" \be 全屏方式查看全部打开的文件列表
+" \bv 左右方式查看 \bs 上下方式查看
+"-----------------------------------------------------------------</p><p>"-----------------------------------------------------------------
+" plugin - taglist.vim 查看函数列表，需要ctags程序
+" F4 打开隐藏taglist窗口
+"-----------------------------------------------------------------
+if MySys() == "windows" " 设定windows系统中ctags程序的位置
+let Tlist_Ctags_Cmd = '"'.$VIMRUNTIME.'/ctags.exe"'
+elseif MySys() == "linux" " 设定windows系统中ctags程序的位置
+let Tlist_Ctags_Cmd = '/usr/bin/ctags'
+endif
+nnoremap &lt;silent&gt;&lt;F4&gt; :TlistToggle&lt;CR&gt;
+let Tlist_Show_One_File = 1 " 不同时显示多个文件的tag，只显示当前文件的
+let Tlist_Exit_OnlyWindow = 1 " 如果taglist窗口是最后一个窗口，则退出vim
+let Tlist_Use_Right_Window = 1 " 在右侧窗口中显示taglist窗口
+let Tlist_File_Fold_Auto_Close=1 " 自动折叠当前非编辑文件的方法列表
+let Tlist_Auto_Open = 0
+let Tlist_Auto_Update = 1
+let Tlist_Hightlight_Tag_On_BufEnter = 1
+let Tlist_Enable_Fold_Column = 0
+let Tlist_Process_File_Always = 1
+let Tlist_Display_Prototype = 0
+let Tlist_Compact_Format = 1</p><p>"-----------------------------------------------------------------
+" plugin - mark.vim 给各种tags标记不同的颜色，便于观看调式的插件。
+" \m mark or unmark the word under (or before) the cursor
+" \r manually input a regular expression. 用于搜索.
+" \n clear this mark (i.e. the mark under the cursor), or clear all highlighted marks .
+" \* 当前MarkWord的下一个 \# 当前MarkWord的上一个
+" \/ 所有MarkWords的下一个 \? 所有MarkWords的上一个
+"-----------------------------------------------------------------</p><p>"-----------------------------------------------------------------
+" plugin - NERD_tree.vim 以树状方式浏览系统中的文件和目录
+" :ERDtree 打开NERD_tree :NERDtreeClose 关闭NERD_tree
+" o 打开关闭文件或者目录 t 在标签页中打开
+" T 在后台标签页中打开 ! 执行此文件
+" p 到上层目录 P 到根目录
+" K 到第一个节点 J 到最后一个节点
+" u 打开上层目录 m 显示文件系统菜单（添加、删除、移动操作）
+" r 递归刷新当前目录 R 递归刷新当前根目录
+"-----------------------------------------------------------------
+" F3 NERDTree 切换
+map &lt;F3&gt; :NERDTreeToggle&lt;CR&gt;
+imap &lt;F3&gt; &lt;ESC&gt;:NERDTreeToggle&lt;CR&gt;</p><p>"-----------------------------------------------------------------
+" plugin - NERD_commenter.vim 注释代码用的，
+" [count],cc 光标以下count行逐行添加注释(7,cc)
+" [count],cu 光标以下count行逐行取消注释(7,cu)
+" [count],cm 光标以下count行尝试添加块注释(7,cm)
+" ,cA 在行尾插入 /* */,并且进入插入模式。 这个命令方便写注释。
+" 注：count参数可选，无则默认为选中行或当前行
+"-----------------------------------------------------------------
+let NERDSpaceDelims=1 " 让注释符与语句之间留一个空格
+let NERDCompact***yComs=1 " 多行注释时样子更好看</p><p>"-----------------------------------------------------------------
+" plugin - DoxygenToolkit.vim 由注释生成文档，并且能够快速生成函数标准注释
+"-----------------------------------------------------------------
+let g:DoxygenToolkit_authorName="Asins - asinsimple AT gmail DOT com"
+let g:DoxygenToolkit_briefTag_funcName="yes"
+map &lt;leader&gt;da :DoxAuthor&lt;CR&gt;
+map &lt;leader&gt;df :Dox&lt;CR&gt;
+map &lt;leader&gt;db :DoxBlock&lt;CR&gt;
+map &lt;leader&gt;dc a /* */&lt;LEFT&gt;&lt;LEFT&gt;&lt;LEFT&gt;</p><p>"-----------------------------------------------------------------
+" plugin – ZenCoding.vim 很酷的插件，HTML代码生成
+" 插件最新版：http://github.com/mattn/zencoding-vim
+" 常用命令可看：http://nootn.com/blog/Tool/23/
+"-----------------------------------------------------------------</p><p>"-----------------------------------------------------------------
+" plugin – checksyntax.vim JavaScript常见语法错误检查
+" 默认快捷方式为 F5
+"-----------------------------------------------------------------
+let g:checksyntax_auto = 0 " 不自动检查</p><p>"-----------------------------------------------------------------
+" plugin - NeoComplCache.vim 自动补全插件
+"-----------------------------------------------------------------
+let g:AutoComplPop_NotEnableAtStartup = 1
+let g:NeoComplCache_EnableAtStartup = 1
+let g:NeoComplCache_SmartCase = 1
+let g:NeoComplCache_TagsAutoUpdate = 1
+let g:NeoComplCache_EnableInfo = 1
+let g:NeoComplCache_EnableCamelCaseCompletion = 1
+let g:NeoComplCache_MinSyntaxLength = 3
+let g:NeoComplCache_EnableSkipCompletion = 1
+let g:NeoComplCache_SkipInputTime = '0.5'
+let g:NeoComplCache_SnippetsDir = $VIMFILES.'/snippets'
+" &lt;TAB&gt; completion.
+inoremap &lt;expr&gt;&lt;TAB&gt; pumvisible() ? "\&lt;C-n&gt;" : "\&lt;TAB&gt;"
+" snippets expand key
+imap &lt;silent&gt; &lt;C-e&gt; &lt;Plug&gt;(neocomplcache_snippets_expand)
+smap &lt;silent&gt; &lt;C-e&gt; &lt;Plug&gt;(neocomplcache_snippets_expand)</p><p>"-----------------------------------------------------------------
+" plugin - matchit.vim 对%命令进行扩展使得能在嵌套标签和语句之间跳转
+" % 正向匹配 g% 反向匹配
+" [% 定位块首 ]% 定位块尾
+"-----------------------------------------------------------------</p><p>"-----------------------------------------------------------------
+" plugin - vcscommand.vim 对%命令进行扩展使得能在嵌套标签和语句之间跳转
+" SVN/git管理工具
+"-----------------------------------------------------------------</p><p>"-----------------------------------------------------------------
+" plugin – a.vim
+"-----------------------------------------------------------------</p></div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3181/"><small>较新一篇</small><span>计算机网络协议包头赏析-以太网</span></a><a href="../3177/"><small>较早一篇</small><span>vim的匹配删除</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../3177/">vim的匹配删除</a><a href="../3175/">vim-手记-语法高亮</a><a href="../3173/">vi-vim-删除以及其它命令</a><a href="../3171/">VI中的多行删除与复制</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

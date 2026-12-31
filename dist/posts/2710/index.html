@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Linux内核启动流程 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="该文件是内核最先执行的一个文件，包括内核入口ENTRY(stext)到start_kernel间的初始化代码，"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="Linux内核启动流程 · 马腾达的笔记本"><meta property="og:description" content="该文件是内核最先执行的一个文件，包括内核入口ENTRY(stext)到start_kernel间的初始化代码，"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/2710/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=system#notes">Linux 运维</a></div><div class="note-heading"><h1>Linux内核启动流程</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-27">2015-08-27</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 12 分钟</div></div><div class="prose text">arch/arm/kernel/head-armv.S
+
+该文件是内核最先执行的一个文件，包括内核入口ENTRY(stext)到start_kernel间的初始化代码，
+
+<strong>主要作用</strong>是检查CPU ID， Architecture Type，初始化BSS等操作，并跳到start_kernel函数。在执行前，处理器应满足以下状态：<blockquote>r0 - should be 0
+r1 - unique architecture number
+MMU - off
+I-cache - on or off
+D-cache – off</blockquote><pre><code> 1 /* 部分源代码分析 */ 
+ 2 /* 内核入口点 */ 
+ 3 ENTRY(stext) 
+ 4 /* 程序状态，禁止FIQ、IRQ，设定SVC模式 */ 
+ 5 mov r0, #F_BIT | I_BIT | MODE_SVC@ make sure svc mode 
+ 6 /* 置当前程序状态寄存器 */ 
+ 7 msr cpsr_c, r0 @ and all irqs disabled 
+ 8 /* 判断CPU类型，查找运行的CPU ID值与Linux编译支持的ID值是否支持 */ 
+ 9 bl __lookup_processor_type 
+10 /* 跳到__error */ 
+11 teq r10, #0 @ invalid processor? 
+12 moveq r0, #'p' @ yes, error 'p' 
+13 beq __error 
+14 /* 判断体系类型，查看R1寄存器的Architecture Type值是否支持 */ 
+15 bl __lookup_architecture_type 
+16 /* 不支持，跳到出错 */ 
+17 teq r7, #0 @ invalid architecture? 
+18 moveq r0, #'a' @ yes, error 'a' 
+19 beq __error 
+20 /* 创建核心页表 */ 
+21 bl __create_page_tables 
+22 adr lr, __ret @ return address 
+23 add pc, r10, #12 @ initialise processor 
+24 /* 跳转到start_kernel函数 */ 
+25 b start_kernel</code></pre><h2 id="sec-1">1. start_kernel()函数分析</h2>下面对<strong>start_kernel()</strong>函数及其相关函数进行分析。<h3 id="sec-2">1.1 lock_kernel()</h3><pre><code> 1 /* Getting the big kernel lock. 
+ 2 * This cannot happen asynchronously, 
+ 3 * so we only need to worry about other 
+ 4 * CPU's. 
+ 5 */ 
+ 6 extern __inline__ void lock_kernel(void) 
+ 7 { 
+ 8     if (!++current-&gt;lock_depth) 
+ 9     spin_lock(&amp;kernel_flag); 
+10 }</code></pre><strong>kernel_flag</strong> 是一个内核大自旋锁，所有进程都通过这个大锁来实现向内核态的迁移。
+
+只有获得这个大自旋锁的处理器可以进入内核，如中断处理程序等。在任何一对 lock_kernel／unlock_kernel函数里至多可以有一个程序占用CPU。
+
+进程的lock_depth成员初始化为-1，在 kerenl/fork.c文件中设置。在它小于0时 （恒为 -1），进程不拥有内核锁；当大于或等于0时，进程得到内核锁。<h3 id="sec-3">1.2 setup_arch()</h3><strong>　setup_arch()</strong>函数做体系相关的初始化工作，函数的定义在arch/arm/kernel/setup.c文件中，主要涉及下列主要函数及代码。
+
+<strong>setup_processor() </strong>
+该函数主要通过<pre><code>for (list = &amp;__proc_info_begin; list &lt; &amp;__proc_info_end ; list++) 
+if ((processor_id &amp; list-&gt;cpu_mask) == list-&gt;cpu_val) 
+break;</code></pre>这样一个循环来在.proc.info段中寻找匹配的processor_id，processor_id在head_armv.S文件中设置。<h4 id="sec-4">1.2.2 setup_architecture(machine_arch_type)</h4>该函数获得体系结构的信息，返回mach-xxx/arch.c 文件中定义的machine结构体的指针，包含以下内容<pre><code>MACHINE_START (xxx, “xxx”) 
+MAINTAINER ("xxx" 
+BOOT_MEM (xxx, xxx, xxx) 
+FIXUP (xxx) 
+MAPIO (xxx) 
+INITIRQ (xxx) 
+MACHINE_END</code></pre><h4 id="sec-5">1.2.3内存设置代码</h4><pre><code>if (meminfo.nr_banks == 0) 
+{ 
+    meminfo.nr_banks = 1; 
+    meminfo.bank[0].start = PHYS_OFFSET; 
+    meminfo.bank[0].size = MEM_SIZE; 
+}</code></pre>meminfo结构表明内存情况，是对物理内存结构meminfo的默认初始化。
+
+nr_banks指定内存块的数量，bank指定每块内存的范围，PHYS _OFFSET指定某块内存块的开始地址，MEM_SIZE指定某块内存块长度。 PHYS _OFFSET和MEM_SIZE都定义在include/asm-armnommu/arch-XXX/memory.h文件中，其中 PHYS _OFFSET是内存的开始地址，MEM_SIZE就是内存的结束地址。
+
+这个结构在接下来内存的初始化代码中起重要作用。<h4 id="sec-6">1.2.4 内核内存空间管理</h4><pre><code>init_mm.start_code = (unsigned long) &amp;_text; 内核代码段开始 
+init_mm.end_code = (unsigned long) &amp;_etext; 内核代码段结束 
+init_mm.end_data = (unsigned long) &amp;_edata; 内核数据段开始 
+init_mm.brk = (unsigned long) &amp;_end; 内核数据段结束</code></pre>每一个任务都有一个<strong>mm_struct</strong>结构管理其内存空间，init_mm 是内核的mm_struct。
+
+其中设置成员变量* mmap指向自己， 意味着内核只有一个内存管理结构，设置 pgd=swapper_pg_dir，swapper_pg_dir是内核的页目录，ARM体系结构的内核页目录大小定义为16k。init_mm定义 了整个内核的内存空间，内核线程属于内核代码，同样使用内核空间，其访问内存空间的权限与内核一样。<h4 id="sec-7">1.2.5 内存结构初始化</h4>bootmem_init (&amp;meminfo)函数根据meminfo进行内存结构初始化。
+
+bootmem_init(&amp;meminfo)函数中调用reserve_node_zero(bootmap_pfn, bootmap_pages) 函数，这个函数的作用是保留一部分内存使之不能被动态分配。
+
+这些内存块包括：<pre><code>reserve_bootmem_node(pgdat, __pa(&amp;_stext), &amp;_end - &amp;_stext); /*内核所占用地址空间*/ 
+reserve_bootmem_node(pgdat, bootmap_pfn&lt;&lt;PAGE_SHIFT, bootmap_pages&lt;&lt;PAGE_SHIFT) /*bootmem结构所占用地址空间*/</code></pre><h4 id="sec-8">1.2.6 paging_init(&amp;meminfo, mdesc)</h4>创建内核页表，映射所有物理内存和IO空间，对于不同的处理器，该函数差别比较大。
+
+下面简单描述一下<strong>ARM体系结构的存储系统及MMU相关的概念。</strong>
+在ARM存储系统中，使用内存管理单元(MMU)实现虚拟地址到实际物理地址的映射。
+
+利用MMU，可把SDRAM的地址完全映射到0x0起始的一片连续地址空间，而把原来占据这片空间的FLASH或者ROM映射到其他不相冲突的存储空间位置。
+
+例如，FLASH的地址从0x0000 0000～0x00FFFFFF，而SDRAM的地址范围是0x3000 0000～0x3lFFFFFF，则可把SDRAM地址映射为0x0000 0000～0xlFFFFFF，而FLASH的地址可以映射到0x9000 0000～0x90FFFFFF(此处地址空间为空闲，未被占用)。映射完成后，如果处理器发生异常，假设依然为IRQ中断，PC指针指向0xl8处的地 址，而这个时候PC实际上是从位于物理地址的0x3000 0018处读取指令。
+
+通过MMU的映射，则可实现程序完全运行在SDRAM之中。在实 际的应用中．可能会把两片不连续的物理地址空间分配给SDRAM。而在操作系统中，习惯于把SDRAM的空间连续起来，方便内存管理，且应用程序申请大块 的内存时，操作系统内核也可方便地分配。通过MMU可实现不连续的物理地址空间映射为连续的虚拟地址空间。操作系统内核或者一些比较关键的代码，一般是不 希望被用户应用程序访问。通过MMU可以控制地址空间的访问权限，从而保护这些代码不被破坏。
+
+<strong>MMU的实现过程，实际上就是一个查表映射的过程</strong>。 建立页表是实现MMU功能不可缺少的一步。页表位于系统的内存中，页表的每一项对应于一个虚拟地址到物理地址的映射。每一项的长度即是一个字的长度(在 ARM中，一个字的长度被定义为4Bytes)。页表项除完成虚拟地址到物理地址的映射功能之外，还定义了访问权限和缓冲特性等。
+MMU的映射分为两种，一级页表的变换和二级页表变换。两者的不同之处就是实现的变换地址空间大小不同。
+一级页表变换支持1 M大小的存储空间的映射，而二级可以支持64 kB，4 kB和1 kB大小地址空间的映射。<blockquote>动态表(页表)的大小＝表项数＊每个表项所需的位数，即为整个内存空间建立索引表时，需要多大空间存放索引表本身。
+表项数＝虚拟地址空间/每页大小
+每个表项所需的位数＝Log(实际页表数)+适当控制位数
+实际页表数 ＝物理地址空间/每页大小</blockquote><h3 id="sec-9">1.3 parse_options()</h3>分析由内核引导程序发送给内核的启动选项，在初始化过程中按照某些选项运行，并将剩余部分传送给init进程。
+
+这些选项可能已经存储在配置文件中，也可能是由用户在系统启动时敲入的。但内核并不关心这些，这些细节都是内核引导程序关注的内容，嵌入式系统更是如此。<h3 id="sec-10">1.4 trap_init() （/kernel/traps.c do_trap）</h3>这个函数用来做体系相关的<strong>中断处理</strong>的初始化，在该函数中调用__trap_init((void *)vectors_base())
+
+函数将exception vector设置到vectors_base开始的地址上。 __trap_init函数位于entry-armv.S文件中，对于ARM处理器，共有复位、未定义指令、SWI、预取终止、数据终止、IRQ和FIQ 几种方式。
+
+<strong>SWI主要用来实现系统调用</strong>，而产生了IRQ之后，通过exception vector进入中断处理过程，执行<strong>do_IRQ</strong>函数。
+
+armnommu的trap_init（）函数在arch/armnommu/kernel/traps.c文件中。
+
+vectors_base是写中断向量的开始地址，在include/asm-armnommu/proc-armv/system.h文件中设置，地址为0或0XFFFF0000。<div>View Code</div>__stubs_start到__stubs_end的地址中包含了异常处理的代码，因此拷贝到vectors_base+0x200的位置上。<h3 id="sec-11">1.5 init_IRQ()</h3><pre><code> 1 void __init init_IRQ(void) 
+ 2 { 
+ 3 extern void init_dma(void); 
+ 4 int irq; 
+ 5 
+ 6 for (irq = 0; irq &lt; NR_IRQS; irq++) { 
+ 7 irq_desc[irq].probe_ok = 0; 
+ 8 irq_desc[irq].valid = 0; 
+ 9 irq_desc[irq].noautoenable = 0; 
+10 irq_desc[irq].mask_ack = dummy_mask_unmask_irq; 
+11 irq_desc[irq].mask = dummy_mask_unmask_irq; 
+12 irq_desc[irq].unmask = dummy_mask_unmask_irq; 
+13 } 
+14 CSR_WRITE(AIC_MDCR, 0x7FFFE); /* disable all interrupts */ 
+15 CSR_WRITE(CAHCNF,0x0);/*Close Cache*/ 
+16 CSR_WRITE(CAHCON,0x87);/*Flush Cache*/ 
+17 while(CSR_READ(CAHCON)!=0); 
+18 CSR_WRITE(CAHCNF,0x7);/*Open Cache*/ 
+19 
+20 init_arch_irq(); 
+21 init_dma(); 
+22 }</code></pre>这个函数用来做体系相关的irq处理的初始化.
+
+<strong>irq_desc</strong>数组是用来描述IRQ的请求队列，<strong>每一个中断号分配一个irq_desc结构，组成了一个数组。</strong>
+
+NR_IRQS代表中断数目，这里只是对中断结构irq_desc进行了初始化。
+
+在默认的初始化完成后调用初始化函数init_arch_irq，先执行arch/armnommu/kernel/irq-arch.c文件 中的函数genarch_init_irq()，然后就执行 include/asm-armnommu/arch-xxxx/irq.h中的inline函数<strong>irq_init_irq</strong>，在这里对irq_desc进行了实质的初始化。
+
+其中mask用阻塞中断；unmask用来取消阻塞；mask_ack的作用是阻塞中断，同时还回应ack给硬件表示这个中断已经被处理了，否 则硬件将再次发生同一个中断。这里，不是所有硬件需要这个ack回应，所以很多时候mask_ack与mask用的是同一个函数。
+
+接下来执行init_dma（）函数，如果不支持DMA，可以设置include/asm-armnommu/arch-xxxx/dma.h 中的 MAX_DMA_CHANNELS为0，这样在arch/armnommu/kernel/dma.c文件中会根据这个定义使用不同的函数。<h3 id="sec-12">1.6 sched_init()</h3>初始化系统调度进程，主要对定时器机制和时钟中断的Bottom Half的初始化函数进行设置。
+
+与时间相关的初始化过程主要有两步：
+
+（1）调用 init_timervecs()函数初始化内核定时器机制；
+
+（2）调用init_bh()函数将BH向量TIMER_BH、TQUEUE_BH和 IMMEDIATE_BH所对应的BH函数分别设置成timer_bh()、tqueue_bh()和immediate_bh()函数<h3 id="sec-13">1.7 softirq_init()</h3>内核的软中断机制初始化函数。
+
+调用tasklet_init初始化tasklet_struct结构，软中断的个数为32个。用于bh的 tasklet_struct结构调用tasklet_init()以后，它们的函数指针func全都指向bh_action()。
+
+bh_action就是tasklet实现bh机制的代码，但此时具体的bh函数还没有指定。
+
+HI_SOFTIRQ用于实现bottom half，TASKLET_SOFTIRQ用于公共的tasklet。<pre><code>open_softirq(TASKLET_SOFTIRQ, tasklet_action, NULL); /* 初始化公共的tasklet_struct要用到的软中断 */ 
+open_softirq(HI_SOFTIRQ, tasklet_hi_action, NULL); /* 初始化tasklet_struct实现的bottom half调用 */</code></pre><h3 id="sec-14">1.8 time_init()</h3>这个函数用来做体系相关的timer的初始化，armnommu的在arch/armnommu/kernel/time.c。
+
+这里调用了在 include/asm-armnommu/arch-xxxx/time.h中的inline函数setup_timer。
+
+<strong>setup_timer（）</strong>函数的设计与硬件设计紧密相关，主要是根据硬件设计情况设置时钟中断号和时钟频率等。<div>View Code</div><h3 id="sec-15">1.9 console_init()</h3>控制台初始化。控制台也是一种驱动程序，由于其特殊性，提前到该处完成初始化，主要是为了提前看到输出信息，据此判断内核运行情况。
+
+很多嵌入式Linux操作系统由于没有在/dev目录下正确配置console设备，造成启动时发生诸如unable to open an initial console的错误。<h3 id="sec-16">1.10 init_modules()</h3>模块初始化。如果编译内核时使能该选项，则内核支持模块化加载/卸载功能<h3 id="sec-17">1.11 kmem_cache_init()</h3>内核Cache初始化<h3 id="sec-18">1.12 sti()</h3><strong>使能中断，这里开始，中断系统开始正常工作。</strong><h3 id="sec-19">1.13 calibrate_delay()</h3>近似计算BogoMIPS数字的内核函数。作为第一次估算，calibrate_delay计算出在每一秒内执行多少次__delay循环，也 就是每个定时器滴答（timer tick）―百分之一秒内延时循环可以执行多少次。这种计算只是一种估算，结果并不能精确到纳秒，但这个数字供内核使用已经足够精确了。
+
+BogoMIPS的数字由内核计算并在系统初始化的时候打印。它近似的给出了每秒钟CPU可以执行一个短延迟循环的次数。在内核中，这个结果主要用于需要等待非常短周期的设备驱动程序――例如，等待几微秒并查看设备的某些信息是否已经可用。
+
+计算一个定时器滴答内可以执行多少次循环需要在滴答开始时就开始计数，或者应该尽可能与它接近。全局变量jiffies中存储了从内核开始保持 跟踪时间开始到现在已经经过的定时器滴答数， jiffies保持异步更新，在一个中断内——每秒一百次，内核暂时挂起正在处理的内容，更新变量，然后继续刚才的工作。<h3 id="sec-20">1.15 kmem_cache_sizes_init()</h3>内核内存管理器的初始化，也就是初始化cache和SLAB分配机制。<h3 id="sec-21">1.16 pgtable_cache_init()</h3>页表cache初始化。<h3 id="sec-22">1.17 fork_init()</h3>这里根据硬件的内存情况，如果计算出的max_threads数量太大，可以自行定义。<h3 id="sec-23">1.18 proc_caches_init();</h3>为proc文件系统创建高速缓冲<h3 id="sec-24">1.19 vfs_caches_init(num_physpages);</h3>为VFS创建SLAB高速缓冲<h3 id="sec-25">1.20 buffer_init(num_physpages);</h3>初始化buffer<h3 id="sec-26">1.21 page_cache_init(num_physpages);</h3>页缓冲初始化<h3 id="sec-27">1.22 signals_init();</h3>创建信号队列高速缓冲<h3 id="sec-28">1.23 proc_root_init();</h3><strong>在内存中创建包括根结点在内的所有节点 </strong><h3 id="sec-29">1.24 check_bugs();</h3>检查与处理器相关的bug<h3 id="sec-30">1.25 smp_init();</h3><h3 id="sec-31">1.26 rest_init();</h3>此函数调用<strong>kernel_thread</strong>(init, NULL, CLONE_FS | CLONE_FILES | CLONE_SIGNAL)函数。<h4 id="sec-32">1.26.1 kernel_thread()函数分析</h4>这里调用了arch/armnommu/kernel/process.c中的函数kernel_thread，kernel_thread函数中通过<strong>__syscall(clone) </strong>创建新线程。
+
+__syscall(clone)函数参见armnommu/kernel目录下的entry- common.S文件。<h4 id="sec-33">1.26.2 init()完成下列功能：</h4><strong>init()</strong>函数通过kernel_thread(init, NULL, CLONE_FS | CLONE_FILES | CLONE_SIGNAL)的回调函数执行，完成下列功能。
+
+<strong>do_basic_setup()</strong>在该函数里，sock_init()函数进行网络相关的初始化，占用相当多的内存，如果所开发系统不支持网络功能，可以把该函数的执行注释掉。
+
+<strong>do_initcalls()</strong>实现驱动的初始化, 这里需要与<strong>vmlinux.lds</strong>联系起来看才能明白其中奥妙。<pre><code>static void __init do_initcalls(void) 
+{ 
+　　initcall_t *call; 
+
+　　call = &amp;__initcall_start; 
+　　do { 
+　　　(*call)(); 
+　　　call++; 
+　　} while (call &lt; &amp;__initcall_end); 
+
+　　/* Make sure there is no pending stuff from the initcall sequence */ 
+　　flush_scheduled_tasks(); 
+}</code></pre>查看 /arch/i386/vmlinux.lds，其中有一段代码<pre><code>　__initcall_start = .; 
+　.initcall.init : { *(.initcall.init) } 
+　__initcall_end = .;</code></pre>其含义是__initcall_start指向代码节.initcall.init的节首，而__initcall_end指向.initcall.init的节尾。
+
+<strong>do_initcalls</strong>所作的是系统中有关驱动部分的初始化工作，那么<strong>这些函数指针数据是怎样放到了.initcall.init节呢？</strong>
+
+　　在include/linux/init.h文件中有如下3个定义：<blockquote>1. #define __init_call　　 __attribute__ ((unused,__section__ (".initcall.init" ))
+
+__attribute__的含义就是构建一个在.initcall.init节的指向初始函数的指针。
+
+2. #define __initcall(fn) static initcall_t __initcall_##fn __init_call = fn
+##意思就是在可变参数使用宏定义的时候构建一个变量名称为所指向的函数的名称，并且在前面加上__initcall_
+3. #define <strong>module_init</strong>(x) __initcall(x);
+<strong>很多驱动中都有类似module_init(usb_init)的代码，通过该宏定义逐层解释存放到.initcall.int节中。</strong></blockquote><h4 id="sec-34">1.26.3 init执行过程</h4>在内核引导结束并启动init之后，系统就转入用户态的运行，在这之后创建的一切进程，都是在用户态进行。
+
+这里先要清楚一个<strong>概念</strong>：
+
+就是init进程虽然是从内核开始的，即在前面所讲的init/main.c中的init()函数在启动后就已经是一个核心线程，但在转到执行 init程序（如 /sbin/init）之后，内核中的init()就变成了/sbin/init程序，状态也转变成了用户态，也就是说<strong>核心线程变成了一个普通的进程。</strong>
+
+这样一来，内核中的init函数实际上只是用户态init进程的入口，它在执行execve("/sbin /init",argv_init, envp_init)时改变成为一个普通的用户进程。这也就是exec函数的乾坤大挪移法，在exec函数调用其他 程序时，当前进程被其他进程“灵魂附体”。
+
+除此之外，它们的代码来源也有差别，内核中的init()函数的源代码在/init/main.c中，是内核的一部分。而/sbin/init程序的源代码是应用程序。
+
+init程序启动之后，要完成以下任务：检查文件系统，启动各种后台服务进程，最后为每个终端和虚拟控制台启动一个getty进程供用户登录。由于所有其它用户进程都是由init派生的，因此它又是其它一切用户进程的父进程。
+
+init进程启动后，按照/etc/inittab的内容进程系统设置。很多嵌入式系统用的是BusyBox的init，它与一般所使用的init不一样，会先执行/etc/init.d/rcS而非/etc/rc.d/rc.sysinit。
+
+内核自解压阶段—&gt;内核引导阶段—&gt;内核初始化阶段—&gt;BusyBox初始化阶段</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../2712/"><small>较新一篇</small><span>SSH 登录工具常用命令</span></a><a href="../2708/"><small>较早一篇</small><span>linux 启动过程分析</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">1. start_kernel()函数分析</a><a class="toc-1" href="#sec-2">1.1 lock_kernel()</a><a class="toc-1" href="#sec-3">1.2 setup_arch()</a><a class="toc-1" href="#sec-9">1.3 parse_options()</a><a class="toc-1" href="#sec-10">1.4 trap_init() （/kernel/traps.c do_trap）</a><a class="toc-1" href="#sec-11">1.5 init_IRQ()</a><a class="toc-1" href="#sec-12">1.6 sched_init()</a><a class="toc-1" href="#sec-13">1.7 softirq_init()</a><a class="toc-1" href="#sec-14">1.8 time_init()</a><a class="toc-1" href="#sec-15">1.9 console_init()</a><a class="toc-1" href="#sec-16">1.10 init_modules()</a><a class="toc-1" href="#sec-17">1.11 kmem_cache_init()</a><a class="toc-1" href="#sec-18">1.12 sti()</a><a class="toc-1" href="#sec-19">1.13 calibrate_delay()</a><a class="toc-1" href="#sec-20">1.15 kmem_cache_sizes_init()</a><a class="toc-1" href="#sec-21">1.16 pgtable_cache_init()</a><a class="toc-1" href="#sec-22">1.17 fork_init()</a><a class="toc-1" href="#sec-23">1.18 proc_caches_init();</a><a class="toc-1" href="#sec-24">1.19 vfs_caches_init(num_physpages);</a><a class="toc-1" href="#sec-25">1.20 buffer_init(num_physpages);</a><a class="toc-1" href="#sec-26">1.21 page_cache_init(num_physpages);</a><a class="toc-1" href="#sec-27">1.22 signals_init();</a><a class="toc-1" href="#sec-28">1.23 proc_root_init();</a><a class="toc-1" href="#sec-29">1.24 check_bugs();</a><a class="toc-1" href="#sec-30">1.25 smp_init();</a><a class="toc-1" href="#sec-31">1.26 rest_init();</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

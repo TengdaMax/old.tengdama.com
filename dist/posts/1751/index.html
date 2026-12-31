@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Arch Linux安装手记 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="具体的安装过程，在ArchWiki的Installation Guide上 已经写得很详细了，推荐在安装这个发行版时，仔细阅读这篇官方文档。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="Arch Linux安装手记 · 马腾达的笔记本"><meta property="og:description" content="具体的安装过程，在ArchWiki的Installation Guide上 已经写得很详细了，推荐在安装这个发行版时，仔细阅读这篇官方文档。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/1751/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=system#notes">Linux 运维</a></div><div class="note-heading"><h1>Arch Linux安装手记</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-23">2015-08-23</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 2 分钟</div></div><div class="prose text">具体的安装过程，在ArchWiki的<a href="https://wiki.archlinux.org/index.php/Installation_Guide" rel="noopener noreferrer nofollow" target="_blank"><u>Installation Guide</u></a>上 已经写得很详细了，推荐在安装这个发行版时，仔细阅读这篇官方文档。安装Arch的过程，本身就是一个学习Linux、检验自己知识掌握的过程。Wiki 是个学习的好地方，上面的知识很多、很详细，要耐心去思考，我想这就是学习的Hard Way，只有这样才能打好基础，提高自己。
+
+加载安装盘，进入终端：<h2 id="sec-1">lsblk</h2>列出系统中连接的硬盘
+
+我是在虚拟机里安装
+
+可以看到磁盘为sda，大小为10G<h2 id="sec-2">使用fdisk创建MBR分区</h2>启动fdisk： #fdisk /dev/sda
+
+输入键盘上的o键，再回车：创建分区表
+
+下面要创建一个分区：
+
+n键，再回车：创建分区
+
+p键，再回车：作为主分区
+
+数字1键，再回车：设置分区号
+
+直接回车：首个扇区用默认的2048
+
+直接回车：分区大小采用默认，即占用全部分区
+
+至此，一个分区已经创建，但尚未真正写入硬盘
+
+p键，再回车：可以预览分区表
+
+w键，再回车：执行刚才设定的操作<h2 id="sec-3">将分区格式化为指定操作系统</h2>mkfs.ext4 /dev/sda1<h2 id="sec-4">挂载刚才创建的分区</h2>mount /dev/sda1 /mnt<h2 id="sec-5">网络设置</h2>安装过程需要联网
+
+由于是在虚拟机中
+
+网络无需配置就可用= =<h2 id="sec-6">选择镜像源</h2>编辑 /etc/pacman.d/mirrorlist
+
+这项设置会带到新系统中去
+
+我采用了默认值，没有改变<h2 id="sec-7">安装基本系统</h2>pacstrap /mnt base base-devel
+
+当前目录不能在 /mnt ，要切到别处去，否则会报错
+
+执行后会自动联网下载最新的包<h2 id="sec-8">生成fstab</h2>genfstab -p /mnt &gt;&gt; /mnt/etc/fstab<h2 id="sec-9">chroot进安装后的系统</h2>arch-chroot /mnt<h2 id="sec-10">设置主机名</h2>echo 主机名 &gt; /etc/hostname<h2 id="sec-11">创建初始ramdisk环境</h2>mkinitcpio -p linux<h2 id="sec-12">设置root密码</h2>passwd<h2 id="sec-13">安装GRUB</h2>pacman -S grub-bios
+
+grub-install /dev/sda
+
+grub-mkconfig -o /boot/grub/grub.cgf
+
+我装的2013.12.01这个版本在执行grub-mkconfig这一步会出错，据说是ISO打包时，/etc/default/grub里缺了一行导致的
+
+解决方法是：在/etc/default/grub里加上：
+
+GRUB_DISABLE_SUBMENU=y
+
+再执行grub-mkconfig即可成功执行
+
+重启即可进入系统。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../1753/"><small>较新一篇</small><span>socket学习笔记</span></a><a href="../1749/"><small>较早一篇</small><span>Maxiee的Github学习笔记</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">lsblk</a><a class="toc-0" href="#sec-2">使用fdisk创建MBR分区</a><a class="toc-0" href="#sec-3">将分区格式化为指定操作系统</a><a class="toc-0" href="#sec-4">挂载刚才创建的分区</a><a class="toc-0" href="#sec-5">网络设置</a><a class="toc-0" href="#sec-6">选择镜像源</a><a class="toc-0" href="#sec-7">安装基本系统</a><a class="toc-0" href="#sec-8">生成fstab</a><a class="toc-0" href="#sec-9">chroot进安装后的系统</a><a class="toc-0" href="#sec-10">设置主机名</a><a class="toc-0" href="#sec-11">创建初始ramdisk环境</a><a class="toc-0" href="#sec-12">设置root密码</a><a class="toc-0" href="#sec-13">安装GRUB</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

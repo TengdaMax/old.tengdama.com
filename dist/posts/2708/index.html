@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>linux 启动过程分析 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="启动过程中的几个主要文件及其作用：文件名称"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="linux 启动过程分析 · 马腾达的笔记本"><meta property="og:description" content="启动过程中的几个主要文件及其作用：文件名称"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/2708/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=system#notes">Linux 运维</a></div><div class="note-heading"><h1>linux 启动过程分析</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-27">2015-08-27</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 7 分钟</div></div><div class="prose text"><strong>Linux系统启动过程分析</strong>
+
+<strong>  主要内容：</strong><ol><li>启动过程几个主要文件简介</li><li>开机过程详细说明</li><li>开机过程详图</li></ol><strong>启动过程中的几个主要文件及其作用：</strong><table><tbody><tr><td>文件名称
+
+（按照加载次序列出）</td><td>作用</td></tr><tr><td><strong>/etc/inittab</strong></td><td><strong>定义在进入或切换各个级别时系统需要执行的动作</strong>
+
+<strong>init</strong><strong>在初始化系统时需要读取其中配置</strong></td></tr><tr><td><strong>/etc/rc.d/rc.sysinit</strong></td><td><strong>由</strong><strong>init</strong><strong>进程调用执行</strong>
+
+<strong>完成下面的初始化工作：</strong>
+
+<strong>1. </strong><strong>获取网络环境及主机类型</strong>
+
+<strong>2. </strong><strong>测试与载入内存设备</strong><strong>/proc</strong><strong>及</strong><strong>USB</strong><strong>设备</strong><strong>/sys</strong>
+
+<strong>3. </strong><strong>决定是否启动</strong><strong>SELinux</strong>
+
+<strong>4. </strong><strong>接口设备的检测与即插即用</strong><strong>(PNP)</strong><strong>参数的测试</strong>
+
+<strong>5. </strong><strong>用户自定义模块的加载</strong>
+
+<strong>6. </strong><strong>加载核心的相关设置</strong>
+
+<strong>7. </strong><strong>设置系统时间</strong>
+
+<strong>8. </strong><strong>设置中断控制台</strong><strong>(console)</strong><strong>的字形</strong>
+
+<strong>9. </strong><strong>设置</strong><strong>RAID</strong><strong>与</strong><strong>LVM</strong><strong>等硬盘功能</strong>
+
+<strong>10. </strong><strong>以</strong><strong>fsak</strong><strong>检验磁盘文件系统</strong>
+
+<strong>11. </strong><strong>进行磁盘配额</strong><strong>quota</strong><strong>的转换（非必要）</strong>
+
+<strong>12. </strong><strong>重新以可读取模式载入系统磁盘</strong>
+
+<strong>13. </strong><strong>启动</strong><strong>quota</strong><strong>的功能</strong>
+
+<strong>14. </strong><strong>启动随机数设备</strong>
+
+<strong>15. </strong><strong>清除启动过程中生成的临时文件</strong>
+
+<strong>16. </strong><strong>将启动相关信息加载到</strong><strong>/var/log/message</strong><strong>文件中</strong></td></tr><tr><td><strong>/ettc/rc.d/rc</strong></td><td><strong>由</strong><strong>init</strong><strong>进程调用执行</strong>
+
+<strong>根据制定的运行级别，加载或终止相应的系统服务</strong></td></tr><tr><td><strong>/etc/rc.local</strong></td><td><strong>由</strong><strong>rc</strong><strong>脚本调用执行</strong>
+
+<strong>保存用户定义的徐开机后自动执行的命令</strong></td></tr></tbody></table><strong>inittab文件说明：</strong>     格式：  id：runlevels：action ：process<table><tbody><tr><td>id</td><td>用于在inittab文件中唯一标识一<strong>条记录</strong><strong>,</strong><strong>没有特别的意义</strong></td></tr><tr><td>runlevels</td><td>用于指定记录能在哪些级别下运行(可以有多个，表示在相应的运行级均需要运行；也可以为空，为空时表示0~6都要运行)</td></tr><tr><td>action</td><td>用于指定记录将执行的动作类型</td></tr><tr><td>process</td><td>用于设置启动进程所执行的动作命令
+
+（字段中进程可以是任意的守候进程、可执行脚本或程序）</td></tr></tbody></table>inittab文件中每一记录都从新的一行开始，所以每个记录项最多可有512个字符；   运行级(runlevels)就是操作系统当前正在运行的功能级别。这个级别从1到6;   当运行级别改变，并且正在运行的程序并没有在新的运行级别中指定需要运行，那么init会先发送一个SIGTERM 信号终止，然后是SIGKILL. 运行级别发生变化时，init就会从/etc/inittab运行相应的命令
+
+<strong>文件中有效的action值：</strong><table><tbody><tr><td rowspan="11"><strong>有效的</strong><strong>action</strong><strong>值</strong></td><td><strong>respawn</strong><strong>：</strong>如果process字段指定的进程不存在，则启动该进程，init不等待处理结束，而是继续扫描inittab文件中的后续进程，当这样的进程终止时，init会重新启动它，如果这样的进程已存在，则什么也不做。</td></tr><tr><td><strong>wait</strong><strong>：</strong>启动process字段指定的进程，必须等到执行结束才去处理inittab中的下一记录项。</td></tr><tr><td><strong>once: </strong>启动process字段指定的进程，不等待处理结束就去处理下一记录项。当这样的进程终止时，也不再重新启动它，在进入新的运行级别时，如果这样的进程仍在运行，init也不重新启动它。</td></tr><tr><td><strong>boot</strong><strong>：</strong>只有在系统启动时，init才处理这样的记录项，启动相应进程，并不等待处理结束就去处理下一个记录项。当这样的进程终止时，系统也不重启它。</td></tr><tr><td><strong>bootwait</strong>：系统启动后，当第一次从单用户模式进入多用户模式时处理这样的记录项，init启动这样的进程，并且等待它的处理结束，然后再进行下一个记录项的处理，当这样的进程终止时，系统也不重启它</td></tr><tr><td><strong>off</strong>：如果指定的进程正在运行，init就给它发SIGTERM警告信号，在向它发出信号SIGKILL强制其结束之前等待5秒，如果这样的进程不存在，则忽略这一项。</td></tr><tr><td><strong>powerfail</strong><strong>：</strong>当init接到断电的信号(SIGPWR)时，处理指定的进程。当然前提是有U P S和监视UPS并通知init电源已被切断的软件。RHlinux默认没有列出该选项。</td></tr><tr><td><strong>powerwait</strong> 当init接到断电的信号(SIGPWR)时，处理指定的进程，但init不会等待正在运行的进程结束，并且等到处理结束才去检查其他的记录项。</td></tr><tr><td><strong>sysinit:</strong> 指定的进程在访问控制台之前执行，这样的记录项仅用于对某些设备的初始化，目的是为了使init在这样的设备上向用户提问有关运行级别的问题，init需要等待进程运行结束后才继续。</td></tr><tr><td><strong>initdefault: </strong>指定一个默认的运行级别，只有当init一开始被调用时才扫描这一项，如果runlevel字段指定了多个运行级别，其中最大的数字 是默认的运行级别，如果runlevel字段是空的，init认为字段是0123456，于是进入级别6，这样便陷入了一个循环，如果inittab文件中没 有包含initdefault的记录项，则在系统启动时请求用户为它指定一个初始运行级别</td></tr><tr><td><strong>ctrlaltdel</strong><strong>：</strong>允许init在用户于控制台键盘上按下Ctrl+Alt+Del组合键时，重新启动系统。注意，如果该系统放在一个公共场所，系统管理员可将Ctrl+Alt+Del组合键配置为别的行为，比如忽略等。我是设置成打印一句警告的话了（防止其他人恶意重启系统）：监视到特定的键盘组合键被按下时采取的动作，现在还不完善。</td></tr></tbody></table><strong>开机过程详细说明：</strong>
+
+<strong>过程说明：</strong>
+<strong>1.  </strong>BIOS： 系统首先由POST(PowerOnSelfTest,上电自检)程序来对内部各个设备进行检查；自检后，就首先按照系统CMOS设置中保存的启动顺序搜 寻软硬盘驱动器及CD—ROM、网络服务器等有效地启动驱动器，读入操作系统引导记录，然后将系统控制权交给引导记录，并由引导记录来完成系统的顺利启 动。
+注：
+硬盘主引导记录MBR（Master Boot Record）：位于硬盘0磁道0柱面1扇区，该扇区共512bytes，其中MBR占446bytes ；MBR所做的唯一的事情就是装载第二引导装载程序。
+分区表DPT（Disk Partition Table）占64bytes；
+硬盘有效标志（Magic Number）占2bytes；
+<strong> 2.  </strong>引 导扇区的前446字节，其中定义如何启动本硬盘上的系统（根据分区表找到对应分区上的内核）；而对于Linux，一般多用Grub引导，由于grub相对 较大，所以分为两段式的进行引导，第一段存储于硬盘MBR中，第二段放置于操作系统内核所在的分区上。Grub根据MBR中第一段找到第二段，继续引导， 第二段中放置的有GRUB菜单等信息，可以让用户选择需要继续引导启动的系统；并且菜单中指定的有内核及RamDisk信息；
+<strong> 3.</strong>  根 据用户选择将对应的内核读到内存，解压展开；然后内核开始初始化；初始化完成后需要读取根分区（根是一切的起点），这时候如果系统不是普通磁盘，是 scsi或是raid形式时，就需要先加载相关的文件系统驱动来驱动该磁盘设备，从而读取根分区（鸡和蛋问题）；这时候给内核提供了一个 minilinux，即initrd，其中含有内核所需的一些基本模块驱动，该linux只在内存中运行。内核启动时展开该initrd来加载相应的驱 动，在该驱动的补充之下从而挂载上根分区；
+<strong>  4.  </strong>然 后运行根分区脚本/sbin/init 来初始化系统；这个客户自行程序运行会读取初始化配置文件inittab：在其中顺序定义并运行的有1.默认的运行级别 2.默认的系统服务初始化脚本sysinit位置 3.各种运行级别；系统会根据默认的运行级别，来对应执行相应级别下的脚本，该处脚本是链接文件，链接到init.d中相对应的文件，真正运行的是 init.d里的脚本）。
+<strong>    注：</strong>
+rc N;表示用rc脚本去运行rc N.d目录下的脚本；rc脚本就是去执行所需级别脚本的功能脚本；
+目录下的文件均为脚本链接文件，指向/etc/rc.d/rcN.d/目录，并且命名时以S或K开头，后面跟上0-99的数字；S代表启动时执行；K代表关闭时执行；01-99代表启动或关闭的级别（数字越小越优先）
+<strong> 5.  </strong>初始化结束前执行最后一个文件：/etc/rc.d/rc.local，系统会读取该脚本中的所有命令并执行一遍；但是该脚本只在启动时执行一次，系统关闭时不能执行，所以不要为了实现开机启动而将某些服务写入这个脚本，那样会造成服务关机时的非正常关闭；
+
+<strong>  注：</strong>
+内核：模块化设计，大部分设备模块是在需要时加载驱动，并且大部分模块的驱动放置于根分区上。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../2710/"><small>较新一篇</small><span>Linux内核启动流程</span></a><a href="../2706/"><small>较早一篇</small><span>MSOcache是什么文件，MSOcache文件夹能删除吗</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../2710/">Linux内核启动流程</a><a href="../2706/">MSOcache是什么文件，MSOcache文件夹能删除吗</a><a href="../2714/">Ubuntu常用命令和技巧</a><a href="../2716/">Linux 文件系统指南</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

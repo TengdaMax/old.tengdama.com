@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>py 异常 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="常见异常类型和 try、except 等语句的使用示例。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="py 异常 · 马腾达的笔记本"><meta property="og:description" content="常见异常类型和 try、except 等语句的使用示例。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/4413/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=code#notes">编程开发</a></div><div class="note-heading"><h1>py 异常</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2019-01-09">2019-01-09</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 1 分钟</div></div><div class="prose text"><table><tbody><tr><td>Exception</td><td>所有异常类的基类</td></tr><tr><td>AttributeError</td><td>特征引用或者赋值失败</td></tr><tr><td>IOError</td><td>试图打在不存在的文件(包括其他情况)</td></tr><tr><td>IndexError</td><td>使用序列中不存在的索引</td></tr><tr><td>KeyError</td><td>使用映射中不存在的键</td></tr><tr><td>NameError</td><td>找不到名字(变量)</td></tr><tr><td>SyntaxError</td><td>代码错误时引发</td></tr><tr><td>SystemExit</td><td>系统退出异常</td></tr><tr><td>TypeError</td><td>内建操作或者函数应用与错误类型的对象</td></tr><tr><td>ValueError</td><td>正确的类型对象, 但是对象使用不合适的值</td></tr><tr><td>ZeroDivisionError</td><td>被除数为0</td></tr></tbody></table><pre><code>try:
+    print(a)
+except NameError:
+    print("找不到变量")
+# 找不到变量</code></pre><pre><code>try:
+    print(a)
+except NameError as e:
+    print("找不到变量\n")
+    print(e)
+# 找不到变量
+# 
+# name 'a' is not defined</code></pre><pre><code>try:
+    需要执行的操作
+except 异常类 as e:
+    如果发生异常，执行以下代码
+else:
+    如果没有发生异常，执行的命令
+finally:
+    无论如何，都要执行的代码</code></pre><pre><code>try:
+    需要执行的操作
+except 异常类 as e:
+    如果发生异常，执行以下代码
+except 异常类 as ferr:
+    如果发生异常，执行以下代码
+else:
+    如果没有发生异常，执行的命令
+finally:
+    无论如何，都要执行的代码
+# 多个异常</code></pre><pre><code>try:
+    需要执行的操作
+except (异常类1,异常2，异常3) as e:
+    如果发生异常，执行以下代码
+else:
+    如果没有发生异常，执行的命令
+finally:
+    无论如何，都要执行的代码
+# 多个异常</code></pre><pre><code>raise NameError # raise 关键字可以自主抛出异常
+# Traceback (most recent call last):
+#   File "&lt;pyshell#34&gt;", line 1, in &lt;module&gt;
+#     raise NameError
+# NameError</code></pre><pre><code>raise NameError("this is error")
+# Traceback (most recent call last):
+#   File "&lt;pyshell#34&gt;", line 1, in &lt;module&gt;
+#     raise NameError
+# NameError: this is error</code></pre></div><div class="historical">这篇笔记发布于 2019 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../4416/"><small>较新一篇</small><span>py with语句</span></a><a href="../4327/"><small>较早一篇</small><span>python 异常</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../4416/">py with语句</a><a href="../4418/">py enumerate()函数</a><a href="../4327/">python 异常</a><a href="../4323/">php pdo 操作数据库</a></nav></div><p>这是 2019 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

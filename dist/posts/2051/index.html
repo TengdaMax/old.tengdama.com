@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>在Gentoo中工作-初始化脚本 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="当你启动你的系统时，你会发现有很多的文字信息输出。如果你仔细观察的话，你会发现这些文字信息每次启动时都一样。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="在Gentoo中工作-初始化脚本 · 马腾达的笔记本"><meta property="og:description" content="当你启动你的系统时，你会发现有很多的文字信息输出。如果你仔细观察的话，你会发现这些文字信息每次启动时都一样。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/2051/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=system#notes">Linux 运维</a></div><div class="note-heading"><h1>在Gentoo中工作-初始化脚本</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-25">2015-08-25</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 11 分钟</div></div><div class="prose text"><p>5.a. 运行级别</p><p>启动你的系统</p>当你启动你的系统时，你会发现有很多的文字信息输出。如果你仔细观察的话，你会发现这些文字信息每次启动时都一样。这些动作的顺序称作为<em>启动顺序</em>，并且差不多是固定的。
+
+首先，你的启动程序会加载你在启动程序配置文件中定义的内核镜像到内存中，当然这是在CPU运行内核之后。当内核加载和运行后，它初始化所有内核相关的相关工作，并开始进程<code>init</code>。
+
+这个进程然后确认所有的文件系统（在/etc/fstab）中定义的）已经挂载准备使用了。然后它会执行在/etc/init.d里几个脚本，这些脚本按照顺序启动了你需要的一些服务，使得系统成功启动。
+
+最后，所有的脚本执行后，<code>init</code>激活终端（绝大多数情况下是一些虚拟终端，可以用<code>Alt-F1</code>、<code>Alt-F2</code>等激活）并附加了一个叫做<code>agetty</code>的特殊进程。这个进程将确保你可以通过运行<code>login</code>来从这些终端登录。<p>初始化脚本</p>现在<code>init</code>不会随机的执行/etc/init.d里的脚本，甚至不会执行/etc/init.d里的所有脚本。它只执行那些让它执行的脚本。这些是由/etc/runlevels来决定要执行的脚本。
+
+首先，<code>init</code>运行所有/etc/init.d里链接到/etc/runlevels/boot的脚本。通常情况下，它会安装字母顺序执行这些脚本，但是有些脚本有依赖性，它们会告诉系统另外的一个脚本必须在它们之前运行。
+
+当所有/etc/runlevels/boot所指向的脚本已经运行，<code>init</code>继续运行和/etc/runlevels/default有符号链接的脚本。同样，它会按照字母顺序执行这些脚本，除非一个脚本有依赖性并提供了一个准确的启动顺序。<p>Init是怎样工作的？</p>当然<code>init</code>不会自己决定一切，它需要一个给它指定行为的配置文件，这个配置文件就是/etc/inittab。
+
+如果你还记得我们前面刚解释的启动顺序，你会记得<code>init</code>首先要做的是挂载所有的文件系统。这个是由/etc/inittab里的下面一行定义的：<table><tbody><tr><td>代码 1: /etc/inittab里的系统初始化行</td></tr><tr><td><pre><code>si::sysinit:/sbin/rc sysinit</code></pre></td></tr></tbody></table>这一行告诉<code>init</code>必须去执行<code>/sbin/rc sysinit</code>来初始化系统。/sbin/rc脚本是用来负责初始化的，因此你可能认为<code>init</code>并没有什么可做的，实际上它只不过将初始化系统的任务交付给了另外一个进程。
+
+其次，<code>init</code>执行所有和/etc/runlevels/boot有符号链接的脚本，这个是由下面一行定义的：<table><tbody><tr><td>代码 2: 系统初始化，继续</td></tr><tr><td><pre><code>rc::bootwait:/sbin/rc boot</code></pre></td></tr></tbody></table>同样，脚本<code>rc</code>来执行必要的工作。注意到给<code>rc</code>的参数（<code>boot</code>）就是/etc/runlevels中要使用到的子文件夹。
+
+然后<code>init</code>继续检查它的配置文件，看看还有什么需要<em>runlevel</em>来运行的。要决定这个，它将会读入/etc/inittab里的下面一行：<table><tbody><tr><td>代码 3: initdefault行</td></tr><tr><td><pre><code>id:3:initdefault:</code></pre></td></tr></tbody></table>在这种情况下（绝大部分Gentoo用户将使用的），<em>runlevel</em>的级别为3。根据这个信息，<code>init</code>会查看启动<em>runlevel 3</em>需要运行哪些程序：<table><tbody><tr><td>代码 4: 运行级别的定义</td></tr><tr><td><pre><code>l0:0:wait:/sbin/rc shutdown
+l1:S1:wait:/sbin/rc single
+l2:2:wait:/sbin/rc nonetwork
+l3:3:wait:/sbin/rc default
+l4:4:wait:/sbin/rc default
+l5:5:wait:/sbin/rc default
+l6:6:wait:/sbin/rc reboot</code></pre></td></tr></tbody></table>定义了级别3的行再一次掉用了<code>rc</code>脚本来开始这些服务（现在使用参数<em>default</em>）。同样我们也注意到<code>rc</code>使用的参数是/etc/runlevels里我们要用到的子文件夹。
+
+当<code>rc</code>完成后，<code>init</code>将会决定要激活什么虚拟终端和对每个终端运行什么程序：<table><tbody><tr><td>代码 5: 虚拟终端的定义</td></tr><tr><td><pre><code>c1:12345:respawn:/sbin/agetty 38400 tty1 linux
+c2:12345:respawn:/sbin/agetty 38400 tty2 linux
+c3:12345:respawn:/sbin/agetty 38400 tty3 linux
+c4:12345:respawn:/sbin/agetty 38400 tty4 linux
+c5:12345:respawn:/sbin/agetty 38400 tty5 linux
+c6:12345:respawn:/sbin/agetty 38400 tty6 linux</code></pre></td></tr></tbody></table><p>什么是运行级别？</p>你应该注意到<code>init</code>使用一种数字策略来决定要激活的<em>运行级别</em>。一个<em>运行级别</em>是一种你系统运行的状态，包含了你进入和退出这个运行级别要执行的一系列的脚本（运行级别脚本或者<em>initscripts</em>）。
+
+在Gentoo里定义了7个运行级别：3个内部运行级别和四个供用户定义的运行级别。这些内部运行级别分别叫做<em>sysinit</em>、<em>shutdown</em>和<em>reboot</em>，所做的就同它们名字一样：初始化系统、关机和重启机器。
+
+用户定义的运行级别都在/etc/runlevels中有个附带的子文件夹：boot、default、nonetwork和single。运行级别boot启动所有其他运行级别要使用的系统服务。其余的三个运行级别主要不同在它们要启动的服务：default是用作日常工作的，nonetwork是在网络不需要的情况下使用，还有single是用来给你修复系统的。<p>初始化脚本的工作</p>进程<code>rc</code>启动的脚本都叫做<em>初始化脚本</em>。在/etc/init.d里的每个脚本都可以执行时带上参数<em>start</em>、<em>stop</em>、<em>restart</em>、<em>pause</em>、<em>zap</em>、<em>status</em>、<em>ineed</em>、<em>iuse</em>、<em>needsme</em>、<em>usesme</em>或者<em>broken</em>。
+
+要启动、停止或者重启一个服务（和所有的独立的服务），应该是用到参数<code>start</code>、<code>stop</code>和<code>restart</code>：<table><tbody><tr><td>代码 6: 启动Postfix</td></tr><tr><td><pre><code># /etc/init.d/postfix start</code></pre></td></tr></tbody></table><table><tbody><tr><td><b>注释：</b> 只要这个给定服务所需要的服务会停止或这重启，其他的独立的服务（那些<em>使用</em>这个服务，但并不需要它的）将不会改变。</td></tr></tbody></table>如果你要停止一个服务，但不停止那些依赖于它的服务，你可以使用参数<code>pause</code>：<table><tbody><tr><td>代码 7: 停止Postfix，但是保持依赖于它的服务继续运行</td></tr><tr><td><pre><code># /etc/init.d/postfix pause</code></pre></td></tr></tbody></table>如果你要查看一个服务的状态（启动，停止，暂停……），你可以使用参数<code>status</code>：<table><tbody><tr><td>代码 8: postfix的状态信息</td></tr><tr><td><pre><code># /etc/init.d/postfix status</code></pre></td></tr></tbody></table>如果状态信息告诉你服务正在运行，但是你知道实际上不是，然后你可以使用参数<code>zap</code>刷新状态信息为“stopped”：<table><tbody><tr><td>代码 9: 刷新postfix的状态信息</td></tr><tr><td><pre><code># /etc/init.d/postfix zap</code></pre></td></tr></tbody></table>要询问这个服务的依赖性，你可以使用参数<code>iuse</code>或者<code>ineed</code>。使用<code>ineed</code>你可以查看这个服务正常工作真正所需要的服务，而<code>iuse</code>将会显示这个服务要使用到的服务，但并不是为正常工作所必须的。<table><tbody><tr><td>代码 10: 询问Postfix所必须依赖的服务列表</td></tr><tr><td><pre><code># /etc/init.d/postfix ineed</code></pre></td></tr></tbody></table>同样，你可以询问哪些服务需要这个服务（<code>neesme</code>）或者哪些服务可以用到这个服务（<code>usesme</code>）：<table><tbody><tr><td>代码 11: 询问需要Postfix的服务列表</td></tr><tr><td><pre><code># /etc/init.d/postfix needsme</code></pre></td></tr></tbody></table>最后，你可以询问这个服务所需要的但又缺失的依赖性：<table><tbody><tr><td>代码 12: 询问Postfix所缺失的依赖性</td></tr><tr><td><pre><code># /etc/init.d/postfix broken</code></pre></td></tr></tbody></table><p>5.b. rc-update的工作</p><p>什么是rc-update？</p>Gentoo的初始化系统使用依赖树（dependency-tree）来决定什么服务会首先启动。因为这是个很沉闷的工作，我们不会让我们的用户去手动来作，我们创建了简化运行级别和初始化脚本的管理的工具。
+
+使用<code>rc-update</code>你可以从一个运行级别中添加或删除初始化脚本。工具<code>rc-update</code>然后会自动要求<code>depscan.sh</code>脚本来重新创建依赖树。<p>添加和删除服务</p>在Gentoo的安装过程中你已经添加启动脚本到“default”运行级别。那个时候你可能还不清楚“default”是用作什么的，但是现在你应该知道了。脚本<code>rc-update</code>需要由第二个参数来决定其行为：<em>add</em>、<em>del</em>或者<em>show</em>。
+
+要添加或删除一个初始化脚本，只需要给<code>rc-update</code>参数<code>add</code>或者<code>del</code>，并随后附上初始化脚本和运行级别。比如：<table><tbody><tr><td>代码 13: 将Postfix从默认运行级别中删除</td></tr><tr><td><pre><code># rc-update del postfix default</code></pre></td></tr></tbody></table>命令<code>rc-update show</code>将会显示所有已有的初始化脚本，并列出它们在哪个运行级别中运行：<table><tbody><tr><td>代码 14: 获得初始化脚本的信息</td></tr><tr><td><pre><code># rc-update show</code></pre></td></tr></tbody></table><p>5.c. 配置服务</p><p>为什么需要额外的配置？</p>初始化脚本有时候很复杂。因此让用户自己编辑初始化脚本没有什么意思，这样会让脚本错误百出。因此很重要的一点就是可以配置这样的一个服务。比如说，你可能想给这个服务更多的选项。
+
+在初始化脚本之外配置的另一个原因也可以是不用担心你的配置在更新初始化脚本时被覆盖。<p>文件夹/etc/conf.d</p>Gentoo提供了一个简单的方法来配置这样的一个服务：每一个可以配置的初始化脚本在/etc/conf.d里有一个文件。比如说，apache2的初始化脚本（叫做/etc/init.d/apache2）有一个配置文件叫/etc/conf.d/apache2，它包含了Apache 2服务起启动时你要给它的选项：<table><tbody><tr><td>代码 15: /etc/conf.d/apache2中定义的变量</td></tr><tr><td><pre><code>APACHE2_OPTS="-D PHP4"</code></pre></td></tr></tbody></table>这样的一个配置文件包含了变量并且只有变量（就同/etc/make.conf一样），使得配置服务非常简便。它还允许我们提供更多有关这个变量的信息（以注释形式）。<p>5.d. 书写初始化脚本</p><p>我必须如此吗？</p>当然不是。自己书写一个脚本通常情况下不是必须的，因为Gentoo给所有提供的服务提供了一个可以使用的初始化脚本。但是，你可能没有通过Portage来安装一个服务，这种情况下你将需要创建一个初始化脚本。
+
+如果服务提供的脚本不是特定写给Gentoo的，不要使用：Gentoo的初始化脚本和其他发行版的初始化脚本不兼容！<p>布局</p>一个初始化脚本的基本布局如下。<table><tbody><tr><td>代码 16: 一个初始化脚本的基本布局</td></tr><tr><td><pre><code>#!/sbin/runscript
+
+depend() {
+  （依赖性信息）
+}
+
+start() {
+  （启动服务所需的命令）
+}
+
+stop() {
+  （停止服务所需的命令）
+}
+
+restart() {
+  （重启服务所需的命令）
+}</code></pre></td></tr></tbody></table>每个初始化脚本都<em>需要</em>定义函数<code>start()</code>，其他所有的函数都是可选的。<p>依赖性</p>这里有两种依赖性你可以定义：<code>use</code>和<code>need</code>。我们前面提过，依赖性<code>need</code>比<code>use</code>要严格的多。根据依赖性的类型，你需要输入你要依赖的服务或者<em>虚拟</em>依赖性。
+
+<em>虚拟</em>依赖性是由一个服务提供的依赖性，但不仅仅只由那个服务提供。你的初始化脚本可以依赖于一个系统日志服务，但是我们有很多系统日志程序（metalogd、syslog-ng、sysklogd……）。因为你不能同时<code>需要</code>它们中的每一个（没有一个系统会同时安装和运行这些系统日志程序），但我们确认所有的这些服务<code>提供</code>一个虚拟依赖性。
+
+让我们来看看postfix服务的依赖性信息。<table><tbody><tr><td>代码 17: Postfix的依赖性信息</td></tr><tr><td><pre><code>depend() {
+  need net
+  use logger dns
+  provide mta
+}</code></pre></td></tr></tbody></table>就同你看到的，postfix服务：<ul><li>需要（虚拟）依赖性<code>net</code>（比如由/etc/init.d/net.eth0提供）</li><li>使用（虚拟）依赖性<code>logger</code>（比如由/etc/init.d/syslog-ng提供）</li><li>使用（虚拟）依赖性<code>dns</code>（比如由/etc/init.d/named提供）</li><li>提供（虚拟）依赖性<code>mta</code>（这点和所有的mail服务器一样）</li></ul><p>控制顺序</p>在一些情况下你可能并不需要一个服务，但是需要你的服务在另一个在系统中存在的服务（注意条件，这里再也没有别的依赖性）前面（或者后面）启动过，并且这两个服务同时在相同的运行级别中（注意条件，只有在同一运行级别的服务才包括）。你可以使用<code>before</code>或者<code>after</code>设置来提供这个信息。
+
+作为一个例子，我们来看看服务Portmap的设置：<table><tbody><tr><td>代码 18: The depend() function in the Portmap service</td></tr><tr><td><pre><code>depend() {
+  need net
+  before inetd
+  before xinetd
+}</code></pre></td></tr></tbody></table>你也可以使用“*”来代替相同运行级别的所有服务，但是这个不是推荐使用。<table><tbody><tr><td>代码 19: 在运行级别中第一个运行的初始化脚本</td></tr><tr><td><pre><code>depend() {
+  before *
+}</code></pre></td></tr></tbody></table><p>标准函数</p>紧随函数<code>depend</code>，你也需要定义函数<code>start</code>。这个包含了所有初始化这个服务所需要的命令。我们推荐使用函数<code>ebegin</code>和<code>eend</code>来告诉用户所发生的事情：<table><tbody><tr><td>代码 20: 函数start()样例</td></tr><tr><td><pre><code>start() {
+  ebegin "Starting my_service"
+  start-stop-daemon --start --quiet --exec /path/to/my_service
+  eend $?
+}</code></pre></td></tr></tbody></table>如果你需要有关函数<code>start()</code>的更多例子，请阅读在你的文件夹/etc/init.d里已有的初始化脚本。对于<code>start-stop-daemon</code>，如果你需要更多的信息，这里提供了一个非常好的手册：<table><tbody><tr><td>代码 21: 获得start-stop-daemon的手册</td></tr><tr><td><pre><code># man start-stop-daemon</code></pre></td></tr></tbody></table>其他你可以定义的函数有<code>stop()</code>和<code>restart</code>。你不是必须要定义这些函数！如果你使用<code>start-stop-daemon</code>，我们的初始化系统有足够的能力来自动完成这些函数。<p>添加自定义的选项</p>如果你想你的初始化脚本支持更多的选项，而不仅仅是我们已经遇到过的那些，你可以添加这些选项到变量<code>opts</code>，并且创建一个和这个选项同名的函数。比如，要支持一个名为<code>restartdelay</code>的选项：<table><tbody><tr><td>代码 22: 支持选项restartdelay</td></tr><tr><td><pre><code>opts="${opts} restartdelay"
+
+restartdelay() {
+  stop()
+  sleep 3    # 在再次启动前等候三秒钟
+  start()
+}</code></pre></td></tr></tbody></table><p>服务配置中的变量</p>对于支持/etc/conf.d里的配置文件，你不需要作任何事情：如果你的初始化脚本执行，下面的文件将会自动读取（比如可以使用的变量）：<ul><li>/etc/conf.d/&lt;你的初始化脚本&gt;</li><li>/etc/conf.d/basic</li><li>/etc/rc.conf</li></ul>还有，如果你的初始化脚本提供了一个虚拟依赖性（如<code>net</code>），和这个依赖性相关的文件（如/etc/conf.d/net也会被读取。<p>5.e. 改变运行级别的行为</p><p>谁将得益于此？</p>许多笔记本用户了解这个情况：在家时你需要启动<code>net.eth0</code>，而在路上你就不需要启动<code>net.eth0</code>（因为没有网络可用）。对于Gentoo，你可以根据你的意愿来改变运行级别的行为。
+
+比如，你可以创建另一个“default”运行级别，联系有其他的初始化脚本。然后在启动时你可以选择你要使用哪个default运行级别。<p>使用SOFTLEVEL</p>首先，给你的另一个“default”运行级别创建文件夹，作为一个例子我们创建offline运行级别：<table><tbody><tr><td>代码 23: 创建一个运行级别文件夹</td></tr><tr><td><pre><code># mkdir /etc/runlevels/offline</code></pre></td></tr></tbody></table>给新建的运行级别添加必须的初始化脚本。比如，如果你需要一个同你当前的<code>default</code>运行级别一模一样的设置，只是没有<code>net.eth0</code>：<table><tbody><tr><td>代码 24: 添加必须的初始化脚本</td></tr><tr><td><pre><code># ls /etc/runlevels/default
+acpid  domainname  local  net.eth0  netmount  postfix  syslog-ng  vixie-cron
+# rc-update add acpid offline
+# rc-update add domainname offline
+# rc-update add local offline
+# rc-update add syslog-ng offline
+# rc-update add vixie-cron offline</code></pre></td></tr></tbody></table>现在编辑你的系统启动程序配置文件，并为<code>offline</code>运行级别添加一个新的记录。比如，在/boot/grub/grub.conf：<table><tbody><tr><td>代码 25: 给offline运行级别添加一条记录</td></tr><tr><td><pre><code>title Gentoo Linux Offline Usage
+  root (hd0,0)
+  kernel (hd0,0)/kernel-2.4.25 root=/dev/hda3 softlevel=offline</code></pre></td></tr></tbody></table>现在所有的都设置好了。如果你启动你的系统并在启动时选择新添的记录，将会使用运行级别<code>offline</code>而不是<code>default</code>。<p>使用BOOTLEVEL</p>使用<code>bootlevel</code>和<code>softlevel</code>几乎完全相似。唯一的不同是你定义一个新的“boot”运行级别而不是新的“default”运行级别。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../2053/"><small>较新一篇</small><span>在Gentoo中工作-环境变量</span></a><a href="../2049/"><small>较早一篇</small><span>控制Portage的行为</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../2053/">在Gentoo中工作-环境变量</a><a href="../2047/">在Gentoo中工作-Portage的特性</a><a href="../2045/">在Gentoo中工作-Portage和软件</a><a href="../2043/">在Gentoo中工作-USE参数</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

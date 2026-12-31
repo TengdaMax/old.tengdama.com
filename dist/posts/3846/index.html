@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>C++入门-C++程序设计初步-C++编写选择结构的程序 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="下面，通过两个实例来说明如何编写较为复杂的C++程序。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="C++入门-C++程序设计初步-C++编写选择结构的程序 · 马腾达的笔记本"><meta property="og:description" content="下面，通过两个实例来说明如何编写较为复杂的C++程序。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3846/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=code#notes">编程开发</a></div><div class="note-heading"><h1>C++入门-C++程序设计初步-C++编写选择结构的程序</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-07">2015-10-07</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 2 分钟</div></div><div class="prose text"><div>下面，通过两个实例来说明如何编写较为复杂的C++程序。
+
+【例3.8】编写程序，判断某一年是否为闰年。<pre><code>#include &lt;iostream&gt;
+using namespace std;
+int main( )
+{
+   int year;
+   bool leap;
+   cout&lt;&lt;"please enter year:";//输出提示
+   cin&gt;&gt;year;  //输入年份
+   if (year%4==0) //年份能被4整除
+   {
+      if(year%100==0)//年份能被4整除又能被100整除
+      {
+         if (year%400==0)//年份能被4整除又能被400整除
+            leap=true;//闰年,令leap=true(真)
+         else
+            leap=false;
+      }  //非闰年,令leap=false(假)
+      else //年份能被4整除但不能被100整除肯定是闰年
+         leap=true;
+   }  //是闰年,令leap=true
+   else //年份不能被4整除肯定不是闰年
+      leap=false;  //若为非闰年,令leap=false
+   if (leap)
+      cout&lt;&lt;year&lt;&lt;" is "; //若leap为真,就输出年份和“是”
+   else
+      cout&lt;&lt;year&lt;&lt;" is not ";//若leap为真,就输出年份和“不是”
+   cout&lt;&lt;" a leap year."&lt;&lt;endl; //输出“闰年”
+   return 0;
+}</code></pre>运行情况如下：
+① 2005↙
+2005 is not a leap year.
+② 1900↙
+1900 is npt a leap year.
+
+也可以将程序中第8~16行改写成以下的if语句：
+if(year%4!=0)
+leap=false;
+else if(year%100!=0)
+leap=true;
+else if(year%400!=0)
+leap=false;
+else
+leap=true;
+
+也可以用一个逻辑表达式包含所有的闰年条件，将上述if语句用下面的if语句代替：
+if((year%4 == 0 &amp;&amp; year%100 !=0) || (year%400 == 0)) leap=true;
+else leap=false;
+
+【例3.9】运输公司对用户计算运费。路程(s)越远，每公里运费越低。标准如下：
+s&lt;250km 没有折扣
+250≤s&lt;500    2%折扣
+500≤s&lt;1000    5%折扣
+1000≤s&lt;2000    8%折扣
+2000≤s&lt;3000    10%折扣
+3000≤s    15%折扣
+设每公里每吨货物的基本运费为p(price的缩写)，货物重为w(wright的缩写)，距离为s，折扣为d(discount的缩写)，则总运费f(freight的缩写)的计算公式为
+f = p * w * s * (1 - d)
+据此写出程序如下：<div><div><pre><code>复制格式化新窗口</code></pre><pre><code>#include &lt;iostream&gt;
+using namespace std;
+int main( )
+{
+   int c,s;
+   float p,w,d,f;
+   cout&lt;&lt;"please enter p,w,s:";
+   cin&gt;&gt;p&gt;&gt;w&gt;&gt;s;
+   if(s&gt;=3000)
+      c=12;
+   else
+      c=s/250;
+   switch (c)
+   {
+      case 0:d=0;break;
+      case 1:d=2;break;
+      case 2:
+      case 3:d=5;break;
+      case 4:
+
+      case 5:
+      case 6:
+      case 7:d=8;break;
+      case 8:
+      case 9:
+      case 10:
+      case 11:d=10;break;
+      case 12:d=15;break;
+   }
+   f=p*w*s*(1-d/100.0);
+   cout&lt;&lt;"freight="&lt;&lt;f&lt;&lt;endl;
+   return 0;
+}</code></pre></div></div>运行情况如下：
+please enter p,w,s:100 20 300↙
+freight=588000</div></div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3848/"><small>较新一篇</small><span>C++入门-C++程序设计初步-C++ while和do while循环</span></a><a href="../3844/"><small>较早一篇</small><span>C++入门-C++程序设计初步-C++ switch语句（多选分支结构）</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../3848/">C++入门-C++程序设计初步-C++ while和do while循环</a><a href="../3844/">C++入门-C++程序设计初步-C++ switch语句（多选分支结构）</a><a href="../3850/">C++入门-C++程序设计初步-C++ for循环语句</a><a href="../3842/">C++入门-C++程序设计初步-C++条件运算符(? :)</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

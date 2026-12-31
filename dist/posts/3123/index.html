@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>sort命令 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="sort是在Linux里非常常用的一个命令，管排序的，集中精力，五分钟搞定sort，现在开始！"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="sort命令 · 马腾达的笔记本"><meta property="og:description" content="sort是在Linux里非常常用的一个命令，管排序的，集中精力，五分钟搞定sort，现在开始！"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3123/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=system#notes">Linux 运维</a></div><div class="note-heading"><h1>sort命令</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-06">2015-10-06</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 3 分钟</div></div><div class="prose text"><p>sort是在Linux里非常常用的一个命令，管排序的，集中精力，五分钟搞定sort，现在开始！</p><p><strong>1 sort的工作原理</strong></p><p>sort将文件的每一行作为一个单位，相互比较，比较原则是从首字符向后，依次按ASCII码值进行比较，最后将他们按升序输出。</p><p>[rocrocket@rocrocket programming]$ cat seq.txt
+banana
+apple
+pear
+orange
+[rocrocket@rocrocket programming]$ sort seq.txt
+apple
+banana
+orange
+pear</p><p><strong>2 sort的-u选项</strong></p><p>它的作用很简单，就是在输出行中去除重复行。</p><p>[rocrocket@rocrocket programming]$ cat seq.txt
+banana
+apple
+pear
+orange
+pear
+[rocrocket@rocrocket programming]$ sort seq.txt
+apple
+banana
+orange
+pear
+pear
+[rocrocket@rocrocket programming]$ sort -u seq.txt
+apple
+banana
+orange
+pear</p><p>pear由于重复被-u选项无情的删除了。</p><p><strong>3 sort的-r选项</strong></p><p>sort默认的排序方式是升序，如果想改成降序，就加个-r就搞定了。</p><p>[rocrocket@rocrocket programming]$ cat number.txt
+1
+3
+5
+2
+4
+[rocrocket@rocrocket programming]$ sort number.txt
+1
+2
+3
+4
+5
+[rocrocket@rocrocket programming]$ sort -r number.txt
+5
+4
+3
+2
+1</p><p><strong>4 sort的-o选项</strong></p><p>由于sort默认是把结果输出到标准输出，所以需要用重定向才能将结果写入文件，形如sort filename &gt; newfile。</p><p>但是，如果你想把排序结果输出到原文件中，用重定向可就不行了。</p><p>[rocrocket@rocrocket programming]$ sort -r number.txt &gt; number.txt
+[rocrocket@rocrocket programming]$ cat number.txt
+[rocrocket@rocrocket programming]$
+看，竟然将number清空了。</p><p>就在这个时候，-o选项出现了，它成功的解决了这个问题，让你放心的将结果写入原文件。这或许也是-o比重定向的唯一优势所在。</p><p>[rocrocket@rocrocket programming]$ cat number.txt
+1
+3
+5
+2
+4
+[rocrocket@rocrocket programming]$ sort -r number.txt -o number.txt
+[rocrocket@rocrocket programming]$ cat number.txt
+5
+4
+3
+2
+1</p><p><strong>5 sort的-n选项</strong></p><p>你有没有遇到过10比2小的情况。我反正遇到过。出现这种情况是由于排序程序将这些数字按字符来排序了，排序程序会先比较1和2，显然1小，所以就将10放在2前面喽。这也是sort的一贯作风。</p><p>我们如果想改变这种现状，就要使用-n选项，来告诉sort，“要以数值来排序”！</p><p>[rocrocket@rocrocket programming]$ cat number.txt
+1
+10
+19
+11
+2
+5
+[rocrocket@rocrocket programming]$ sort number.txt
+1
+10
+11
+19
+2
+5
+[rocrocket@rocrocket programming]$ sort -n number.txt
+1
+2
+5
+10
+11
+19</p><p><strong>6 sort的-t选项和-k选项</strong></p><p>如果有一个文件的内容是这样：</p><p>[rocrocket@rocrocket programming]$ cat facebook.txt
+banana:30:5.5
+apple:10:2.5
+pear:90:2.3
+orange:20:3.4</p><p>这个文件有三列，列与列之间用冒号隔开了，第一列表示水果类型，第二列表示水果数量，第三列表示水果价格。</p><p>那么我想以水果数量来排序，也就是以第二列来排序，如何利用sort实现？</p><p>幸好，sort提供了-t选项，后面可以设定间隔符。（是不是想起了cut和paste的-d选项，共鸣～～）</p><p>指定了间隔符之后，就可以用-k来指定列数了。</p><p>[rocrocket@rocrocket programming]$ sort -n -k 2 -t : facebook.txt
+apple:10:2.5
+orange:20:3.4
+banana:30:5.5
+pear:90:2.3</p><p>我们使用冒号作为间隔符，并针对第二列来进行数值升序排序，结果很令人满意。</p><p><strong>7 其他的sort常用选项</strong></p><p>-f会将小写字母都转换为大写字母来进行比较，亦即忽略大小写</p><p>-c会检查文件是否已排好序，如果乱序，则输出第一个乱序的行的相关信息，最后返回1</p><p>-C会检查文件是否已排好序，如果乱序，不输出内容，仅返回1</p><p>-M会以月份来排序，比如JAN小于FEB等等</p><p>-b会忽略每一行前面的所有空白部分，从第一个可见字符开始比较。</p></div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3125/"><small>较新一篇</small><span>sort命令-k选项</span></a><a href="../3121/"><small>较早一篇</small><span>tr命令</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../3125/">sort命令-k选项</a><a href="../3121/">tr命令</a><a href="../3127/">初始用户组，有效用户组，初始用户，有效用户</a><a href="../3118/">sed命令</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

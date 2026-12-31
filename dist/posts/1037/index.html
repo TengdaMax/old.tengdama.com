@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>使用AWStats分析Nginx和Apache日志 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="Awstats是一个免费非常简洁而且强大有个性的统计工具。它可以统计您站点的如下信息："><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="使用AWStats分析Nginx和Apache日志 · 马腾达的笔记本"><meta property="og:description" content="Awstats是一个免费非常简洁而且强大有个性的统计工具。它可以统计您站点的如下信息："><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/1037/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=web#notes">网站服务</a></div><div class="note-heading"><h1>使用AWStats分析Nginx和Apache日志</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-14">2015-08-14</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 2 分钟</div></div><div class="prose text"><h3 id="sec-1">AWStats简介</h3>Awstats是一个免费非常简洁而且强大有个性的统计工具。它可以统计您站点的如下信息：
+一：访问量，访问次数，页面浏览量，点击数，数据流量等
+二：精确到每月、每日、每小时的数据
+三：访问者国家
+四：访问者IP
+五：Robots/Spiders的统计
+六：纺客持续时间
+七：对不同Files type 的统计信息
+八：Pages-URL的统计
+九：访客操作系统浏览器等信息
+十：其它信息（搜索关键字等等）
+
+下面我们来在CentOS配置AWStats来分析Nginx和Apache日志。<h3 id="sec-2">AWStats安装</h3><pre><code>cd /tmp
+wget http://prdownloads.sourceforge.net/awstats/awstats-7.0.tar.gz
+tar xzf awstats-7.0.tar.gz
+mv awstats-7.0 /usr/local/awstats
+cd /usr/local/awstats/tools
+mkdir /etc/awstats /var/lib/awstats</code></pre><h3 id="sec-3">AWStats配置</h3>执行awstats_configure.pl脚本进行配置。<pre><code>perl awstats_configure.pl</code></pre>配置过程如下：
+Config file path ('none' to skip web server setup):
+none
+
+-----&gt; Need to create a new config file ?
+Do you want me to build a new AWStats config/profile
+file (required if first install) [y/N] ? y
+
+-----&gt; Define config file name to create
+What is the name of your web site or profile analysis ?
+Example: www.mysite.com
+Example: demo
+Your web site, virtual server or profile name:
+&gt; www.centos.bz
+
+-----&gt; Define config file path
+In which directory do you plan to store your config file(s) ?
+Default: /etc/awstats
+Directory path to store config file(s) (Enter for default):
+&gt; 回车
+
+接着需要编辑配置文件awstats.www.centos.bz.conf。<pre><code>vi /etc/awstats/awstats.www.centos.bz.conf</code></pre>只需要定义日志的路径，如：<pre><code>LogFile="/home/centos/log/access.log"</code></pre>复制css和icon目录到网站根目录。<pre><code>cp -R /usr/local/awstats/wwwroot/css /home/www/default
+cp -R /usr/local/awstats/wwwroot/icon /home/www/default</code></pre>手动执行命令更新日志统计数据库及生成静态文件到目录/home/www/default/awstats:<pre><code>/usr/local/awstats/tools/awstats_buildstaticpages.pl -config=www.centos.bz -update -lang=cn -awstatsprog=/usr/local/awstats/wwwroot/cgi-bin/awstats.pl -dir=/home/www/default/awstats</code></pre>之后你就可以使用http://ip或域名/awstats/awstats.www.centos.bz.html访问日志统计页面。
+添加脚本awstats_buildstaticpages.pl到cron定时生成日志统计页面。<pre><code>crontab -e</code></pre><pre><code>58 23 * * *  /usr/local/awstats/tools/awstats_buildstaticpages.pl -config=www.centos.bz -update -lang=cn -awstatsprog=/usr/local/awstats/wwwroot/cgi-bin/awstats.pl -dir=/home/www/default/awstats</code></pre>awstats_buildstaticpages.pl脚本使用说明：
+语法：awstats_buildstaticpages.pl (awstats_options) [awstatsbuildstaticpages_options]
+<strong>awstats_options可选参数为：</strong>
+-config=configvalue：定义配置文件，如www.centos.bz，就会搜索/etc/awstats/awstats.www.centos.bz.conf文件。
+-update ：该选项定义生成静态页面之前先更新数据库。
+-lang ：统计页面的语言，如-lang=cn，语言为中文。
+<strong>awstatsbuildstaticpages_options可选参数为：</strong>
+-awstatsprog=pathtoawstatspl ：定义awstats.pl路径。
+-dir ：定义输出静态页面的目录。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../1039/"><small>较新一篇</small><span>nginx配置反向代理</span></a><a href="../1035/"><small>较早一篇</small><span>关于nginx wordpress目录式永久链接斜杠的问题</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">AWStats简介</a><a class="toc-0" href="#sec-2">AWStats安装</a><a class="toc-0" href="#sec-3">AWStats配置</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Apache配置虚拟主机和多HTTPS服务 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="多个虚拟主机的配置还是教程看上文，最近闲来无事，研究了一下apache的多虚拟主机的同时添加多个https的服务"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="Apache配置虚拟主机和多HTTPS服务 · 马腾达的笔记本"><meta property="og:description" content="多个虚拟主机的配置还是教程看上文，最近闲来无事，研究了一下apache的多虚拟主机的同时添加多个https的服务"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/2948/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=web#notes">网站服务</a></div><div class="note-heading"><h1>Apache配置虚拟主机和多HTTPS服务</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-09-15">2015-09-15</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 3 分钟</div></div><div class="prose text">多个虚拟主机的配置还是教程看上文，最近闲来无事，研究了一下apache的多虚拟主机的同时添加多个https的服务
+
+事实上apache在配置虚拟主机的时候，我们配置httpd-vhosts.conf这个文件（我已经将注释去除掉了，如果你的apache版本在2.2.x以上你大可放心的覆盖，也可以运行，不过你需要修改下hosts文件）<pre><code>NameVirtualHost *:80
+
+&lt;VirtualHost abc.com:80&gt;
+    DocumentRoot "D:\abc"
+    ServerName abc.com
+    &lt;Directory "D:\abc&gt;
+        AllowOverride All
+        Order Allow,Deny
+        Allow from all
+    &lt;/Directory&gt;
+&lt;/VirtualHost&gt;
+
+&lt;VirtualHost xyz.com:80&gt;
+    DocumentRoot "D:\xyz"
+    ServerName xyz.com
+    &lt;Directory "D:\xyz&gt;
+        AllowOverride All
+        Order Allow,Deny
+        Allow from all
+    &lt;/Directory&gt;
+&lt;/VirtualHost&gt;
+
+&lt;VirtualHost jx.com:80&gt;
+    DocumentRoot "D:\jx"
+    ServerName jx.com
+    &lt;Directory "D:\jx&gt;
+        AllowOverride All
+        Order Allow,Deny
+        Allow from all
+    &lt;/Directory&gt;
+&lt;/VirtualHost&gt;</code></pre>一般的配置也可以可以达到目的了，服务器上面我们大可不必修改hosts文件，只需要将ServerName改成你的域名就成，当然你的域名必须做好解析到本台服务器上。
+
+好了，虚拟主机的配置过程是十分简单的，下来再看如何配置多个https服务。
+
+首先请确保你下载的apache是支持openssl的，如果没有那么就不要往下看了。（<a href="http://mirror.bjtu.edu.cn/apache/httpd/binaries/win32/httpd-2.2.22-win32-x86-openssl-0.9.8t.msi" rel="noopener noreferrer nofollow" target="_blank"><u>点我下载apache</u></a>）
+
+我们修改httpd.conf文件中的ssl设置项搜索这两行，请一行一行的搜<pre><code>#LoadModule ssl_module modules/mod_ssl.so
+
+#Include conf/extra/httpd-ssl.conf</code></pre>将前面的“#”号删除掉。OK保存
+
+下面我们再来生成证书，这里的教程我是以windows操作系统来演示的。
+
+1、运行cmd，进入httpd的bin目录<pre><code>cd C:\Program Files\Apache Software Foundation\Apache2.2\bin</code></pre>2、如果你安装apache有openssl的话 那么在这个bin目录下会有一个openssl.exe的文件，我们来生成证书<pre><code>set openssl_conf=./openssl.cnf
+openssl genrsa 4096 -des3 &gt; server.key
+
+openssl req -new -key server.key &gt; server.csr</code></pre><strong>在第二步需要设置相关参数，下面我列出来</strong><pre><code>Country Name (2 letter code) [AU]:CN #国家代码 建议CN
+State or Province Name (full name) [Some-State]:GUANGXI #所在省份
+Locality Name (eg, city) []:NANNING #城市
+Organization Name (eg, company) [Internet Widgits Pty Ltd]:YOURCOMP #你的公司名
+Organizational Unit Name (eg, section) []:HELLO #组织或机构
+Common Name (e.g. server FQDN or YOUR name) []:abc.com #申请证书的域名 重要
+Email Address []:admin@abc.com #管理员邮箱
+
+Please enter the following 'extra' attributes
+to be sent with your certificate request
+A challenge password []:123456 #交换密钥
+An optional company name []:abc.com #和你申请的域名一致就行了</code></pre>再生成证书<pre><code>#生成证书的有效期
+openssl req -x509 -days 365 -key server.key -in server.csr &gt; server.crt</code></pre>你再看bin目录下面是不是有这三个文件了
+
+如果有了，OK我们的证书生成完毕。现在就开始配置https了，进入conf/extra文件夹中，找到一个httpd-ssl.conf的文件用文本工具打开它<pre><code>Listen 443
+#需要加上这段虚拟主机
+NameVirtualHost *:443
+
+AddType application/x-x509-ca-cert .crt
+AddType application/x-pkcs7-crl    .crl
+
+SSLPassPhraseDialog  builtin
+
+#请注意修改你的apache安装路径对应的log
+SSLSessionCache        "shmcb:C:/Program Files/Apache Software Foundation/Apache2.2/logs/ssl_scache(512000)"
+SSLSessionCacheTimeout  300
+
+SSLMutex default
+
+#去除原来的*:443
+&lt;VirtualHost xyz.com:443&gt;
+ DocumentRoot "d:/xyz_ssl"
+    ServerName xyz.com:443
+    SSLEngine on
+	#最关键就是这里，我们上面生成的证书在这里就用到了，注意路径是否能够找到你的证书
+	#我这里有两个https所以为了方便你会看到这里是另外一个证书 xyz.com的证书
+	SSLCertificateFile "C:/Program Files/Apache Software Foundation/Apache2.2/conf/xyz_cret/server.crt"
+	SSLCertificateKeyFile "C:/Program Files/Apache Software Foundation/Apache2.2/conf/xyz_cret/server.key"
+
+    &lt;Directory "d:/xyz_ssl"&gt;
+        Options -Indexes FollowSymLinks
+        AllowOverride All
+        Order allow,deny
+        Allow from all
+    &lt;/Directory&gt;
+&lt;/VirtualHost&gt;
+
+&lt;VirtualHost abc.com:443&gt;
+ DocumentRoot "d:/abc_ssl"
+    ServerName abc.com:443
+
+    SSLEngine on
+	#我这里有两个https所以为了方便你会看到这里是另外一个证书 abc.com的证书
+	SSLCertificateFile "C:/Program Files/Apache Software Foundation/Apache2.2/conf/abc_cret/server.crt"
+	SSLCertificateKeyFile "C:/Program Files/Apache Software Foundation/Apache2.2/conf/abc_cret/server.key"
+
+    &lt;Directory "d:/abc_ssl"&gt;
+        Options -Indexes FollowSymLinks
+        AllowOverride All
+        Order allow,deny
+        Allow from all
+    &lt;/Directory&gt;
+&lt;/VirtualHost&gt;</code></pre>我已经把注释都删掉了，如果不出什么意外的话，将你的证书路径找对就可以运行，请注意上面的中文注释！！！
+
+好了，重启apache服务。
+
+OK，重在爱好，动手勤思考。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../2950/"><small>较新一篇</small><span>Apache Prefork、Worker和Event三种MPM分析</span></a><a href="../2946/"><small>较早一篇</small><span>Nginx的gzip配置参数说明</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../2950/">Apache Prefork、Worker和Event三种MPM分析</a><a href="../2946/">Nginx的gzip配置参数说明</a><a href="../2944/">Apache&amp;Nginx开启gzip</a><a href="../2954/">Apache配置虚拟主机</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

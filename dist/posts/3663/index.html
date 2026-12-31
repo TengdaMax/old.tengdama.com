@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>C++入门-C++类和对象-C++类的成员变量和成员函数 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="类是一种数据类型，它类似于普通的数据类型，但是又有别于普通的数据类型。类这种数据类型是一个包含成员变量和成员函数的一个集合。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="C++入门-C++类和对象-C++类的成员变量和成员函数 · 马腾达的笔记本"><meta property="og:description" content="类是一种数据类型，它类似于普通的数据类型，但是又有别于普通的数据类型。类这种数据类型是一个包含成员变量和成员函数的一个集合。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3663/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=code#notes">编程开发</a></div><div class="note-heading"><h1>C++入门-C++类和对象-C++类的成员变量和成员函数</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-07">2015-10-07</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 3 分钟</div></div><div class="prose text">类是一种数据类型，它类似于普通的数据类型，但是又有别于普通的数据类型。类这种数据类型是一个包含成员变量和成员函数的一个集合。
+
+类的成员变量和普通变量一样，也有数据类型和名称，占用固定长度的内存空间。但是，在定义类的时候不能对成员变量赋值，因为类只是一种数据类型，本身不占用内存空间，而变量的值则需要内存来存储。
+
+类的成员函数也和普通函数一样，都有返回值和参数列表，它与一般函数的区别是：成员函数是一个类的成员，出现在类体中，它的作用范围由类来决定；而普通函数是独立的，作用范围是全局的，或位于某个命名空间内。
+
+上节我们在最后的完整示例中给出了 Student 类的定义，如下所示：<pre><code>class Student{
+public:  //类包含的变量
+    char *name;
+    int age;
+    float score;
+
+public:  //类包含的函数
+    void say(){
+        printf("%s的年龄是 %d，成绩是 %f\n", name, age, score);
+    }
+};</code></pre>上面的代码在类体中定义了成员函数。你也可以只在类体中声明函数，而将函数定义放在类体外面，如下图所示：<pre><code>class Student{
+public:
+    char *name;
+    int age;
+    float score;
+
+public:
+    void say();  //函数声明
+};
+
+//函数定义
+void Student::say(){
+    printf("%s的年龄是 %d，成绩是 %f\n", name, age, score);
+}</code></pre>在类体中直接定义函数时，不需要在函数名前面加上类名，因为函数属于哪一个类是不言而喻的。
+
+但当成员函数定义在类外时，就必须在函数名前面加上类名予以限定。<code>::</code>被称为域解析符（也称作用域运算符或作用域限定符），用来连接类名和函数名，指明当前函数属于哪个类。
+
+如果在域解析符“::”的前面没有类名，或者函数名前面既无类名又无域解析符“::”，如：<pre><code>//无类名
+::say( ){
+    //TODO
+}
+//无类名也无域解析符
+say( ){
+    //TODO
+}</code></pre>则表示 say() 函数不属于任何类，这个函数不是成员函数，而是全局函数，即非成员函数的一般普通函数。
+
+成员函数必须先在类体中作原型声明，然后在类外定义，也就是说类体的位置应在函数定义之前，否则编译时会出错。
+
+虽然成员函数在类的外部定义，但在调用时会根据在类中声明的函数原型找到函数的定义（函数代码），从而执行该函数。<h2 id="sec-1">inline 成员函数</h2>在类体中和类体外定义成员函数是有区别的：在类体中定义的成员函数为内联（inline）函数，在类体外定义的不是。
+
+内联函数一般不是我们所期望的，它会将函数调用处用函数体替代，所以我建议在类体内部对成员函数作声明，而在类体外部进行定义，这是一种良好的编程习惯。
+
+当然，如果你的函数比较短小，希望定义为内联函数，那也没有什么不妥的。
+
+如果你既希望将函数定义在类体外部，又希望它是内联函数，那么可以在声明函数时加 inline 关键字，如下所示：<pre><code>class Student{
+public:
+    char *name;
+    int age;
+    float score;
+
+public:
+    inline void say();  //声明为内联函数
+};
+
+//函数定义
+void Student::say(){
+    printf("%s的年龄是 %d，成绩是 %f\n", name, age, score);
+}</code></pre>这样，say() 就会变成内联函数。<blockquote>在类体内部定义的函数也可以加 inline 关键字，但这是多余的，因为类体内部定义的函数默认就是内联函数。</blockquote>值得注意的是，如果在类体外定义 inline 函数，则必须将类定义和成员函数的定义都放在同一个头文件中（或者写在同一个源文件中），否则编译时无法进行嵌入（将函数代码的嵌入到函数调用出）。这样 做虽然提高了程序的执行效率，但从软件工程质量的角度来看，这样做并不是好的办法，因此实际开发中较少在类中使用内联函数。
+
+C++提出内联函数的主要用意是：用内联函数取代带参宏定义（函数传参比宏更加方便易用），而不是提高程序运行效率，因为与执行函数花费的时间相比，调用函数花费的时间往往微乎其微。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3665/"><small>较新一篇</small><span>C++入门-C++类和对象-C++类成员的访问权限</span></a><a href="../3661/"><small>较早一篇</small><span>C++入门-C++类和对象-C++类的声明和对象的创建</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../3665/">C++入门-C++类和对象-C++类成员的访问权限</a><a href="../3661/">C++入门-C++类和对象-C++类的声明和对象的创建</a><a href="../3667/">C++入门-C++类和对象-C++对象的内存模型</a><a href="../3659/">C++入门-C++初步-C/C++内存对齐</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

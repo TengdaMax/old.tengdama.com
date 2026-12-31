@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>LVM的安装和使用方法 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="LVM是逻辑盘卷管理（Logical Volume Manager）的简称,它是一种磁盘管理工具，最主要的功能就是可以随时在线调整分区的大小，解决了…"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="LVM的安装和使用方法 · 马腾达的笔记本"><meta property="og:description" content="LVM是逻辑盘卷管理（Logical Volume Manager）的简称,它是一种磁盘管理工具，最主要的功能就是可以随时在线调整分区的大小，解决了…"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/861/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=tools#notes">工具与杂记</a></div><div class="note-heading"><h1>LVM的安装和使用方法</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-14">2015-08-14</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 4 分钟</div></div><div class="prose text"><h3 id="sec-1">LVM简介</h3>LVM是逻辑盘卷管理（Logical Volume Manager）的简称,它是一种磁盘管理工具，最主要的功能就是可以随时在线调整分区的大小，解决了安装Linux系统时需要评估分区大小的烦恼。<h3 id="sec-2">LVM相关术语</h3><strong>物理存储介质（The physical media）</strong>
+这里指系统的存储设备：硬盘，如：/dev/hda1、/dev/sda等等，是存储系统最低层的存储单元。
+<strong>物理卷（physical volume）</strong>
+物理卷就是指硬盘分区或从逻辑上与磁盘分区具有同样功能的设备(如RAID)，是LVM的基本存储逻辑块，但和基本的物理存储介质（如分区、磁盘等）比较，却包含有与LVM相关的管理参数。
+<strong>卷组（Volume Group）</strong>
+LVM卷组类似于非LVM系统中的物理硬盘，其由物理卷组成。可以在卷组上创建一个或多个“LVM分区”（逻辑卷），LVM卷组由一个或多个物理卷组成。
+<strong>逻辑卷（logical volume）</strong>
+LVM的逻辑卷类似于非LVM系统中的硬盘分区，在逻辑卷之上可以建立文件系统(比如/home或者/usr等)。
+<strong>PE（physical extent）</strong>
+每一个物理卷被划分为称为PE(Physical Extents)的基本单元，具有唯一编号的PE是可以被LVM寻址的最小单元。PE的大小是可配置的，默认为4MB。
+<strong>LE（logical extent）</strong>
+逻辑卷也被划分为被称为LE(Logical Extents) 的可被寻址的基本单位。在同一个卷组中，LE的大小和PE是相同的，并且一一对应。<h3 id="sec-3">LVM的安装</h3><h4 id="sec-4">加载device-mapper模块</h4>从linux内核2.6.9开始，device-mapper模块就已经包含在内，所以你只需加载即可。
+加载mapper模块：<pre><code>modprobe dm_mod</code></pre>查看是否已经加载：<pre><code>lsmod | grep dm_mod</code></pre>出现如下输出，即表示加载成功：<pre><code>dm_mod                 63097  4 dm_mirror,dm_multipath,dm_raid45,dm_log</code></pre>如果你的内核高于2.6.9却没有此模块，可以使用yum install device-mapper命令安装。
+如果你的内核低于2.6.9，则需要编译安装device-mapper模块，地址ftp://sources.redhat.com/pub/dm/。<h4 id="sec-5">LVM2安装</h4>直接yum安装：<pre><code>yum install lvm2</code></pre><h3 id="sec-6">LVM的使用</h3><h4 id="sec-7">创建PV(物理卷)</h4>这个阶段有几个可用命令：
+pvcreate ：将实体partition创建成为PV；
+pvscan ：搜索目前系统里面任何具有PV的磁盘或分区；
+pvdisplay ：显示出目前系统上面的PV状态；
+pvremove ：将 PV 属性移除，让该 partition 不具有 PV 属性。
+1、在磁盘上创建PV<pre><code>pvcreate /dev/hdb</code></pre>2、在分区上创建PV
+在分区上创建PV，首先得使用fdisk设置分区类型为8e。然后执行以下命令：<pre><code>pvcreate /dev/hdb1</code></pre><h4 id="sec-8">创建VG(卷组)</h4>这一阶段有如下命令：
+vgcreate ：创建vg命令；
+vgscan ：搜索系统上面是否有 VG 存在？
+vgdisplay ：显示目前系统上面的 VG 状态；
+vgextend ：在 VG 内添加额外的 PV ；
+vgreduce ：在 VG 内移除 PV；
+vgchange ：配置 VG 是否启动 (active)；
+vgremove ：删除一个 VG
+把物理卷/dev/hda1和/dev/hdb1添加进my_volume_group卷组：<pre><code>vgcreate myvg /dev/hda1 /dev/hdb1</code></pre><h4 id="sec-9">创建LV(逻辑卷)</h4>LV阶段几个命令：
+lvcreate ：创建 LV
+lvscan ：查询系统上面的 LV ；
+lvdisplay ：显示系统上面的 LV 状态
+lvextend ：在 LV 里面添加容量！
+lvreduce ：在 LV 里面减少容量；
+lvremove ：删除一个 LV ！
+lvresize ：对 LV 进行容量大小的调整！<pre><code>[root@www ~]# lvcreate [-L N[mgt]] [-n LV名称] VG名称
+[root@www ~]# lvcreate [-l N] [-n LV名称] VG名称
+选项与参数：
+-L  ：后面接容量，容量的单位可以是 M,G,T 等，要注意的是，最小单位为 PE，
+      因此这个数量必须要是 PE 的倍数，若不相符，系统会自行计算最相近的容量。
+-l  ：后面可以接 PE 的『个数』，而不是容量。若要这么做，得要自行计算 PE 数。
+-n  ：后面接的就是 LV 的名称。
+更多的说明应该可以自行查阅！ man lvcreate</code></pre>在myvg创建1500M，名称为mylv的LV：<pre><code>lvcreate -L 1500M -n mylv myvg</code></pre>在myvg创建一个名称为mylv，PE个数为100的LV:<pre><code>lvcreate -l 100 -n mylv myvg</code></pre><h4 id="sec-10">格式化并挂载LV</h4>我们格式化成为ext3，并挂载到/mylv目录<pre><code>mkdir /mylv
+mkfs -t ext3 /dev/my_volume_group/mylv
+mount /dev/my_volume_group/mylv /mylv</code></pre>通过df -h检查发现，/dev/my_volume_group/mylv已经成功挂载到/mylv目录。<h3 id="sec-11">LVM其它功能</h3><h4 id="sec-12">删除一个vg</h4>停止vg:<pre><code>vgchange -a n my_volume_group</code></pre>删除vg:<pre><code>vgremove my_volume_group</code></pre><h4 id="sec-13">添加pv到vg</h4><pre><code>vgextend my_volume_group /dev/hdc1</code></pre><h4 id="sec-14">从vg中删除pv</h4>使用pvdisplay命令确保pv不被lv使用：<pre><code># pvdisplay /dev/hda1
+
+--- Physical volume ---
+PV Name               /dev/hda1
+VG Name               myvg
+PV Size               1.95 GB / NOT usable 4 MB [LVM: 122 KB]
+PV#                   1
+PV Status             available
+Allocatable           yes (but full)
+Cur LV                1
+PE Size (KByte)       4096
+Total PE              499
+Free PE               0
+Allocated PE          499
+PV UUID               Sd44tK-9IRw-SrMC-MOkn-76iP-iftz-OVSen7</code></pre>如果pv已经被使用，需要使用pvmove命令把pv的数据迁移到另外空闲的pv。
+然后使用vgreduce命令删除pv：<pre><code>vgreduce my_volume_group /dev/hda1</code></pre><h4 id="sec-15">删除一个LV</h4><pre><code># umount /dev/myvg/homevol
+# lvremove /dev/myvg/homevol
+lvremove -- do you really want to remove "/dev/myvg/homevol"? [y/n]: y
+lvremove -- doing automatic backup of volume group "myvg"
+lvremove -- logical volume "/dev/myvg/homevol" successfully removed</code></pre><h4 id="sec-16">扩展LV容量</h4>扩展lv容量到12G:<pre><code># lvextend -L12G /dev/myvg/homevol
+lvextend -- extending logical volume "/dev/myvg/homevol" to 12 GB
+lvextend -- doing automatic backup of volume group "myvg"
+lvextend -- logical volume "/dev/myvg/homevol" successfully extended</code></pre>增加LV容量1G:<pre><code># lvextend -L+1G /dev/myvg/homevol
+lvextend -- extending logical volume "/dev/myvg/homevol" to 13 GB
+lvextend -- doing automatic backup of volume group "myvg"
+lvextend -- logical volume "/dev/myvg/homevol" successfully extended</code></pre>下一步还需要修改文件系统的大小：
+对于ext2/ext3格式的文件系统：<pre><code># umount /dev/myvg/homevol
+# resize2fs /dev/myvg/homevol
+# mount /dev/myvg/homevol /home</code></pre>对于reiserfs格式的文件系统：
+在线扩展：<pre><code># resize_reiserfs -f /dev/myvg/homevol</code></pre>离线扩展：<pre><code># umount /dev/myvg/homevol
+ # resize_reiserfs /dev/myvg/homevol
+ # mount -treiserfs /dev/myvg/homevol /home</code></pre><h4 id="sec-17">缩小LV容量</h4>对于ext2/ext3格式的文件系统：<pre><code>umount /mylv
+e2fsck -f /dev/my_volume_group/mylv
+resize2fs /dev/my_volume_group/mylv 800M
+lvreduce -L -200M /dev/my_volume_group/mylv
+mount /dev/my_volume_group/mylv /mylv</code></pre>800M为减小容量后最终的大小。
+对于reiserfs格式的文件系统：<pre><code># umount /home
+# resize_reiserfs -s-1G /dev/myvg/homevol
+# lvreduce -L-1G /dev/myvg/homevol
+# mount -treiserfs /dev/myvg/homevol /home</code></pre></div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../863/"><small>较新一篇</small><span>使用FreeNx或VNC连接CentOS桌面</span></a><a href="../859/"><small>较早一篇</small><span>调整Linux磁盘分区大小</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">LVM简介</a><a class="toc-0" href="#sec-2">LVM相关术语</a><a class="toc-0" href="#sec-3">LVM的安装</a><a class="toc-1" href="#sec-4">加载device-mapper模块</a><a class="toc-1" href="#sec-5">LVM2安装</a><a class="toc-0" href="#sec-6">LVM的使用</a><a class="toc-1" href="#sec-7">创建PV(物理卷)</a><a class="toc-1" href="#sec-8">创建VG(卷组)</a><a class="toc-1" href="#sec-9">创建LV(逻辑卷)</a><a class="toc-1" href="#sec-10">格式化并挂载LV</a><a class="toc-0" href="#sec-11">LVM其它功能</a><a class="toc-1" href="#sec-12">删除一个vg</a><a class="toc-1" href="#sec-13">添加pv到vg</a><a class="toc-1" href="#sec-14">从vg中删除pv</a><a class="toc-1" href="#sec-15">删除一个LV</a><a class="toc-1" href="#sec-16">扩展LV容量</a><a class="toc-1" href="#sec-17">缩小LV容量</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

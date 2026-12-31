@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Linux系统日志及日志分析 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="Linux系统拥有非常灵活和强大的日志功能，可以保存几乎所有的操作记录，并可以从中检索出我们需要的信息。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="Linux系统日志及日志分析 · 马腾达的笔记本"><meta property="og:description" content="Linux系统拥有非常灵活和强大的日志功能，可以保存几乎所有的操作记录，并可以从中检索出我们需要的信息。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/2552/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=system#notes">Linux 运维</a></div><div class="note-heading"><h1>Linux系统日志及日志分析</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-26">2015-08-26</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 7 分钟</div></div><div class="prose text">Linux系统拥有非常灵活和强大的日志功能，可以保存几乎所有的操作记录，并可以从中检索出我们需要的信息。
+
+大部分Linux发行版默认的日志守护进程为 syslog，位于 /etc/syslog 或 /etc/syslogd，默认配置文件为 /etc/syslog.conf，任何希望生成日志的程序都可以向 syslog 发送信息。
+
+Linux系统内核和许多程序会产生各种错误信息、警告信息和其他的提示信息，这些信息对管理员了解系统的运行状态是非常有用的，所以应该把它们写到日志 文件中去。完成这个过程的程序就是syslog。syslog可以根据日志的类别和优先级将日志保存到不同的文件中。例如，为了方便查阅，可以把内核信息 与其他信息分开，单独保存到一个独立的日志文件中。默认配置下，日志文件通常都保存在“/var/log”目录下。<h3 id="sec-1">日志类型</h3>下面是常见的日志类型，但并不是所有的Linux发行版都包含这些类型：<table><tbody><tr><th>类型</th><th>说明</th></tr><tr><td>auth</td><td>用户认证时产生的日志，如login命令、su命令。</td></tr><tr><td>authpriv</td><td>与 auth 类似，但是只能被特定用户查看。</td></tr><tr><td>console</td><td>针对系统控制台的消息。</td></tr><tr><td>cron</td><td>系统定期执行计划任务时产生的日志。</td></tr><tr><td>daemon</td><td>某些守护进程产生的日志。</td></tr><tr><td>ftp</td><td>FTP服务。</td></tr><tr><td>kern</td><td>系统内核消息。</td></tr><tr><td>local0.local7</td><td>由自定义程序使用。</td></tr><tr><td>lpr</td><td>与打印机活动有关。</td></tr><tr><td>mail</td><td>邮件日志。</td></tr><tr><td>mark</td><td>产生时间戳。系统每隔一段时间向日志文件中输出当前时间，每行的格式类似于 May 26 11:17:09 rs2 -- MARK --，可以由此推断系统发生故障的大概时间。</td></tr><tr><td>news</td><td>网络新闻传输协议(nntp)产生的消息。</td></tr><tr><td>ntp</td><td>网络时间协议(ntp)产生的消息。</td></tr><tr><td>user</td><td>用户进程。</td></tr><tr><td>uucp</td><td>UUCP子系统。</td></tr></tbody></table><h3 id="sec-2">日志优先级</h3>常见的日志优先级请见下标：<table><tbody><tr><th>优先级</th><th>说明</th></tr><tr><td>emerg</td><td>紧急情况，系统不可用（例如系统崩溃），一般会通知所有用户。</td></tr><tr><td>alert</td><td>需要立即修复，例如系统数据库损坏。</td></tr><tr><td>crit</td><td>危险情况，例如硬盘错误，可能会阻碍程序的部分功能。</td></tr><tr><td>err</td><td>一般错误消息。</td></tr><tr><td>warning</td><td>警告。</td></tr><tr><td>notice</td><td>不是错误，但是可能需要处理。</td></tr><tr><td>info</td><td>通用性消息，一般用来提供有用信息。</td></tr><tr><td>debug</td><td>调试程序产生的信息。</td></tr><tr><td>none</td><td>没有优先级，不记录任何日志消息。</td></tr></tbody></table><h3 id="sec-3">常见日志文件</h3>所有的系统应用都会在 /var/log 目录下创建日志文件，或创建子目录再创建日志文件。例如：<table><tbody><tr><th>文件/目录</th><th>说明</th></tr><tr><td>/var/log/boot.log</td><td>开启或重启日志。</td></tr><tr><td>/var/log/cron</td><td>计划任务日志</td></tr><tr><td>/var/log/maillog</td><td>邮件日志。</td></tr><tr><td>/var/log/messages</td><td>该日志文件是许多进程日志文件的汇总，从该文件可以看出任何入侵企图或成功的入侵。</td></tr><tr><td>/var/log/httpd 目录</td><td>Apache HTTP 服务日志。</td></tr><tr><td>/var/log/samba 目录</td><td>samba 软件日志</td></tr></tbody></table><h3 id="sec-4">/etc/syslog.conf 文件</h3>/etc/syslog.conf 是 syslog 的配置文件，会根据日志类型和优先级来决定将日志保存到何处。典型的 syslog.conf 文件格式如下所示：<pre><code>*.err;kern.debug;auth.notice /dev/console
+daemon,auth.notice           /var/log/messages
+lpr.info                     /var/log/lpr.log
+mail.*                       /var/log/mail.log
+ftp.*                        /var/log/ftp.log
+auth.*                       @see.xidian.edu.cn
+auth.*                       root,amrood
+netinfo.err                  /var/log/netinfo.log
+install.*                    /var/log/install.log
+*.emerg                      *
+*.alert                      |program_name
+mark.*                       /dev/console</code></pre>第一列为日志类型和日志优先级的组合，每个类型和优先级的组合称为一个选择器；后面一列为保存日志的文件、服务器，或输出日志的终端。syslog 进程根据选择器决定如何操作日志。
+
+对配置文件的几点说明：<ul><li>日志类型和优先级由点号(.)分开，例如 kern.debug 表示由内核产生的调试信息。</li><li>kern.debug 的优先级大于 debug。</li><li>星号(*)表示所有，例如 *.debug 表示所有类型的调试信息，kern.* 表示由内核产生的所有消息。</li><li>可以使用逗号(,)分隔多个日志类型，使用分号(;)分隔多个选择器。</li></ul>对日志的操作包括：<ul><li>将日志输出到文件，例如 /var/log/maillog 或 /dev/console。</li><li>将消息发送给用户，多个用户用逗号(,)分隔，例如 root, amrood。</li><li>通过管道将消息发送给用户程序，注意程序要放在管道符(|)后面。</li><li>将消息发送给其他主机上的 syslog 进程，这时 /etc/syslog.conf 文件后面一列为以@开头的主机名，例如@see.xidian.edu.cn。</li></ul><h3 id="sec-5">logger 命令</h3>logger 是Shell命令，可以通过该命令使用 syslog 的系统日志模块，还可以从命令行直接向系统日志文件写入一行信息。
+
+logger命令的语法为：<pre><code>logger [-i] [-f filename] [-p priority] [-t tag] [message...]</code></pre>每个选项的含义如下：<table><tbody><tr><th>选项</th><th>说明</th></tr><tr><td>-f filename</td><td>将 filename 文件的内容作为日志。</td></tr><tr><td>-i</td><td>每行都记录 logger 进程的ID。</td></tr><tr><td>-p priority</td><td>指定优先级；优先级必须是形如 facility.priority 的完整的选择器，默认优先级为 user.notice。</td></tr><tr><td>-t tag</td><td>使用指定的标签标记每一个记录行。</td></tr><tr><td>message</td><td>要写入的日志内容，多条日志以空格为分隔；如果没有指定日志内容，并且 -f filename 选项为空，那么会把标准输入作为日志内容。</td></tr></tbody></table>例如，将ping命令的结果写入日志：<pre><code>$ ping 192.168.0.1 | logger -it logger_test -p local3.notice&amp;
+$ tail -f /var/log/userlog
+Oct 6 12:48:43 kevein logger_test[22484]: PING 192.168.0.1 (192.168.0.1) 56(84) bytes of data.
+Oct 6 12:48:43 kevein logger_test[22484]: 64 bytes from 192.168.0.1: icmp_seq=1 ttl=253 time=49.7 ms
+Oct 6 12:48:44 kevein logger_test[22484]: 64 bytes from 192.168.0.1: icmp_seq=2 ttl=253 time=68.4 ms
+Oct 6 12:48:45 kevein logger_test[22484]: 64 bytes from 192.168.0.1: icmp_seq=3 ttl=253 time=315 ms
+Oct 6 12:48:46 kevein logger_test[22484]: 64 bytes from 192.168.0.1: icmp_seq=4 ttl=253 time=279 ms
+Oct 6 12:48:47 kevein logger_test[22484]: 64 bytes from 192.168.0.1: icmp_seq=5 ttl=253 time=347 ms
+Oct 6 12:48:49 kevein logger_test[22484]: 64 bytes from 192.168.0.1: icmp_seq=6 ttl=253 time=701 ms
+Oct 6 12:48:50 kevein logger_test[22484]: 64 bytes from 192.168.0.1: icmp_seq=7 ttl=253 time=591 ms
+Oct 6 12:48:51 kevein logger_test[22484]: 64 bytes from 192.168.0.1: icmp_seq=8 ttl=253 time=592 ms
+Oct 6 12:48:52 kevein logger_test[22484]: 64 bytes from 192.168.0.1: icmp_seq=9 ttl=253 time=611 ms
+Oct 6 12:48:53 kevein logger_test[22484]: 64 bytes from 192.168.0.1: icmp_seq=10 ttl=253 time=931 ms</code></pre>ping命令的结果成功输出到 /var/log/userlog 文件。
+
+命令 logger -it logger_test -p local3.notice 各选项的含义：<ul><li>-i：在每行都记录进程ID；</li><li>-t logger_test：每行记录都加上“logger_test”这个标签；</li><li>-p local3.notice：设置日志类型和优先级。</li></ul><h3 id="sec-6">日志转储</h3>日志转储也叫日志回卷或日志轮转。Linux中的日志通常增长很快，会占用大量硬盘空间，需要在日志文件达到指定大小时分开存储。
+
+syslog 只负责接收日志并保存到相应的文件，但不会对日志文件进行管理，因此经常会造成日志文件过大，尤其是WEB服务器，轻易就能超过1G，给检索带来困难。
+
+大多数Linux发行版使用 logrotate 或 newsyslog 对日志进行管理。logrotate 程序不但可以压缩日志文件，减少存储空间，还可以将日志发送到指定 E-mail，方便管理员及时查看日志。
+
+例如，规定邮件日志 /var/log/maillog 超过1G时转储，每周一次，那么每隔一周 logrotate 进程就会检查 /var/log/maillog 文件的大小：<ul><li>如果没有超过1G，不进行任何操作。</li><li>如果在1G~2G之间，就会创建新文件 /var/log/maillog.1，并将多出的1G日志转移到该文件，以给 /var/log/maillog 文件瘦身。</li><li>如果在2G~3G之间，会继续创建新文件 /var/log/maillog.2，并将 /var/log/maillog.1 的内容转移到该文件，将 /var/log/maillog 的内容转移到 /var/log/maillog.1，以保持 /var/log/maillog 文件不超过1G。</li></ul>可以看到，每次转存都会创建一个新文件（如果不存在），命名格式为日志文件名加一个数字（从1开始自动增长），以保持当前日志文件和转存后的日志文件不超过指定大小。
+
+logrotate 的主要配置文件是 /etc/logrotate.conf，/etc/logrotate.d 目录是对 /etc/logrotate.conf 的补充，或者说为了不使 /etc/logrotate.conf 过大而设置。
+
+可以通过 cat 命令查看它的内容：<pre><code>$cat /etc/logrotate.conf
+# see "man logrotate" for details  //可以查看帮助文档
+# rotate log files weekly
+weekly                             //设置每周转储一次
+# keep 4 weeks worth of backlogs
+rotate 4                           //最多转储4次
+# create new (empty) log files after rotating old ones
+create                             //当转储后文件不存储时创建它
+# uncomment this if you want your log files compressed
+#compress                          //以压缩方式转储
+# RPM packages drop log rotation information into this directory
+include /etc/logrotate.d           //其他日志文件的转储方式，包含在该目录下
+# no packages own wtmp -- we'll rotate them here
+/var/log/wtmp {                    //设置/var/log/wtmp日志文件的转储参数
+    monthly                        //每月转储
+    create 0664 root utmp          //转储后文件不存在时创建它，文件所有者为root，所属组为utmp，对应的权限为0664
+    rotate 1                       //最多转储一次
+}</code></pre>注意：include 允许管理员把多个分散的文件集中到一个，类似于C语言的 #include，将其他文件的内容包含进当前文件。
+
+include 非常有用，一些程序会把转储日志的配置文件放在 /etc/logrotate.d 目录，这些配置文件会覆盖或增加 /etc/logrotate.conf 的配置项，如果没有指定相关配置，那么采用 /etc/logrotate.conf 的默认配置。
+
+所以，建议将 /etc/logrotate.conf 作为默认配置文件，第三方程序在 /etc/logrotate.d 目录下自定义配置文件。
+
+logrotate 也可以作为命令直接运行来修改配置文件。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../2554/"><small>较新一篇</small><span>Linux信号机制与信号处理</span></a><a href="../2550/"><small>较早一篇</small><span>Linux系统性能分析</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">日志类型</a><a class="toc-0" href="#sec-2">日志优先级</a><a class="toc-0" href="#sec-3">常见日志文件</a><a class="toc-0" href="#sec-4">/etc/syslog.conf 文件</a><a class="toc-0" href="#sec-5">logger 命令</a><a class="toc-0" href="#sec-6">日志转储</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

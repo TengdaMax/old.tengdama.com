@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>C++ dynamic_cast实现原理 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="dynamic_cast是一个操作符，其用法不再赘述。查看汇编码可以发现实际调用的是这个函数__RTDynamicCast，其内部实现如下："><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="C++ dynamic_cast实现原理 · 马腾达的笔记本"><meta property="og:description" content="dynamic_cast是一个操作符，其用法不再赘述。查看汇编码可以发现实际调用的是这个函数__RTDynamicCast，其内部实现如下："><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3749/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=code#notes">编程开发</a></div><div class="note-heading"><h1>C++ dynamic_cast实现原理</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-07">2015-10-07</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 4 分钟</div></div><div class="prose text">dynamic_cast是一个操作符，其用法不再赘述。查看汇编码可以发现实际调用的是这个函数__RTDynamicCast，其内部实现如下：
+
+rtti.h:<pre><code>#pragma once
+
+extern "C" {
+#include &lt;windows.h&gt;
+};
+
+typedef const type_info TypeDescriptor;
+
+struct PMD
+{
+	ptrdiff_t mdisp; //vftable offset
+	ptrdiff_t pdisp; //vftable offset
+	ptrdiff_t vdisp; //vftable offset(for virtual base class)
+};
+
+typedef const struct _s_RTTIBaseClassDescriptor  
+{
+	TypeDescriptor                  *pTypeDescriptor;
+	DWORD                           numContainedBases;
+	PMD                             where;
+	DWORD                           attributes;
+} _RTTIBaseClassDescriptor;
+
+typedef const struct  _s_RTTIBaseClassArray   
+{
+	_RTTIBaseClassDescriptor* arrayOfBaseClassDescriptors[3];
+}_RTTIBaseClassArray;
+
+typedef const struct _s_RTTIClassHierarchyDescriptor 
+{
+	DWORD                           signature;
+	DWORD                           attributes;
+	DWORD                           numBaseClasses;
+	_RTTIBaseClassArray             *pBaseClassArray;
+}_RTTIClassHierarchyDescriptor;
+
+typedef const struct _s_RTTICompleteObjectLocator    
+{
+	DWORD                           signature;
+	DWORD                           offset;			 //vftbl相对this的偏移
+	DWORD                           cdOffset;		 //constructor displacement 
+	TypeDescriptor                  *pTypeDescriptor;
+	_RTTIClassHierarchyDescriptor   *pClassDescriptor;
+}_RTTICompleteObjectLocator;
+
+#define BCD_NOTVISIBLE              0x00000001
+#define BCD_AMBIGUOUS               0x00000002
+#define BCD_PRIVORPROTINCOMPOBJ     0x00000004
+#define BCD_PRIVORPROTBASE          0x00000008
+#define BCD_VBOFCONTOBJ             0x00000010
+#define BCD_NONPOLYMORPHIC          0x00000020
+
+#define BCD_PTD(bcd)                ((bcd).pTypeDescriptor)
+#define BCD_NUMCONTBASES(bcd)       ((bcd).numContainedBases)
+#define BCD_WHERE(bcd)              ((bcd).where)
+#define BCD_ATTRIBUTES(bcd)         ((bcd).attributes)
+
+#define CHD_MULTINH                 0x00000001 //多重继承
+#define CHD_VIRTINH                 0x00000002 //虚拟继承
+#define CHD_AMBIGUOUS               0x00000004 //有重复基类的多重继承
+
+#define CHD_SIGNATURE(chd)          ((chd).signature)
+#define CHD_ATTRIBUTES(chd)         ((chd).attributes)
+#define CHD_NUMBASES(chd)           ((chd).numBaseClasses)
+#define CHD_PBCA(chd)               ((chd).pBaseClassArray)
+
+#define COL_SIGNATURE(col)          ((col).signature)
+#define COL_OFFSET(col)             ((col).offset)
+#define COL_CDOFFSET(col)           ((col).cdOffset)
+#define COL_PTD(col)                ((col).pTypeDescriptor)
+#define COL_PCHD(col)               ((col).pClassDescriptor)
+
+extern "C" PVOID __cdecl __RTDynamicCast (PVOID, LONG, PVOID, PVOID, BOOL);
+
+extern "C" PVOID __cdecl __RTtypeid (PVOID);     // ptr to vfptr
+
+#define TYPEIDS_EQ(pID1, pID2)  ((pID1 == pID2) || !strcmp(pID1-&gt;name(), pID2-&gt;name()))</code></pre>rtti.cpp:<pre><code>#include &lt;stdio.h&gt;
+#include &lt;typeinfo&gt;
+#include "rtti.h"
+
+#pragma warning(disable:4297)
+
+static PVOID __cdecl FindCompleteObject(PVOID *);
+static _RTTIBaseClassDescriptor * __cdecl FindSITargetTypeInstance(PVOID,_RTTICompleteObjectLocator *,TypeDescriptor *,int,TypeDescriptor *);
+static _RTTIBaseClassDescriptor * __cdecl FindMITargetTypeInstance(PVOID,_RTTICompleteObjectLocator *,TypeDescriptor *,int,TypeDescriptor *);
+static _RTTIBaseClassDescriptor * __cdecl FindVITargetTypeInstance(PVOID,_RTTICompleteObjectLocator *,TypeDescriptor *,int,TypeDescriptor *);
+static ptrdiff_t __cdecl PMDtoOffset(PVOID pThis, const PMD&amp; pmd);
+
+extern "C" PVOID __cdecl __RTtypeid (PVOID inptr)         
+{
+    if (!inptr) {
+        throw std::bad_typeid ("Attempted a typeid of NULL pointer!"); 
+        return NULL;
+    }
+
+    __try {
+        // Ptr to CompleteObjectLocator should be stored at vfptr[-1]
+        _RTTICompleteObjectLocator *pCompleteLocator = (_RTTICompleteObjectLocator *) ((*((void***)inptr))[-1]);
+        return (PVOID) pCompleteLocator-&gt;pTypeDescriptor;
+    }
+    __except (GetExceptionCode() == EXCEPTION_ACCESS_VIOLATION ? EXCEPTION_EXECUTE_HANDLER:		        EXCEPTION_CONTINUE_SEARCH) 
+	{
+        throw std::__non_rtti_object ("Access violation - no RTTI data!");
+    }
+}
+
+
+extern "C" PVOID __cdecl __RTDynamicCast (
+                                        PVOID inptr,         // Pointer to polymorphic object
+                                        LONG VfDelta,       // Offset of vfptr in object
+                                        PVOID SrcType,      // Static type of object pointed to by inptr
+                                        PVOID TargetType,   // Desired result of cast
+                                        BOOL isReference)   // TRUE if input is reference, FALSE if input is ptr
+{
+    PVOID pResult;
+    _RTTIBaseClassDescriptor *pBaseClass;
+
+    if (inptr == NULL)
+        return NULL;
+
+    __try {
+        PVOID pCompleteObject = FindCompleteObject((PVOID *)inptr);
+        _RTTICompleteObjectLocator *pCompleteLocator = (_RTTICompleteObjectLocator *) ((*((void***)inptr))[-1]);
+
+        // Adjust by vfptr displacement, if any
+        inptr = (PVOID *) ((char *)inptr - VfDelta);
+        // Calculate offset of source object in complete object
+        int inptr_delta = (char *)inptr - (char *)pCompleteObject;
+
+        if (!(CHD_ATTRIBUTES(*COL_PCHD(*pCompleteLocator)) &amp; CHD_MULTINH)) {             // if not multiple inheritance
+            pBaseClass = FindSITargetTypeInstance(pCompleteObject,
+                                                  pCompleteLocator,
+                                                  (TypeDescriptor *) SrcType,
+                                                  inptr_delta,
+                                                  (TypeDescriptor *) TargetType);
+        } else if (!(CHD_ATTRIBUTES(*COL_PCHD(*pCompleteLocator)) &amp; CHD_VIRTINH)) { // if multiple, but not virtual, inheritance
+            pBaseClass = FindMITargetTypeInstance(pCompleteObject,
+                                                  pCompleteLocator,
+                                                  (TypeDescriptor *) SrcType,
+                                                  inptr_delta,
+                                                  (TypeDescriptor *) TargetType);
+        } else {                                                                   // if virtual inheritance
+            pBaseClass = FindVITargetTypeInstance(pCompleteObject,
+                                                  pCompleteLocator,
+                                                  (TypeDescriptor *) SrcType,
+                                                  inptr_delta,
+                                                  (TypeDescriptor *) TargetType);
+        }
+
+        if (pBaseClass != NULL) {
+            // Calculate ptr to result base class from pBaseClass-&gt;where
+            pResult = ((char *) pCompleteObject) + PMDtoOffset(pCompleteObject, pBaseClass-&gt;where);
+        }else {
+            pResult = NULL;
+            if (isReference) {
+                throw std::bad_cast("Bad dynamic_cast!");
+            }
+        }
+
+    }
+    __except (GetExceptionCode() == EXCEPTION_ACCESS_VIOLATION ? EXCEPTION_EXECUTE_HANDLER: EXCEPTION_CONTINUE_SEARCH) {
+        pResult = NULL;
+        throw std::__non_rtti_object ("Access violation - no RTTI data!");
+    }
+
+    return pResult;
+        
+}
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// FindCompleteObject - Calculate member offset from PMD &amp; this
+//
+// Output: pointer to the complete object containing class *inptr
+//
+// Side-effects: NONE.
+//
+static PVOID __cdecl FindCompleteObject (PVOID *inptr)          // Pointer to polymorphic object
+{
+    // Ptr to CompleteObjectLocator should be stored at vfptr[-1]
+    _RTTICompleteObjectLocator *pCompleteLocator = (_RTTICompleteObjectLocator *) ((*((void***)inptr))[-1]);
+    char *pCompleteObject = (char *)inptr - pCompleteLocator-&gt;offset;
+    // Adjust by construction displacement, if any
+    if (pCompleteLocator-&gt;cdOffset)
+        pCompleteObject += *(ptrdiff_t *)((char *)inptr - pCompleteLocator-&gt;cdOffset);
+    return (PVOID) pCompleteObject;
+}
+
+static _RTTIBaseClassDescriptor * __cdecl FindSITargetTypeInstance (
+                                PVOID pCompleteObject,                          // pointer to complete object
+                                _RTTICompleteObjectLocator *pCOLocator, // pointer to Locator of complete object
+                                TypeDescriptor *pSrcTypeID,        // pointer to TypeDescriptor of source object
+                                int SrcOffset,                                          // offset of source object in complete object
+                                TypeDescriptor *pTargetTypeID)     // pointer to TypeDescriptor of result of cast
+{
+    _RTTIBaseClassDescriptor *pBase;
+    _RTTIBaseClassDescriptor * const *pBasePtr;
+    DWORD i;
+
+    for (i = 0, pBasePtr = pCOLocator-&gt;pClassDescriptor-&gt;pBaseClassArray-&gt;arrayOfBaseClassDescriptors;
+         i &lt; pCOLocator-&gt;pClassDescriptor-&gt;numBaseClasses;
+         i++, pBasePtr++) {
+
+        // Test type of selected base class
+        pBase = *pBasePtr;
+        if (TYPEIDS_EQ(pBase-&gt;pTypeDescriptor, pTargetTypeID) &amp;&amp;
+            !(BCD_ATTRIBUTES(*pBase) &amp; BCD_NOTVISIBLE)) {
+            return pBase;
+        }
+    }
+    return NULL;
+}
+
+static _RTTIBaseClassDescriptor * __cdecl FindMITargetTypeInstance (
+                                PVOID pCompleteObject,                          // pointer to complete object
+                                _RTTICompleteObjectLocator *pCOLocator, // pointer to Locator of complete object
+                                TypeDescriptor *pSrcTypeID,        // pointer to TypeDescriptor of source object
+                                int SrcOffset,                                          // offset of source object in complete object
+                                TypeDescriptor *pTargetTypeID)     // pointer to TypeDescriptor of result of cast
+{
+    _RTTIBaseClassDescriptor *pBase, *pSubBase;
+    _RTTIBaseClassDescriptor * const *pBasePtr, * const *pSubBasePtr;
+    DWORD i, j;
+
+                                // First, try down-casts
+    for (i = 0, pBasePtr = pCOLocator-&gt;pClassDescriptor-&gt;pBaseClassArray-&gt;arrayOfBaseClassDescriptors;
+         i &lt; pCOLocator-&gt;pClassDescriptor-&gt;numBaseClasses;
+         i++, pBasePtr++) {
+        
+        pBase = *pBasePtr;
+                                // Test type of selected base class
+        if (TYPEIDS_EQ(pBase-&gt;pTypeDescriptor, pTargetTypeID)) {
+                                // If base class is proper type, see if it contains our instance of source class
+            for (j = 0, pSubBasePtr = pBasePtr+1;
+                 j &lt; pBase-&gt;numContainedBases;
+                 j++, pSubBasePtr++) {
+
+                pSubBase = *pSubBasePtr;
+                if (TYPEIDS_EQ(pSubBase-&gt;pTypeDescriptor, pSrcTypeID) &amp;&amp;
+                    (PMDtoOffset(pCompleteObject, pSubBase-&gt;where) == SrcOffset)) {
+                                // Yes, this is the proper instance of source class
+                    return pBase;
+                }
+            }
+        }
+    }
+
+                                // Down-cast failed, try cross-cast
+    for (i = 0, pBasePtr = pCOLocator-&gt;pClassDescriptor-&gt;pBaseClassArray-&gt;arrayOfBaseClassDescriptors;
+         i &lt; pCOLocator-&gt;pClassDescriptor-&gt;numBaseClasses;
+         i++, pBasePtr++) {
+
+        pBase = *pBasePtr;
+                                // Check if base class has proper type, is accessible &amp; is unambiguous
+        if (TYPEIDS_EQ(pBase-&gt;pTypeDescriptor, pTargetTypeID) &amp;&amp;
+            !(BCD_ATTRIBUTES(*pBase) &amp; BCD_NOTVISIBLE) &amp;&amp;
+            !(BCD_ATTRIBUTES(*pBase) &amp; BCD_AMBIGUOUS)) {
+            return pBase;
+        }
+    }
+
+    return NULL;
+}
+
+static _RTTIBaseClassDescriptor * __cdecl FindVITargetTypeInstance (
+                                PVOID pCompleteObject,                          // pointer to complete object
+                                _RTTICompleteObjectLocator *pCOLocator, // pointer to Locator of complete object
+                                TypeDescriptor *pSrcTypeID,        // pointer to TypeDescriptor of source object
+                                int SrcOffset,                                          // offset of source object in complete object
+                                TypeDescriptor *pTargetTypeID)     // pointer to TypeDescriptor of result of cast
+{
+    _RTTIBaseClassDescriptor *pBase, *pSubBase;
+    _RTTIBaseClassDescriptor * const *pBasePtr, * const *pSubBasePtr;
+    _RTTIBaseClassDescriptor *pResult = NULL;
+    DWORD i, j;
+
+                                // First, try down-casts
+    for (i = 0, pBasePtr = pCOLocator-&gt;pClassDescriptor-&gt;pBaseClassArray-&gt;arrayOfBaseClassDescriptors;
+         i &lt; pCOLocator-&gt;pClassDescriptor-&gt;numBaseClasses;
+         i++, pBasePtr++) {
+        
+        pBase = *pBasePtr;
+                                // Test type of selected base class
+        if (TYPEIDS_EQ(pBase-&gt;pTypeDescriptor, pTargetTypeID)) {
+                                // If base class is proper type, see if it contains our instance of source class
+            for (j = 0, pSubBasePtr = pBasePtr+1;
+                 j &lt; pBase-&gt;numContainedBases;
+                 j++, pSubBasePtr++) {
+
+                pSubBase = *pSubBasePtr;
+                if (TYPEIDS_EQ(pSubBase-&gt;pTypeDescriptor, pSrcTypeID) &amp;&amp;
+                    (PMDtoOffset(pCompleteObject, pSubBase-&gt;where) == SrcOffset)) {
+                                // Yes, this is the proper instance of source class - make sure it is unambiguous
+                                // Ambiguity now determined by inequality of offsets of source class within complete object, not pointer inequality
+                    if ((pResult != NULL) &amp;&amp; (PMDtoOffset(pCompleteObject, pResult-&gt;where) != PMDtoOffset(pCompleteObject, pBase-&gt;where))) {
+                                // We already found an earlier instance, hence ambiguity
+                        return NULL;
+                    }
+                    else {
+                                // Unambiguous
+                        pResult = pBase;
+                    }
+                }
+            }
+        }
+    }
+
+    if (pResult != NULL)
+        return pResult;
+
+                                // Down-cast failed, try cross-cast
+    for (i = 0, pBasePtr = pCOLocator-&gt;pClassDescriptor-&gt;pBaseClassArray-&gt;arrayOfBaseClassDescriptors;
+         i &lt; pCOLocator-&gt;pClassDescriptor-&gt;numBaseClasses;
+         i++, pBasePtr++) {
+
+        pBase = *pBasePtr;
+                                // Check if base class has proper type, is accessible &amp; is unambiguous
+        if (TYPEIDS_EQ(pBase-&gt;pTypeDescriptor, pTargetTypeID) &amp;&amp;
+            !(BCD_ATTRIBUTES(*pBase) &amp; BCD_NOTVISIBLE) &amp;&amp;
+            !(BCD_ATTRIBUTES(*pBase) &amp; BCD_AMBIGUOUS)) {
+            return pBase;
+
+        }
+    }
+
+    return NULL;
+}
+
+static ptrdiff_t __cdecl PMDtoOffset(
+                                PVOID pThis,                    // ptr to complete object
+                                const PMD&amp; pmd)                 // pointer-to-member-data structure
+{
+    ptrdiff_t RetOff = 0;
+
+    if (pmd.pdisp &gt;= 0) {                       // if base is in the virtual part of class
+        RetOff = pmd.pdisp;
+        RetOff += *(ptrdiff_t*)((char*)*(ptrdiff_t*)((char*)pThis + RetOff) + pmd.vdisp);
+    }
+
+    RetOff += pmd.mdisp;
+
+    return RetOff;
+}</code></pre>测试代码：<pre><code>// WinDemo.cpp : 定义控制台应用程序的入口点。
+//
+#include "stdafx.h"
+#include &lt;iostream&gt;
+#include "rtti.h"
+using namespace std;
+
+class A
+{
+public:
+	virtual void func()
+	{
+		cout &lt;&lt; "A::func()" &lt;&lt; endl;
+	}
+};
+
+class B : public A
+{
+public:
+	virtual void func()
+	{
+		cout &lt;&lt; "B::func()" &lt;&lt; endl;
+	}
+};
+
+class C : public A
+{
+public:
+	virtual void func()
+	{
+		cout &lt;&lt; "C::func()" &lt;&lt; endl;
+	}
+private:
+	int _val;
+};
+
+int main(int argc, char* argv[])
+{
+	A* pa = new C;
+	TypeDescriptor* ptypeA = &amp;typeid(A);
+	TypeDescriptor* ptypeC = &amp;typeid(C);
+	C* pc = (C*)__RTDynamicCast(pa, 0, (LPVOID)ptypeA, (LPVOID)ptypeC, FALSE);
+	cout &lt;&lt; pc &lt;&lt; endl;
+
+	return 0;
+}</code></pre>从以上代码可以看出：只能在有虚函数的类层次之间使用dynamic_cast。要实现dynamic_cast，编译器会在每个含有虚函数的类的 虚函数表的前四个字节存放一个指向_RTTICompleteObjectLocator结构的指针，当然还要额外空间存放 _RTTICompleteObjectLocator及其相关结构的数据。以上面代码的类C来说：
+
+<span class="absent">原图未存档</span>
+
+这个_RTTICompleteObjectLocator就是实现dynamic_cast的关键结构。里面存放了vfptr相对this指针的 偏移，构造函数偏移（针对虚拟继承），type_info指针，以及类层次结构中其它类的相关信息。如果是多重继承，这些信息更加复杂。
+
+<strong>所以，dynamic_cast的时间和空间代价是相对较高的，在设计时应避免使用。</strong>
+
+如果整个工程都不需要dynamic_cast，可以禁用运行时类型信息（vs2008默认是启用的），这样编译器就不会产生_RTTICompleteObjectLocator及相关数据。
+
+禁用方法如下：
+
+依次选择【工程属性】、【配置属性】、【C/C++】、【语言】。将【启用运行时类型信息】改为”否“。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3751/"><small>较新一篇</small><span>dynamic_cast, RTTI， 整理</span></a><a href="../3746/"><small>较早一篇</small><span>C++中RTTI机制剖析</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-book" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18.5V5a2.5 2.5 0 0 1 2.5-2.5H20v19H6.5A2.5 2.5 0 0 1 4 19a2.5 2.5 0 0 1 2.5-2.5H20M8 3v13"/></svg>同类笔记</h2><nav><a href="../3751/">dynamic_cast, RTTI， 整理</a><a href="../3746/">C++中RTTI机制剖析</a><a href="../3753/">VC++逆向：类、方法和 RTTI(全英文)</a><a href="../3744/">RTTI结构详细分析(VC++)</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

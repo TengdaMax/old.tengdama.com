@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>C++入门-C++继承和派生-C++虚继承下的内存模型 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="简单的面向对象，只有单继承或多继承的情况下，内存模型很好理解，编译器实现起来也容易。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="C++入门-C++继承和派生-C++虚继承下的内存模型 · 马腾达的笔记本"><meta property="og:description" content="简单的面向对象，只有单继承或多继承的情况下，内存模型很好理解，编译器实现起来也容易。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3724/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=code#notes">编程开发</a></div><div class="note-heading"><h1>C++入门-C++继承和派生-C++虚继承下的内存模型</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-07">2015-10-07</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 5 分钟</div></div><div class="prose text">简单的面向对象，只有单继承或多继承的情况下，内存模型很好理解，编译器实现起来也容易。一旦和 virtual 关键字扯上关系，例如虚继承或虚函数（后续会讲到），内存模型就混乱起来，各种编译器的实现也不同，让人抓狂。
+
+这是因为C++标准仅对C++的实现做了框架性的概述，并没有规定细节如何实现，所以不同编译器在具体实现方案上会有所差异。
+
+对于普通继承，基类成员变量会放在派生类成员变量的前面，而且不管继承层次有多深，它相对于派生类对象顶部的偏移量是固定的。请看下面的例子：<pre><code>class A{
+    int a1;
+    int a2;
+};
+
+class B: public A{
+    int b1;
+    int b2;
+};
+
+class C: public B{
+    int c1;
+    int c2;
+};
+
+class D: public C{
+    int d1;
+    int d2;
+};
+
+int main(){
+    A obj_a;
+    B obj_b;
+    C obj_c;
+    D obj_d;
+
+    return 0;
+}</code></pre>obj_a、obj_b、obj_c、obj_d 的内存模型如下所示：
+<span class="absent">原图未存档</span>
+
+A 是最顶层的基类，在 obj_b、obj_c、obj_d 对象中，它的成员变量始终位于最前面，偏移量固定，为 0。B 是 A 的派生类，在 obj_c、obj_d 对象中，它的成员变量始终位于 obj_a 子对象后面，偏移量固定，为 8 个字节。
+
+前面我们说过，编译器在知道对象首地址的情况下，通过计算偏移来存取成员变量。对于普通继承，基类成员变量的偏移是固定的，不会随着继承层级的增加而改变，存取起来非常方便。
+
+而对于虚继承，恰恰和普通继承相反，大部分编译器会把基类成员变量会放在派生类成员变量的后面。这样，随着继承层级的增加，基类成员变量的偏移就会改变，就得通过其他方案来计算偏移量。
+
+对于上面的代码，如果 A 是 B 的虚基类：<pre><code>class B: virtual public A</code></pre>那么 obj_b、obj_c、obj_d 的内存模型就会发生变化，如下图所示：
+<span class="absent">原图未存档</span>
+
+a1、a2 是虚基类 A 的成员变量，它始终位于派生类对象的最后面。
+
+如果 A 是 B 的基类，同时 B 又是 C 的基类，那么各个对象的内存模型如下图所示：
+<span class="absent">原图未存档</span>
+
+从上面的图中可以发现，派生类对象被分成了两部分：<ul><li>没有阴影的一部分偏移量固定，不会随着继承层次的增加而改变，称为固定部分；</li><li>有阴影的是虚基类的成员变量，偏移量会随着继承层次的增加而改变，称为共享部分。</li></ul>固定部分的偏移量不变，很好计算；而共享部分的偏移量会改变，要设计一种方案，能够准确计算偏移量。各个编译器正是在设计这一方案时出现了分歧，不同编译器设计了不同的计算共享部分偏移量的方案。<blockquote>对于虚继承，将派生类分为固定部分和共享部分，并把共享部分放在最后，几乎所有的编译器都在这一点上达成了共识。主要的分歧就是如何计算共享部分的偏移量，可谓是百花齐放，没有统一标准。</blockquote><h2 id="sec-1">cfront解决方案</h2>早期的 cfront 编译器会在派生类对象中安插一些指针，每个指针指向一个虚基类的子对象，要存取继承来的成员变量，可以使用指针间接完成。
+
+如果 A 是 B 的虚基类，那么各个对象的实际内存模型如下所示：
+<span class="absent">原图未存档</span>
+
+编译器会在 obj_b 对象中安插一个指针，指向虚基类 A 的起始位置。如果要访问 a1、a2，就需要经过指针 p 来间接完成。因为共享部分的偏移量会变化，所以每次继承都需要修改指针 p 的值，使它指向正确的 A 类子对象。
+
+如果 A 是 B 的虚基类，同时 B 也是 C 的虚基类，那么各个对象的实际内存模型如下所示：
+<span class="absent">原图未存档</span>
+
+从上图可以看出，如果要通过 C 类或 D 类的指针访问 a1、a2，那么就必须先通过 p2 获取 B 类子对象的地址，这样才能访问 p1，只有借助 p1，才能访问 a1、a2。这就经过了两次间接转换。
+
+可以发现，这种方案的一个缺点就是，随着虚继承层次的增加，访问顶层基类需要的间接转换就会越来越多，效率越来越低。
+
+另外，这种方案还有一个缺点：当有多个虚基类时，派生类要为每个基类都安插一个指针，会增加对象的体积。例如，假设 A、B、C、D 类的继承关系为：
+<span class="absent">原图未存档</span>
+
+obj_d 的内存模型如下图所示：
+<span class="absent">原图未存档</span>
+
+D 有三个虚基类，所以 obj_d 对象要额外背负三个指针。<h2 id="sec-2">VC解决方案</h2>cfront 的后来者 VC 尝试对上面的方案进行了改进，一定程度上弥补了它的不足。
+
+VC 引入了虚基类表，如果某个派生类有一个或多个虚基类，编译器就会在派生类对象中安插一个指针，指向虚基类表。虚基类表中存放的是各个虚基类的偏移量。
+
+假设 A 是 B 的虚基类，那么各对象的内存模型如下图所示：
+<span class="absent">原图未存档</span>
+
+假设 A 是 B 的虚基类，同时 B 又是 C 的虚基类，那么各对象的内存模型如下图所示：
+<span class="absent">原图未存档</span>
+
+虚继承表中，保存的是所有虚基类（包括直接继承和间接继承到的）相对于当前对象的偏移量。这样，通过派生类指针访问虚基类的成员变量时，不管继承层次都多深，只需要一次间接转换就可以。
+
+另外，这种方案还可以避免有多个虚基类时，让派生类对象额外背负过多的指针。例如，假设 A、B、C、D 类的继承关系为：
+<span class="absent">原图未存档</span>
+
+那么 obj_d 的内存模型如下图所示：
+<span class="absent">原图未存档</span>
+
+如此一来，D 类虽然有三个基类，但 obj_d 对象只需要背负一个指针。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3726/"><small>较新一篇</small><span>C++入门-多态性与虚函数-C++多态的概念及前提条件</span></a><a href="../3722/"><small>较早一篇</small><span>C++入门-C++继承和派生-突破访问权限的限制（C++ Hack）</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">cfront解决方案</a><a class="toc-0" href="#sec-2">VC解决方案</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

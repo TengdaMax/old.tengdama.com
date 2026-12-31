@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>调整 VirtualBox 虚拟机的磁盘大小 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="使用 VM VirtualBox 创建了一个 CentOS 虚拟机，划分了 3GB 的磁盘空间，使用了动态分配存储的方式，文件系统为 LVM。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="调整 VirtualBox 虚拟机的磁盘大小 · 马腾达的笔记本"><meta property="og:description" content="使用 VM VirtualBox 创建了一个 CentOS 虚拟机，划分了 3GB 的磁盘空间，使用了动态分配存储的方式，文件系统为 LVM。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/2112/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=system#notes">Linux 运维</a></div><div class="note-heading"><h1>调整 VirtualBox 虚拟机的磁盘大小</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-25">2015-08-25</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 4 分钟</div></div><div class="prose text">使用 VM VirtualBox 创建了一个 CentOS 虚拟机，划分了 3GB 的磁盘空间，使用了动态分配存储的方式，文件系统为 LVM。折腾了一段时间之后，却发现磁盘容量不够了。读了一些资料之后，终于给 VirtualBox 的虚拟机增加了磁盘容量，并让 CentOS 的 LVM 将其利用上。
+
+下面特地新建了一个磁盘大小为 3GB 的虚拟机，然后将其调整为 5GB，并记录了操作步骤。
+
+先看看虚拟机中虚拟磁盘的的分区表：<pre><code># fdisk -l /dev/sda
+
+Disk /dev/sda: 3221 MB, 3221225472 bytes
+255 heads, 63 sectors/track, 391 cylinders
+Units = cylinders of 16065 * 512 = 8225280 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+Disk identifier: 0x00052338
+
+   Device Boot      Start         End      Blocks   Id  System
+/dev/sda1   *           1          64      512000   83  Linux
+Partition 1 does not end on cylinder boundary.
+/dev/sda2              64         392     2632704   8e  Linux LVM
+Partition 2 does not end on cylinder boundary.</code></pre>可以看到，磁盘总大小为 3221MB。<h2 id="sec-1">1. VirtualBox 的磁盘管理<a href="http://cnzhx.net/blog/resizing-lvm-centos-virtualbox-guest/#modifyhd" rel="noopener noreferrer nofollow" target="_blank">¶</a></h2>下面使用 VirtualBox 的命令行将该虚拟机的磁盘分配从 3GB 调整为 5GB。
+
+VirtualBox 的说明文档中明确给出了<a href="http://www.virtualbox.org/manual/ch08.html#vboxmanage-modifyvdi" rel="noopener noreferrer nofollow" target="_blank">调整虚拟机磁盘大小</a>的方法。<pre><code>VBoxManage modifyhd         &lt;uuid&gt;|&lt;filename&gt;
+                            [--type normal|writethrough|immutable|shareable|
+                                    readonly|multiattach]
+                            [--autoreset on|off]
+                            [--compact]
+                            [--resize &lt;megabytes&gt;|--resizebyte &lt;bytes&gt;]</code></pre>modifyhd 指令就是用来调整磁盘大小的。对象可以是虚拟机的 uuid，也可以直接指定要调整大小的虚拟机磁盘文件名（全路径）。需要注意的是，如果安装 VirtualBox 的时候没有将其路径添加到系统路径之中，运行命令行的时候需要指定路径，如，<pre><code>C:\&gt;D:\Apps\Oracle\VirtualBox\VBoxManage.exe modifyhd "D:\CentOS2.vid" --resize 5120
+0%...10%...20%...30%...40%...50%...60%...70%...80%...90%...100%</code></pre>上述指令将 D 盘根目录下的 CentOS2.vdi 这个虚拟机磁盘调整为（参数 –resize）5120，单位是 MB。
+
+如果想查看对应的 uuid，可以使用指令：<pre><code>C:\&gt;D:\Apps\Oracle\VirtualBox\VBoxManage.exe list hdds
+UUID: 7a0b7b7a-298d-4fcf-b9d0-09ae2737441d
+Parent UUID: base
+Format: VDI
+Location: D:\CentOS2.vdi
+State: created
+Type: normal
+Usage: CentOSi (UUID: 34a666fa-24c9-4510-9cca-50e2a04c8e98)</code></pre><strong>调整虚拟磁盘大小的时候，虚拟机必须关闭！</strong>
+
+以上指令在 64bit Windows 7 + VirtualBox 4.2.16 下测试过。<h2 id="sec-2">2. CentOS 的 LVM 管理<a href="http://cnzhx.net/blog/resizing-lvm-centos-virtualbox-guest/#lvm" rel="noopener noreferrer nofollow" target="_blank">¶</a></h2>重新启动该虚拟机。再来看看磁盘情况：<pre><code># fdisk -l /dev/sda
+
+Disk /dev/sda: 5368 MB, 5368709120 bytes
+255 heads, 63 sectors/track, 652 cylinders
+Units = cylinders of 16065 * 512 = 8225280 bytes
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+Disk identifier: 0x00052338
+
+Device Boot Start End Blocks Id System
+/dev/sda1 * 1 64 512000 83 Linux
+Partition 1 does not end on cylinder boundary.
+/dev/sda2 64 392 2632704 8e Linux LVM
+Partition 2 does not end on cylinder boundary.</code></pre>现在，磁盘大小为 5368MB。磁盘占用情况为：<pre><code># df -h
+Filesystem            Size  Used Avail Use% Mounted on
+/dev/mapper/VolGroup-lv_root
+                      1.7G  1.5G   83M  95% /
+tmpfs                 250M     0  250M   0% /dev/shm
+/dev/sda1             485M  117M  343M  26% /boot</code></pre>试试看用 <a href="http://cnzhx.net/blog/linux-dd-make-an-image-file/" rel="noopener noreferrer nofollow" target="_blank">dd 命令</a>创建一个大小为 1GB 的块文件：<pre><code># dd if=/dev/zero of=1.0G.img bs=1M count=1000
+dd: writing `1.0G.img': No space left on device
+1+0 records in
+0+0 records out
+8192 bytes (8.2 kB) copied, 0.00300509 s, 2.7 MB/s</code></pre>提示说磁盘空间不足（No space left on device）。虽然我们给了虚拟机足够的空间，但是虚拟机里的系统（这里是 CentOS）并没有将这一部分空间利用上。可以看到，虚拟机里的磁盘空间只有 1.7G，原始分配的 3G 没有用完。这同时也说明，即使创建虚拟机的时候使用动态分配磁盘大小，虚拟机里的系统也并不会自动修改自己的磁盘。如果是正常使用，即使虚拟机的虚拟磁盘 足够大，还是可能会在虚拟机中遇到磁盘空间不足的警告。
+
+下面调整虚拟机操作系统的文件系统，使之将所有空间利用上。<h3 id="sec-3">A. 将空余磁盘创建为 sda3</h3>重新启动虚拟机，登入 CentOS，使用 fdisk 将虚拟磁盘的空闲空间创建为一个新的分区。注意要使用代表 Linux LVM 的分区号 8e 来作为 ID。<pre><code># fdisk /dev/sda
+  n {new partition}
+  p {primary partition}
+  3 {partition number}
+
+  t {change partition id}
+  3 {partition number}
+  8e {Linux LVM partition}
+  w</code></pre>上述命令执行后，可以使用<pre><code>fdisk -l /dev/sda</code></pre>来查看 sda3 是否成功创建并标记为 LVM，如果没有，则需要重新启动。可惜我保存结果了。<pre><code>reboot</code></pre><h3 id="sec-4">B. 调整 LVM 大小</h3>先看看当前 Volume Group：<pre><code># vgdisplay
+  --- Volume group ---
+  VG Name               VolGroup
+  System ID
+  Format                lvm2
+  Metadata Areas        1
+  Metadata Sequence No  3
+  VG Access             read/write
+  VG Status             resizable
+  MAX LV                0
+  Cur LV                2
+  Open LV               2
+  Max PV                0
+  Cur PV                1
+  Act PV                1
+  VG Size               2.51 GiB
+  PE Size               4.00 MiB
+  Total PE              642
+  Alloc PE / Size       642 / 2.51 GiB
+  Free  PE / Size       0 / 0
+  VG UUID               m42pDq-K830-cfly-cKR2-1AQF-IsyX-3X2ADy</code></pre>名称为 VolGroup，可调整大小（resizable），当前大小为 2.51GB。活动的 LVM 卷有，<pre><code># lvscan
+  ACTIVE            '/dev/VolGroup/lv_root' [1.67 GiB] inherit
+  ACTIVE            '/dev/VolGroup/lv_swap' [856.00 MiB] inherit</code></pre>先将分配过来的新磁盘空间创建为一个新的物理卷，<pre><code>pvcreate /dev/sda3</code></pre>然后使用新的物理卷来扩展 LVM 的 VolGroup，<pre><code># vgextend VolGroup /dev/sda3
+  No physical volume label read from /dev/sda3
+  Writing physical volume data to disk "/dev/sda3"
+  Physical volume "/dev/sda3" successfully created
+  Volume group "VolGroup" successfully extended</code></pre>然后扩展 LVM 的逻辑卷 VolGroup-lv_root，<pre><code># lvextend /dev/VolGroup/lv_root /dev/sda3
+  Extending logical volume lv_root to 3.66 GiB
+  Logical volume lv_root successfully resized</code></pre>最后，调整逻辑卷文件系统的大小，<pre><code>resize2fs /dev/VolGroup/lv_root
+resize2fs 1.41.12 (17-May-2010)
+Filesystem at /dev/VolGroup/lv_root is mounted on /; on-line resizing required
+old desc_blocks = 1, new_desc_blocks = 1
+Performing an on-line resize of /dev/VolGroup/lv_root to 959488 (4k) blocks.
+The filesystem on /dev/VolGroup/lv_root is now 959488 blocks long.</code></pre>完成。看看效果：<pre><code># lvscan
+ ACTIVE '/dev/VolGroup/lv_root' [3.66 GiB] inherit
+ ACTIVE '/dev/VolGroup/lv_swap' [856.00 MiB] inherit</code></pre>另外，几个有用的 LVM 指令（lvm2）：<ul><li>lvmdiskscan</li><li>vgdisplay</li><li>pvdisplay</li><li>lvdispay</li><li>vgcreate</li><li>pvcreate</li><li>lvscan</li><li>pvscan</li><li>vgscan</li></ul></div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../2114/"><small>较新一篇</small><span>Linux 下用 dd 命令生成一个指定大小的虚拟块设备文件</span></a><a href="../2110/"><small>较早一篇</small><span>重启 Apache 服务器及测试配置</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">1. VirtualBox 的磁盘管理¶</a><a class="toc-0" href="#sec-2">2. CentOS 的 LVM 管理¶</a><a class="toc-1" href="#sec-3">A. 将空余磁盘创建为 sda3</a><a class="toc-1" href="#sec-4">B. 调整 LVM 大小</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

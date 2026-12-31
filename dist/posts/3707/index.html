@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>C++入门-C++继承和派生-C++派生类的构造函数 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="基类的构造函数不能被继承，在声明派生类时，对继承过来的成员变量的初始化工作也要由派生类的构造函数来完成。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="C++入门-C++继承和派生-C++派生类的构造函数 · 马腾达的笔记本"><meta property="og:description" content="基类的构造函数不能被继承，在声明派生类时，对继承过来的成员变量的初始化工作也要由派生类的构造函数来完成。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3707/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=code#notes">编程开发</a></div><div class="note-heading"><h1>C++入门-C++继承和派生-C++派生类的构造函数</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-07">2015-10-07</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 4 分钟</div></div><div class="prose text">基类的构造函数不能被继承，在声明派生类时，对继承过来的成员变量的初始化工作也要由派生类的构造函数来完成。所以在设计派生类的构造函数时，不仅要考虑派生类新增的成员变量，还要考虑基类的成员变量，要让它们都被初始化。
+
+解决这个问题的思路是：在执行派生类的构造函数时，调用基类的构造函数。
+
+下面的例子展示了如何在派生类的构造函数中调用基类的构造函数。<pre><code>#include&lt;iostream&gt;
+using namespace std;
+
+//基类
+class People{
+protected:
+    char *name;
+    int age;
+public:
+    People(char*, int);
+};
+People::People(char *name, int age): name(name), age(age){}
+
+//派生类
+class Student: public People{
+private:
+    float score;
+public:
+    Student(char*, int, float);
+    void display();
+};
+//调用了基类的构造函数
+Student::Student(char *name, int age, float score): People(name, age){
+    this-&gt;score = score;
+}
+void Student::display(){
+    cout&lt;&lt;name&lt;&lt;"的年龄是"&lt;&lt;age&lt;&lt;"，成绩是"&lt;&lt;score&lt;&lt;endl;
+}
+
+int main(){
+    Student stu("小明", 16, 90.5);
+    stu.display();
+
+    return 0;
+}</code></pre>运行结果为：
+小明的年龄是16，成绩是90.5
+
+请注意代码第23行：<pre><code>Student::Student(char *name, int age, float score): People(name, age)</code></pre>这是派生类 Student 的构造函数的写法。冒号前面是派生类构造函数的头部，这和我们以前介绍的构造函数的形式一样，但它的形参列表包括了初始化基类和派生类的成员变量所需的数据；冒号后面是对基类构造函数的调用，这和普通构造函数的参数初始化表非常类似。
+
+实际上，你可以将对基类构造函数的调用和参数初始化表放在一起，如下所示：<pre><code>Student::Student(char *name, int age, float score): People(name, age), score(score){}</code></pre>基类构造函数和初始化表用逗号隔开。
+
+需要注意的是：冒号后面是对基类构造函数的调用，而不是声明，所以括号里的参数是实参，它们不但可以是派生类构造函数总参数表中的参数，还可以是局部变量、常量等。如下所示：<pre><code>Student::Student(char *name, int age, float score): People("李磊", 20)</code></pre><h2 id="sec-1">基类构造函数调用规则</h2>事实上，通过派生类创建对象时必须要调用基类的构造函数，这是语法规定。也就是说，定义派生类构造函数时最好指明基类构造函数；如果不指明，就调用基类的默认构造函数（不带参数的构造函数）；如果没有默认构造函数，那么编译失败。
+
+请看下面的例子：<pre><code>#include&lt;iostream&gt;
+using namespace std;
+
+//基类
+class People{
+protected:
+    char *name;
+    int age;
+public:
+    People();
+    People(char*, int);
+};
+People::People(){
+    this-&gt;name = "xxx";
+    this-&gt;age = 0;
+}
+People::People(char *name, int age): name(name), age(age){}
+
+//派生类
+class Student: public People{
+private:
+    float score;
+public:
+    Student();
+    Student(char*, int, float);
+    void display();
+};
+Student::Student(){
+    this-&gt;score = 0.0;
+}
+Student::Student(char *name, int age, float score): People(name, age){
+    this-&gt;score = score;
+}
+void Student::display(){
+    cout&lt;&lt;name&lt;&lt;"的年龄是"&lt;&lt;age&lt;&lt;"，成绩是"&lt;&lt;score&lt;&lt;endl;
+}
+
+int main(){
+    Student stu1;
+    stu1.display();
+
+    Student stu2("小明", 16, 90.5);
+    stu2.display();
+
+    return 0;
+}</code></pre>运行结果：
+xxx的年龄是0，成绩是0
+小明的年龄是16，成绩是90.5
+
+创建对象 stu1 时，执行派生类的构造函数 Student::Student()，它并没有指明要调用基类的哪一个构造函数，从运行结果可以很明显地看出来，系统默认调用了不带参数的构造函数，也就是 People::People()。
+
+创建对象 stu2 时，执行派生类的构造函数 Student::Student(char *name, int age, float score)，它指明了基类的构造函数。
+
+在第31行代码中，如果将 People(name, age) 去掉，也会调用默认构造函数，stu2.display() 的输出结果将变为：
+xxx的年龄是0，成绩是90.5
+
+如果将基类 People 中不带参数的构造函数删除，那么会发生编译错误，因为创建对象 stu1 时没有调用基类构造函数。
+
+总结：如果基类有默认构造函数，那么在派生类构造函数中可以不指明，系统会默认调用；如果没有，那么必须要指明，否则系统不知道如何调用基类的构造函数。<h2 id="sec-2">构造函数的调用顺序</h2>为了搞清这个问题，我们不妨先来看一个例子：<pre><code>#include&lt;iostream&gt;
+using namespace std;
+
+//基类
+class People{
+protected:
+    char *name;
+    int age;
+public:
+    People();
+    People(char*, int);
+};
+People::People(): name("xxx"), age(0){
+    cout&lt;&lt;"PeoPle::People()"&lt;&lt;endl;
+}
+People::People(char *name, int age): name(name), age(age){
+    cout&lt;&lt;"PeoPle::People(char *, int)"&lt;&lt;endl;
+}
+
+//派生类
+class Student: public People{
+private:
+    float score;
+public:
+    Student();
+    Student(char*, int, float);
+};
+Student::Student(): score(0.0){
+    cout&lt;&lt;"Student::Student()"&lt;&lt;endl;
+}
+Student::Student(char *name, int age, float score): People(name, age), score(score){
+    cout&lt;&lt;"Student::Student(char*, int, float)"&lt;&lt;endl;
+}
+
+int main(){
+    Student stu1;
+    cout&lt;&lt;"--------------------"&lt;&lt;endl;
+    Student stu2("小明", 16, 90.5);
+
+    return 0;
+}</code></pre>运行结果：
+PeoPle::People()
+Student::Student()
+--------------------
+PeoPle::People(char *, int)
+Student::Student(char*, int, float)
+
+从运行结果可以清楚地看到，当创建派生类对象时，先调用基类构造函数，再调用派生类构造函数。如果继承关系有好几层的话，例如：
+
+A --&gt; B --&gt; C
+
+那么则创建C类对象时，构造函数的执行顺序为：
+
+A类构造函数 --&gt; B类构造函数 --&gt; C类构造函数
+
+构造函数的调用顺序是按照继承的层次自顶向下、从基类再到派生类的。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3709/"><small>较新一篇</small><span>C++入门-C++继承和派生-C++派生类的析构函数</span></a><a href="../3705/"><small>较早一篇</small><span>C++入门-C++继承和派生-C++继承时的对象模型</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">基类构造函数调用规则</a><a class="toc-0" href="#sec-2">构造函数的调用顺序</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>C++入门-C++输入输出-C++标准输出流详解 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="标准输出流是流向标准输出设备(显示器)的数据。ostream类定义了个输出流对象，即cout、cerr、clog，分述如下。cout流对象"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="C++入门-C++输入输出-C++标准输出流详解 · 马腾达的笔记本"><meta property="og:description" content="标准输出流是流向标准输出设备(显示器)的数据。ostream类定义了个输出流对象，即cout、cerr、clog，分述如下。cout流对象"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/3792/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=code#notes">编程开发</a></div><div class="note-heading"><h1>C++入门-C++输入输出-C++标准输出流详解</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-10-07">2015-10-07</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 3 分钟</div></div><div class="prose text">标准输出流是流向标准输出设备(显示器)的数据。ostream类定义了个输出流对象，即cout、cerr、clog，分述如下。<h2 id="sec-1">cout流对象</h2>cont是console output的缩写，意为在控制台（终端显示器）的输出。前边已对cout作了一些介绍（详情请查看：与C++输入输出有关的类和对象），在此再强调几点。
+
+1) cout不是C++预定义的关键字，它是ostream流类的对象，在iostream中定义。 顾名思义，流是流动的数据，cout流是流向显示器的数据。cout流中的数据是用流插入运算符“&lt;&lt;”顺序加入的。如果有
+cout&lt;&lt;"I "&lt;&lt;"study C++ "&lt;&lt;"very hard.";
+按顺序将字符串"I ", "study C++ ", "very hard."插人到cout流中，cout就将它们送到显示器，在显示器上输出字符串"I study C++ very hard."。cout流是容纳数据的载体，它并不是一个运算符。人们关心的是cout流中的内容，也就是向显示器输出什么。
+
+2)用“ccmt&lt;&lt;”输出基本类型的数据时，可以不必考虑数据是什么类型，系统会判断数据的类型，并根据其类型选择调用与之匹配的运算符重 载函数。这个过程都是自动的，用户不必干预。如果在C语言中用prinf函数输出不同类型的数据，必须分别指定相应的输出格式符，十分麻烦，而且容易出 错。C++的I/O机制对用户来说，显然是方便而安全的。
+
+3) cout流在内存中对应开辟了一个缓冲区，用来存放流中的数据，当向cout流插 人一个endl时，不论缓冲区是否已满，都立即输出流中所有数据，然后插入一个换行符， 并刷新流（清空缓冲区）。注意如果插人一个换行符”\n“（如cout&lt;&lt;a&lt;&lt;"\n"），则只输出和换行，而不刷新cout 流(但并不是所有编译系统都体现出这一区别）。
+
+4) 在iostream中只对"&lt;&lt;"和"&gt;&gt;"运算符用于标准类型数据的输入输出进行了重载，但未对用户声明的类型数据的输入输出 进行重载。如果用户声明了新的类型，并希望用"&lt;&lt;"和"&gt;&gt;"运算符对其进行输入输出，应该按照前面介绍的方法（详情请查看：C++运算符重载），对"&lt;&lt;"和"&gt;&gt;"运算符另作重载。<h2 id="sec-2">cerr流对象</h2>cerr流对象是标准错误流，cerr流已被指定为与显示器关联。cerr的 作用是向标准错误设备(standard error device)输出有关出错信息。cerr与标准输出流cout的作用和用法差不多。但有一点不同：cout流通常是传送到显示器输出，但也可以被重定向 输出到磁盘文件，而cerr流中的信息只能在显示器输出。当调试程序时，往往不希望程序运行时的出错信息被送到其他文件，而要求在显示器上及时输出，这时 应该用cerr。cerr流中的信息是用户根据需要指定的。
+
+[例13.1] 有一元二次方程ax<sup>2</sup>+bx+c=0，其一般解为
+<span class="absent">原图未存档</span>
+但若a=0，或b<sup>2</sup>-4ac&lt;0时，用此公式出错。
+
+编程序，从键盘输入a、b、c的值，求x<sub>1</sub>和x<sub>2</sub>。如果a=0或b<sup>2</sup>-4ac&lt;0，输出出错信息。<pre><code>#include &lt;iostream&gt;
+#include &lt;cmath&gt;
+using namespace std;
+int main( )
+{
+   float a,b,c,disc;
+   cout&lt;&lt;"please input a,b,c:";
+   cin&gt;&gt;a&gt;&gt;b&gt;&gt;c;
+   if (a==0)
+      cerr&lt;&lt;"a is equal to zero,error!"&lt;&lt;endl;
+   //将有关出错信息插入cerr流,在屏幕输出
+   else
+      if ((disc=b*b-4*a*c)&lt;0)
+         cerr&lt;&lt;"disc=b*b-4*a*c&lt;0"&lt;&lt;endl;   //将有关出错信息插入cerr流,在屏幕输出
+      else
+      {
+         cout&lt;&lt;"x1="&lt;&lt;(-b+sqrt(disc))/(2*a)&lt;&lt;endl;
+         cout&lt;&lt;"x2="&lt;&lt;(-b-sqrt(disc))/(2*a)&lt;&lt;endl;
+      }
+   return 0;
+}</code></pre>运行情况如下:
+①please input a,b,c: 0 2 3↙
+a is equal to zero,error!
+
+②please input a,b,c: 5 2 3↙
+sc=b*b-4*a*c&lt;0
+
+③please input a,b,c: 1  2.5  1.5↙
+x1=-1
+x2=-1.5<h2 id="sec-3">clog流对象</h2>clog流对象也是标准错误流，它是console log的缩写。它的作用和cerr相同，都是在终端显示器上显示出错信息。区别：cerr是不经过缓冲区，直接向显示器上输出有关信息，而clog中的信息存放在缓冲区中，缓冲区满后或遇endl时向显示器输出。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../3794/"><small>较新一篇</small><span>C++入门-C++输入输出-C++格式化输出，C++输出格式控制</span></a><a href="../3790/"><small>较早一篇</small><span>C++入门-C++输入输出-与C++输入输出有关的类和对象</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">cout流对象</a><a class="toc-0" href="#sec-2">cerr流对象</a><a class="toc-0" href="#sec-3">clog流对象</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

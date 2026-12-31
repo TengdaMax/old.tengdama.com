@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>CentOS源码编译安装MySQL 5.5.15 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="安装编译工具  yum install gcc gcc-c++"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="CentOS源码编译安装MySQL 5.5.15 · 马腾达的笔记本"><meta property="og:description" content="安装编译工具  yum install gcc gcc-c++"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/1351/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=database#notes">数据库</a></div><div class="note-heading"><h1>CentOS源码编译安装MySQL 5.5.15</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-15">2015-08-15</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 1 分钟</div></div><div class="prose text"><h3 id="sec-1">安装编译工具</h3><pre><code>yum install gcc gcc-c++
+yum install ncurses-devel</code></pre><h3 id="sec-2">下载源码</h3><pre><code>mkdir -p /tmp
+cd /tmp
+wget http://dev.mysql.com/get/Downloads/MySQL-5.5/mysql-5.5.15.tar.gz/from/http://mysql.he.net/
+wget http://www.cmake.org/files/v2.8/cmake-2.8.4.tar.gz
+wget http://ftp.gnu.org/gnu/bison/bison-2.5.tar.gz</code></pre><h3 id="sec-3">安装cmake和bison</h3><pre><code>cd /tmp
+tar zxvf cmake-2.8.4.tar.gz
+cd cmake-2.8.4
+./bootstrap
+make
+make install</code></pre><pre><code>cd /tmp
+tar zxvf bison-2.5.tar.gz
+cd bison-2.5
+./configure
+make
+make install</code></pre><h3 id="sec-4">编译安装MySQL</h3><pre><code>/usr/sbin/groupadd mysql
+/usr/sbin/useradd -g mysql mysql
+cd /tmp
+tar xvf mysql-5.5.15.tar.gz
+cd mysql-5.5.15/
+cmake -DCMAKE_INSTALL_PREFIX=/usr/local/mysql \
+-DMYSQL_UNIX_ADDR=/tmp/mysql.sock \
+-DDEFAULT_CHARSET=utf8 \
+-DDEFAULT_COLLATION=utf8_general_ci \
+-DWITH_EXTRA_CHARSETS=all \
+-DWITH_MYISAM_STORAGE_ENGINE=1 \
+-DWITH_INNOBASE_STORAGE_ENGINE=1 \
+-DWITH_MEMORY_STORAGE_ENGINE=1 \
+-DWITH_READLINE=1 \
+-DENABLED_LOCAL_INFILE=1 \
+-DMYSQL_DATADIR=/var/mysql/data \
+-DMYSQL_USER=mysql
+
+make
+make install</code></pre>详细编译参数参考：<a href="http://dev.mysql.com/doc/refman/5.5/en/source-configuration-options.html" rel="noopener noreferrer nofollow" target="_blank">http://dev.mysql.com/doc/refman/5.5/en/source-configuration-options.html</a><h3 id="sec-5">一些相关设置</h3><pre><code>chmod +w /usr/local/mysql
+chown -R mysql:mysql /usr/local/mysql
+ln -s /usr/local/mysql/lib/libmysqlclient.so.16 /usr/lib/libmysqlclient.so.16
+mkdir -p /var/mysql/
+mkdir -p /var/mysql/data/
+mkdir -p /var/mysql/log/
+chown -R mysql:mysql /var/mysql/
+cd support-files/
+cp my-large.cnf /var/mysql/my.cnf
+cp mysql.server /etc/rc.d/init.d/mysqld
+
+/usr/local/mysql/scripts/mysql_install_db \
+--defaults-file=/var/mysql/my.cnf \
+--basedir=/usr/local/mysql \
+--datadir=/var/mysql/data \
+--user=mysql
+
+chmod +x /etc/init.d/mysqld</code></pre><pre><code>vi /etc/init.d/mysqld（编辑此文件，查找并修改以下变量内容：）
+basedir=/usr/local/mysql
+datadir=/var/mysql/data</code></pre>加入启动项：<pre><code>chkconfig --add mysqld
+chkconfig --level 345 mysqld on</code></pre>启动服务：<pre><code>service mysqld start</code></pre>设置密码：<pre><code>/usr/local/mysql/bin/mysqladmin password [new-password]</code></pre></div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../1353/"><small>较新一篇</small><span>MySQL如何避免使用swap</span></a><a href="../1349/"><small>较早一篇</small><span>error while loading shared libraries: libmysqlclient.so.15: cannot open shared</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">安装编译工具</a><a class="toc-0" href="#sec-2">下载源码</a><a class="toc-0" href="#sec-3">安装cmake和bison</a><a class="toc-0" href="#sec-4">编译安装MySQL</a><a class="toc-0" href="#sec-5">一些相关设置</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>

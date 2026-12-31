@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>UTMP文件详解 · 马腾达的笔记本</title><meta name="author" content="Tengda Ma"><meta name="description" content="utmp 文件保存了系统的登陆信息。比如我们可以通过访问这个文件，看看当前都有哪些用户正在使用系统。 这个文件的内容是由一系列的 utmp 结构体组成的。"><meta name="referrer" content="no-referrer"><meta property="og:site_name" content="马腾达的笔记本"><meta property="og:title" content="UTMP文件详解 · 马腾达的笔记本"><meta property="og:description" content="utmp 文件保存了系统的登陆信息。比如我们可以通过访问这个文件，看看当前都有哪些用户正在使用系统。 这个文件的内容是由一系列的 utmp 结构体组成的。"><meta property="og:type" content="article"><meta property="og:image" content="https://old.tengdama.com/assets/studio.png"><link rel="canonical" href="https://old.tengdama.com/posts/1763/"><link rel="icon" href="../../assets/mark.svg" type="image/svg+xml"><script src="../../assets/palette.js"></script><link rel="stylesheet" href="../../assets/site.css"><script defer src="../../assets/site.js"></script></head>
+<body data-root="../../" data-page="article"><a href="#main" class="skip">跳到正文</a><header id="top"><div class="wrap topbar"><a class="brand" href="../../"><img src="../../assets/mark.svg" alt="" width="36" height="36">Tengda Ma</a><nav aria-label="主导航"><a href="../../">首页</a><a href="../../archive/">归档</a><a href="../../about/">关于</a></nav><div class="actions enhanced"><button class="find-open" aria-label="搜索文章" title="搜索文章（/）" aria-haspopup="dialog"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><span>搜索文章</span><kbd>/</kbd></button><button class="theme" aria-label="切换深色模式" title="切换配色"><svg class="ic ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.5A9.1 9.1 0 0 1 9.5 3.4a9 9 0 1 0 11.1 11.1Z"/></svg><svg class="ic ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></button></div></div></header><main id="main" class="article"><div class="wrap note-grid"><article><div class="crumb"><a href="../../archive/">文章归档</a><span>/</span><a href="../../?topic=tools#notes">工具与杂记</a></div><div class="note-heading"><h1>UTMP文件详解</h1><div class="metadata"><span class="credit">Tengda Ma 整理</span><span class="split"></span><svg class="ic ico-date" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3 10h18"/></svg><time datetime="2015-08-23">2015-08-23</time><span class="split"></span><svg class="ic ico-clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M12 6.7V12l3.4 2"/></svg>约 4 分钟</div></div><div class="prose text">utmp 文件保存了系统的登陆信息。比如我们可以通过访问这个文件，看看当前都有哪些用户正在使用系统。 这个文件的内容是由一系列的 utmp 结构体组成的。没错，这里说的结构体就是 C 语言的，在生成的时候，通过 write 一股脑写进去的。 现在我们可以建立关于 utmp 的宏观认识： <strong>[utmp]、[utmp]、[utmp]、[utmp]、……</strong> 现在，我们十分想知道这些内容：
+
+1. utmp 声明在何处
+
+2. utmp 声明内容是什么
+
+3. 系统信息是多种多样的，它们都储存为 utmp 结构体。<strong>那么，utmp 结构体是怎么表征不同信息的？</strong><h2 id="sec-1">utmp 声明在何处</h2>在这里 Maxiee 要推荐一个 Linux 指令： <strong>locate</strong> ，它会对检索系统里的所有文件，建立一个数据库，当我们要查找系统中的文件时，例如这里想搜索 utmp.h ，我们只需要输入 locate utmp.h ，locate 会一瞬间就帮我们找出它存在的目录！ Maxiee 在系统里找到了俩： /usr/include/x86_64-linux-gnu/bits/utmp.h 包含结构体的声明，以及一些宏定义。 /usr/include/utmp.h 首先包含了上面文件，并额外<strong>声明了一系列函数</strong>， 用来操作 utmp 文件。 在前者的头文件中，有这么一句：“Never include &lt;bits/utmp.h&gt; directly; use &lt;utmp.h&gt; instead.” 在实际使用中，我们始终使用后者。 所以后者便是我们要找的，我们不仅找到了 utmp 结构体的声明，还找到了一个能够操作 utmp 的库，可谓收获颇丰。<h2 id="sec-2">utmp 声明是什么</h2>[code language="cpp"]
+/* The structure describing an entry in the user accounting database. <em>/
+struct utmp
+{
+short int ut_type; /</em> 登陆类型 <em>/
+pid_t ut_pid; /</em> 登陆进程的PID <em>/
+char ut_line[UT_LINESIZE]; /</em> 终端类型. <em>/
+char ut_id[4]; /</em> Inittab ID. <em>/
+char ut_user[UT_NAMESIZE]; /</em> 用户名. <em>/
+char ut_host[UT_HOSTSIZE]; /</em> 登陆主机名 <em>/
+struct exit_status ut_exit; /</em> Exit status of a process marked
+as DEAD_PROCESS. <em>/
+/</em> ut_session 和 ut_tv 在 32 位和 64 位编译必须大小一致。
+这样数据文件和共享内存就能在 32 位和 64 位程序间实现共享*/
+//64位系统情况
+#if __WORDSIZE == 64 &amp;&amp; defined __WORDSIZE_COMPAT32
+int32_t ut_session; /* Session ID, used for windowing. */
+struct
+{
+int32_t tv_sec; /* Seconds. */
+int32_t tv_usec; /* Microseconds. */
+} ut_tv; /* 登陆时间 */
+//32位系统情况
+#else
+long int ut_session; /* Session ID, used for windowing. */
+struct timeval ut_tv; /* 登录时间 */
+#endif
+int32_t ut_addr_v6[4]; /* 登陆网络地址 */
+char __unused[20]; /* 保留供未来使用 */
+}
+[/code]<h2 id="sec-3">utmp如何表征不同的信息？</h2>从中我们注意到，整数型的 ut_type 表示登陆类型，它决定了这个结构体是表示的何种信息。它的取值范围也位于 utmp.h ，有一串宏定义组成：
+
+[code language="cpp"]
+/* Values for the ut_type' field of astruct utmp'. <em>/
+#define EMPTY 0 /</em> 无效记录信息 */
+
+#define RUN_LVL 1 /* 系统的 runlevel. <em>/
+#define BOOT_TIME 2 /</em> 系统启动的时刻 <em>/
+#define NEW_TIME 3 /</em> Time after system clock changed. <em>/
+#define OLD_TIME 4 /</em> Time when system clock changed. */
+
+#define INIT_PROCESS 5 /* Process spawned by the init process. <em>/
+#define LOGIN_PROCESS 6 /</em> Session leader of a logged in user. <em>/
+#define USER_PROCESS 7 /</em> Normal process. <em>/
+#define DEAD_PROCESS 8 /</em> Terminated process. */
+
+#define ACCOUNTING 9
+
+/* Old Linux name for the EMPTY type. */
+#define UT_UNKNOWN EMPTY
+[/code]
+
+对于 who 指令而言，只需要 USER_PROCESS ，来检查都有哪些用户在使用系统。详见《<a href="http://www.judymax.com/archives/32" rel="noopener noreferrer nofollow" target="_blank"><u>自己动手编写Linux指令——who</u></a>》。<h2 id="sec-4">读取utmp文件内容</h2>现在我们可以写一个程序，试着来读取 utmp 文件的内容，并按照结构体声明，结构化地显示出来。
+
+[code language="cpp"]
+#include
+#include
+#include
+#include
+#include
+
+#define SHOWHOST
+
+void showtime(long);
+
+void show_info( struct utmp * utbufp, int i);
+
+int main()
+{
+struct utmp current_record;
+int utmpfd;
+int reclen = sizeof(current_record);
+int i=0;<pre><code>if( (utmpfd = open(UTMP_FILE,O_RDONLY)) == -1){
+perror(UTMP_FILE);
+exit(1);
+}
+
+while( read(utmpfd,&amp;current_record,reclen ) == reclen)
+show_info(&amp;current_record, i++);
+close(utmpfd);
+return 0;</code></pre>}
+
+show_info( struct utmp * utbufp, int i)
+{
+printf("Struct %d:\n",i);
+printf("\tut_type=%d\n",utbufp-&gt;ut_type);
+printf("\tut_pid=%d\n",utbufp-&gt;ut_pid);
+printf("\tut_line=%s\n",utbufp-&gt;ut_line);
+printf("\tut_id=%s\n",utbufp-&gt;ut_id);
+printf("\tut_user=%s\n",utbufp-&gt;ut_user);
+printf("\tut_host=%s\n",utbufp-&gt;ut_host);
+printf("\tut_exit-&gt;e_termination=%d\n",utbufp-&gt;ut_exit.e_termination);
+printf("\tut_exit-&gt;e_exit=%d\n",utbufp-&gt;ut_exit.e_exit);
+showtime( utbufp-&gt;ut_time);
+}
+
+void showtime(long timeval)
+{
+char *cp;
+cp = ctime(&amp;timeval);
+printf("\t%12.12s\n",cp+4);
+}
+[/code]
+
+编译、运行后，可以看到程序返回结果：
+
+maxiee@Maxiee ~/code/linuxprograming $ ./utmp_read
+Struct 0:
+ut_type=2
+ut_pid=0
+ut_line=~
+ut_id=~~
+ut_user=reboot
+ut_host=
+ut_exit-&gt;e_termination=0
+ut_exit-&gt;e_exit=0
+Apr 11 09:08
+Struct 1:
+ut_type=8
+ut_pid=15654
+ut_line=
+ut_id=rc
+ut_user=
+ut_host=
+ut_exit-&gt;e_termination=0
+ut_exit-&gt;e_exit=0
+Apr 11 09:08
+Struct 2:
+ut_type=1
+ut_pid=20019
+ut_line=~
+ut_id=~~
+ut_user=runlevel
+ut_host=
+ut_exit-&gt;e_termination=0
+ut_exit-&gt;e_exit=0
+Apr 11 09:08
+Struct 3:
+ut_type=8
+ut_pid=16074
+ut_line=
+ut_id=l3
+ut_user=
+ut_host=
+ut_exit-&gt;e_termination=0
+ut_exit-&gt;e_exit=0
+Apr 11 09:08
+Struct 4:
+ut_type=6
+ut_pid=16298
+ut_line=tty2
+ut_id=c2
+ut_user=LOGIN
+ut_host=
+ut_exit-&gt;e_termination=0
+ut_exit-&gt;e_exit=0
+Apr 11 09:08
+Struct 5:
+ut_type=6
+ut_pid=16302
+ut_line=tty6
+ut_id=c6
+ut_user=LOGIN
+ut_host=
+ut_exit-&gt;e_termination=0
+ut_exit-&gt;e_exit=0
+Apr 11 09:08
+Struct 6:
+ut_type=6
+ut_pid=16301
+ut_line=tty5
+ut_id=c5
+ut_user=LOGIN
+ut_host=
+ut_exit-&gt;e_termination=0
+ut_exit-&gt;e_exit=0
+Apr 11 09:08
+Struct 7:
+ut_type=6
+ut_pid=16300
+ut_line=tty4
+ut_id=c4
+ut_user=LOGIN
+ut_host=
+ut_exit-&gt;e_termination=0
+ut_exit-&gt;e_exit=0
+Apr 11 09:08
+Struct 8:
+ut_type=6
+ut_pid=16299
+ut_line=tty3
+ut_id=c3
+ut_user=LOGIN
+ut_host=
+ut_exit-&gt;e_termination=0
+ut_exit-&gt;e_exit=0
+Apr 11 09:08
+Struct 9:
+ut_type=6
+ut_pid=16297
+ut_line=tty1
+ut_id=c1
+ut_user=LOGIN
+ut_host=
+ut_exit-&gt;e_termination=0
+ut_exit-&gt;e_exit=0
+Apr 11 09:08
+Struct 10:
+ut_type=7
+
+ut_pid=16395
+ut_line=:0.0
+ut_id=:0.0maxiee
+ut_user=maxiee
+ut_host=
+ut_exit-&gt;e_termination=0
+ut_exit-&gt;e_exit=0
+Apr 11 09:09
+Struct 11:
+ut_type=7
+ut_pid=16883
+ut_line=pts/0
+ut_id=/0
+ut_user=maxiee
+ut_host=:0.0
+ut_exit-&gt;e_termination=0
+ut_exit-&gt;e_exit=0
+Apr 11 11:08
+
+从中我们可以看出，utmp 结构体中的这么多变量，并不是在每一种信息中都能全部用得上。对于一种特定的信息，有的变量用不上，就那么空着。<h2 id="sec-5">总结</h2>用一个结构体来表征多种相似的信息类型，在结构体变量中保存信息，这点是很值得参考的。 想到 amule 和 emule 的代码中，有一种基于 TAG 的保存数据的形式，与这里的结构体是相似的。它克服了上面的变量用不上，就空着的问题，而是根据信息的类型（ ut_type ），来动态地创建随后的变量，不需要的就不创建了。</div><div class="historical">这篇笔记发布于 2015 年，部分内容可能已过时。</div><nav class="siblings" aria-label="相邻文章"><a href="../1765/"><small>较新一篇</small><span>Linux常用系统服务</span></a><a href="../1761/"><small>较早一篇</small><span>Gentoo下的Python</span></a></nav><a class="allnotes" href="../../archive/">查看文章归档</a></article><aside class="note-side"><div class="contents"><h2><svg class="ic ico-list" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12m-12 6h12m-12 6h12M3 6h1m-1 6h1m-1 6h1"/></svg>文章目录</h2><nav aria-label="文章内目录"><a class="toc-0" href="#sec-1">utmp 声明在何处</a><a class="toc-0" href="#sec-2">utmp 声明是什么</a><a class="toc-0" href="#sec-3">utmp如何表征不同的信息？</a><a class="toc-0" href="#sec-4">读取utmp文件内容</a><a class="toc-0" href="#sec-5">总结</a></nav></div><p>这是 2015 年的存档。软件版本和命令可能已变化。</p></aside></div></main><footer><div class="wrap"><span>Tengda Ma <span class="sep">/</span> 2015 – 2019</span><a href="../../archive/">文章归档</a><a href="#top">回到顶部</a></div></footer><dialog id="search" aria-label="站内搜索"><div class="query-bar"><svg class="ic ico-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input id="query" type="search" maxlength="100" placeholder="搜索文章标题或关键词" aria-label="输入关键词" autocomplete="off" spellcheck="false"><button class="close" aria-label="关闭搜索"><svg class="ic ico-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div><div class="search-settings"><span id="query-state" aria-live="polite">输入关键词开始搜索</span><label><input id="include" type="checkbox"> 同时搜索正文</label></div><div id="matches"></div></dialog></body></html>
